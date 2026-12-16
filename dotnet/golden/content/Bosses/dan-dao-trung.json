@@ -1,0 +1,103 @@
+{
+  "id": "dan-dao-trung", "name": "Đàn Đao Trùng", "short": "Đao Trùng", "hudName": "BOSS · ĐÀN ĐAO TRÙNG",
+  "desc": "Bầy côn trùng sắc cạnh gặm thật Gỗ / Đá / Đất trên sân rồi khóa ngàm đúc thành vũ khí khối rắn 2D thật (Cự Kiếm, Song Đao, Thương Xuyên, Búa Tạ). Con Mắt Chúa khóa ngay vào chuôi vũ khí: phản ngược, chụp giằng co, bẻ đôi bằng dây leo hay đốt cháy kiếm gỗ để đánh vỡ ngàm hở Lõi!",
+  "slotColor": "#ff5e6c",
+  "character": {
+    "key": "boss:dan-dao-trung", "name": "Đàn Đao Trùng", "title": "Bầy Gặm Đá Đúc Kiếm Thật", "element": "earth", "color": "#261c2c",
+    "accent": "#ff5e6c", "hidden": true,
+    "stats": { "hp": 390, "mana": 200, "manaRegen": 24, "move": 155, "jump": 260, "airJump": 0 },
+    "resist": { "fire": 1, "water": 0.95, "earth": 0.9, "wind": 0.95, "wood": 0.95 },
+    "knockMul": 0.8, "statusResist": { "entangled": 0.65 }
+  },
+  "size": { "w": 10, "h": 10 },
+  "difficulties": {
+    "normal": { "label": "Thường", "hp": 390 },
+    "hard": { "label": "Cuồng Đao", "hp": 540, "tempoMul": 1.18, "numbers": { "chainChance": 0.82 } }
+  },
+  "numbers": {
+    "tempo": 1, "guard": 0.2, "weaponGuard": 0.48, "vulnMul": 1.8, "winCap": 0.17, "staggerTime": 4.4, "woodBurnAt": 125,
+    "stoneHotAt": 195, "gnawDmg": 5, "holdMax": 3.4, "chainChance": 0.58
+  },
+  "phases": [
+    { "id": "frenzy", "label": "Bầy Điên Cuồng", "below": 0.3, "tempo": 1.28 },
+    { "id": "chain", "label": "Liên Hoàn Trùng Đao", "below": 0.65, "tempo": 1.12 }
+  ],
+  "armor": { "superArmor": true, "knockMin": 0.95, "threatDecay": 9, "chipVuln": true },
+  "body": { "mode": "walk", "steer": "A D W S: bay", "walk": { "gain": 5.5, "speed": 158, "response": 8.5 } },
+  "ai": {
+    "firstDelay": 0.55,
+    "rules": [
+      { "move": "gnawRush", "below": 0.65, "when": "pouchLow" },
+      { "move": "greatSword", "below": 0.38 },
+      { "move": "jaggedLance", "below": 0.62, "when": "foeInLanceReach" },
+      { "move": "twinCleaver", "below": 0.84 },
+      { "move": "warHammer" }
+    ]
+  },
+  "moves": {
+    "greatSword": { "label": "Cự Kiếm 2D", "tell": "GẶM ĐÚC CỰ KIẾM!", "fail": "KHÔNG ĐỦ VẬT CHẤT", "meterLabel": "Chốt ngàm Kiếm" },
+    "jaggedLance": { "label": "Thương Xuyên 2D", "tell": "ĐÚC THƯƠNG XUYÊN!", "fail": "KHÔNG ĐỦ VẬT CHẤT" },
+    "twinCleaver": { "label": "Song Đao Kẹp 2D", "tell": "ĐÚC SONG ĐAO KẸP!", "fail": "KHÔNG ĐỦ VẬT CHẤT" },
+    "warHammer": { "label": "Búa Tạ 2D", "tell": "ĐÚC ĐẠI BÚA TẠ!", "fail": "KHÔNG ĐỦ VẬT CHẤT" },
+    "gnawRush": { "label": "Sóng Trùng Gặm Sân", "tell": "SÓNG TRÙNG GẶM ĐỊA HÌNH!" }
+  },
+  "pilotReach": 172,
+  "controls": {
+    "primary": {
+      "label": "Cự Kiếm 2D",
+      "hint": "gặm địa hình đúc Cự Kiếm khối rắn 2D thật · giữ: lái kiếm theo tay · thả: đâm bổ thẳng xuống cắm phập sàn!",
+      "fail": "KHÔNG ĐỦ VẬT CHẤT ĐÚC KIẾM", "move": "greatSword"
+    },
+    "secondary": {
+      "label": "Song Đao Kẹp",
+      "hint": "đúc 2 phiến đao 2D thật kẹp hai bên chỗ tay chỉ rồi chém cắt kéo chéo nhau",
+      "fail": "KHÔNG ĐỦ VẬT CHẤT ĐÚC ĐAO", "move": "twinCleaver"
+    },
+    "melee": {
+      "label": "Búa Tạ 2D",
+      "hint": "đúc đầu búa chữ T khổng lồ vung vòng cung giáng nát công trình",
+      "fail": "KHÔNG ĐỦ VẬT CHẤT ĐÚC BÚA", "move": "warHammer"
+    },
+    "mobility": {
+      "label": "Thương Xuyên",
+      "hint": "đúc mũi thương ngang thật phóng xuyên hướng tay chỉ (cẩn thận tường đá dựng đột ngột!)",
+      "fail": "KHÔNG ĐỦ VẬT CHẤT ĐÚC THƯƠNG", "move": "jaggedLance"
+    }
+  },
+  "text": {
+    "falling": "VỠ NGÀM — ĐANG RƠI!", "stagger": "PHẢN CHẤN VỠ NGÀM — CON MẮT CHÚA HỞ LÕI!",
+    "defeated": "ĐÃ NGHIỀN NÁT ĐÀN ĐAO TRÙNG!", "playerDown": "BẠN ĐÃ BỊ BẦY ĐAO TRÙNG XÉ XÁC"
+  },
+  "look": {
+    "tell": "#ffd27a", "rip": { "ring": "#ff5e6c", "dust": "#f0d3a8" },
+    "hud": {
+      "accent": "#ff5e6c", "alert": "#ffd27a", "hp": "#e8485f", "hpAlert": "#ff9d57", "ok": "#ff9aa8", "tell": "#ffe0a8",
+      "pip": "#ff5e6c", "pipFertile": "#ffd27a"
+    }
+  },
+  "tips": {
+    "fire": "Viêm (Lửa): Canh lúc bầy gặm trụ Gỗ đúc ra Kiếm Gỗ / Thương Gỗ: chỉ cần quẹt lửa nung quá 125° là cả cây kiếm bùng cháy ngược thiêu sống cả đàn, mở Lõi ngay lập tức!",
+    "water": "Lam (Nước): Dùng Thủy Đao cắt vỡ hơn một nửa lưỡi vũ khí 2D đang gồng để gây Phản Chấn hở Lõi, hoặc khóa Ngục Nước thẳng vào Con Mắt Chúa ngay chuôi kiếm lúc kiếm vừa cắm sàn.",
+    "earth": "Thạch (Đất): Khắc tinh trực diện! Bấm LMB chụp thẳng lưỡi Cự Kiếm / Đại Búa trên không để giằng co cướp kiếm — thắng là bầy vỡ ngàm hở Lõi ngay! Hoặc đùn tường Đá chặn mũi Thương Xuyên.",
+    "wind": "Phong (Gió): Cực đã tay! Chờ lúc Cự Kiếm vừa đâm bổ xuống hoặc Thương Xuyên phóng ngang rồi dùng Chưởng Phong (F) phản ngược nguyên cây vũ khí thì bầy ăn Phản Chấn văng hở Lõi tức thì!",
+    "wood": "Diệp (Mộc): Móc dây leo trói chặt thanh Cự Kiếm / Song Đao trên không để giằng co, hoặc dùng 2 cụm dây bẻ gãy đôi lưỡi kiếm thì phá ngàm mở Lõi cực nhanh!"
+  },
+  "notes": [
+    {
+      "title": "1. Vũ khí là Khối Rắn 2D Thật",
+      "text": "Mọi Cự Kiếm, Thương Xuyên, Song Đao hay Búa Tạ đều được đúc từ pixel địa hình thật bầy vừa gặm (bảo toàn 100% vật chất). Đâm hụt xuống đất sẽ cắm phập thành địa hình thật, tạo bãi kiếm gãy rồi bầy lại gặm tái đúc."
+    },
+    {
+      "title": "2. Gặm chất nào, đúc vũ khí chất đó",
+      "text": "Gặm Gỗ thì vũ khí cực nhẹ và nhanh, nhưng bị Viêm đốt quá 125° sẽ cháy ngược thiêu cả đàn. Gặm Đá thì cực nặng, đập sập cầu/tháp, nhưng dễ bị Phong phản ngược hay Thạch chụp giằng co."
+    },
+    {
+      "title": "3. Con Mắt Chúa là Chuôi Vũ Khí",
+      "text": "Khi tản đàn bay lượn, giáp chỉ nhận 20% ST. Khi đúc vũ khí, Con Mắt Chúa khóa ngay vào chuôi (nhận 48% ST nếu dám lao vào chuôi), và nếu vũ khí bị Phản ngược / Cướp / Bẻ đôi / Chặt vỡ >52% / Cháy ngược thì Phản Chấn hở Lõi (×1,8 ST)!"
+    },
+    {
+      "title": "4. Nhịp nối chuỗi 3 pha dồn dập",
+      "text": "Sóng Trùng Gặm Sân vừa rỉa vừa cạp đầy khoang rồi nối thẳng vào Cự Kiếm, Thương Xuyên, Song Đao, Đại Búa. Dưới 30% máu, nhịp tăng 1,28× và chuỗi gần như không có khoảng nghỉ."
+    }
+  ]
+}

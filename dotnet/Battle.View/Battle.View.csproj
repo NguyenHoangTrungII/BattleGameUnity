@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><TargetFramework>netstandard2.1</TargetFramework></PropertyGroup>
+  <ItemGroup><Compile Include="$(PackagesRoot)com.battlegame.view/Runtime/**/*.cs" /></ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Battle.Core/Battle.Core.csproj" />
+    <ProjectReference Include="../Battle.Model/Battle.Model.csproj" />
+    <ProjectReference Include="../Battle.Matter/Battle.Matter.csproj" />
+    <ProjectReference Include="../Battle.Actors/Battle.Actors.csproj" />
+    <ProjectReference Include="../Battle.Elements/Battle.Elements.csproj" />
+    <ProjectReference Include="../Battle.Modes/Battle.Modes.csproj" />
+  </ItemGroup>
+</Project>

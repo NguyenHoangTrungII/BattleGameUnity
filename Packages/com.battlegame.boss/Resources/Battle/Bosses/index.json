@@ -1,0 +1,14 @@
+{
+  "_about": "Danh sách boss, theo thứ tự trong menu. Thêm boss: thêm file <id>.json cạnh file này, một lớp BossScript trong module Boss, rồi ghi id vào đây. fight: sân đấu, chỗ đứng của người và của boss (boss treo trần bắt đầu ở cao độ hangY, boss đi bộ đứng trên nền), giây nghỉ giữa hai ván.",
+  "bosses": [
+    "nhen-re-co-thu",
+    "bach-tuc-co-xuong",
+    "coc-hut-khi-ap",
+    "cu-hanh-co-co",
+    "cu-thu-co-thanh",
+    "dan-dao-trung",
+    "dan-giac-phong",
+    "lo-co-nham-tuong"
+  ],
+  "fight": { "arena": "bossCave", "playerX": 48, "bossX": 260, "hangY": 40, "restartSeconds": 2.6 }
+}

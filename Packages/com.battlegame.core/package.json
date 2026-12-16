@@ -1,0 +1,8 @@
+{
+  "name": "com.battlegame.core",
+  "version": "0.1.0",
+  "displayName": "Battle Core",
+  "description": "Nền của mọi module: ECS (thực thể, component, system, sự kiện), ráp module, toán học tất định, lưu và nạp trạng thái.",
+  "unity": "6000.0",
+  "dependencies": {}
+}

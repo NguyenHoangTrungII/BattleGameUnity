@@ -1,0 +1,87 @@
+{
+  "id": "cu-hanh-co-co", "name": "Cự Hành Cổ Cơ", "short": "Cự Cơ", "hudName": "BOSS · CỰ HÀNH CỔ CƠ",
+  "desc": "Cỗ máy khổng lồ tràn khung hình: người chơi dưới sàn chỉ thấy 4 cây chân cao chót vót với Khớp Gối phát sáng và khe Lõi tít mép trên màn hình. Leo dọc chân & cáp lên tận Lõi trên cao đánh trực diện, HOẶC phá vỡ 2/4 Khớp Chân bằng mọi cách vật lý để ép cỗ máy quỳ rạp ầm xuống sàn!",
+  "slotColor": "#5ef2c8",
+  "character": {
+    "key": "boss:cu-hanh-co-co", "name": "Cự Hành Cổ Cơ", "title": "Bốn trụ chống trời", "element": "earth", "color": "#142430",
+    "accent": "#5ef2c8", "hidden": true,
+    "stats": { "hp": 580, "mana": 200, "manaRegen": 22, "move": 62, "jump": 200, "airJump": 0 },
+    "resist": { "earth": 0.9, "fire": 0.9, "water": 0.95, "wind": 0.95, "wood": 0.95 },
+    "knockMul": 0.18, "statusResist": { "entangled": 0.5, "burning": 0.4 }
+  },
+  "size": { "w": 36, "h": 16 },
+  "difficulties": {
+    "normal": { "label": "Thường", "hp": 580 },
+    "hard": { "label": "Vô Cực", "hp": 820, "tempoMul": 1.18, "numbers": { "legHp": 115 } }
+  },
+  "numbers": {
+    "tempo": 1, "guard": 0.12, "topVuln": 0.78, "vulnMul": 1.8, "winCap": 0.18, "staggerTime": 6, "legHp": 85, "kneelAt": 2,
+    "regrow": 11, "ventHold": 2.1, "stompDmg": 14, "stompR": 38, "sweepDmg": 11, "beamDmg": 7, "ventDmg": 6
+  },
+  "phases": [
+    { "id": "meltdown", "label": "Sụp Đổ Hệ Thống", "below": 0.3, "tempo": 1.24 },
+    { "id": "overdrive", "label": "Quá Tải Thủy Lực", "below": 0.65, "tempo": 1.12 }
+  ],
+  "armor": { "superArmor": true, "knockMin": 0.75, "threatDecay": 8, "chipVuln": true },
+  "body": { "mode": "walk", "walk": { "gain": 2.2, "speed": 54, "response": 5 } },
+  "ai": {
+    "firstDelay": 0.95,
+    "rules": [
+      { "move": "pistonShake", "when": "climberTooHigh" },
+      { "move": "marchCrush", "below": 0.32, "when": "enoughLegsToMarch" },
+      { "move": "skyBeam", "below": 0.54 },
+      { "move": "legSweep", "below": 0.76, "when": "foeNearFloor" },
+      { "move": "colossusStomp" }
+    ]
+  },
+  "moves": {
+    "colossusStomp": { "label": "Giáng Trụ Nghiền Sàn", "tell": "NHẤC TRỤ CHÂN — SẮP GIÁNG!" },
+    "legSweep": { "label": "Quét Ống Chân", "tell": "CO CHÂN — SẮP QUÉT SÀN!" },
+    "skyBeam": { "label": "Tia Quét Gầm Bụng", "tell": "LÕI GẦM TỤ NĂNG LƯỢNG — SẮP QUÉT TIA!" },
+    "pistonShake": { "label": "Xả Khí Áp Hất Bám", "tell": "KHỚP GỐI RÍT HƠI — SẮP XẢ KHÍ ÁP!" },
+    "marchCrush": { "label": "Đại Bộ Càn Quét", "tell": "ĐẠI BỘ CÀN QUÉT!" }
+  },
+  "pilotReach": 220,
+  "controls": {
+    "primary": { "label": "Giáng Trụ", "hint": "nhấc chân gần nhất giáng phập xuống vị trí chuột, tạt nước & sập cầu", "move": "colossusStomp" },
+    "secondary": { "label": "Quét Ống Chân", "hint": "vung chân trước quét ngang càn sạch sàn đấu", "move": "legSweep" },
+    "melee": { "label": "Tia Quét Gầm", "hint": "mở Lõi trên đỉnh bắn tia năng lượng quét dọc sàn về phía chuột", "move": "skyBeam" },
+    "mobility": { "label": "Xả Khí Áp", "hint": "phụt hơi nước áp suất cao từ 4 Khớp Gối hất văng kẻ đang leo bám", "move": "pistonShake" }
+  },
+  "text": {
+    "falling": "GÃY CHÂN TRỤ — ĐANG QUỲ SẬP!", "stagger": "QUỲ RẠP XUỐNG SÀN — LÕI CHÍNH HỞ TOANG!",
+    "defeated": "ĐÃ HẠ GỤC CỰ HÀNH CỔ CƠ!", "playerDown": "BẠN ĐÃ BỊ BỐN TRỤ CHỐNG TRỜI NGHIỀN NÁT"
+  },
+  "look": {
+    "tell": "#ffd27a", "rip": { "ring": "#5ef2c8", "dust": "#cfd2ea" },
+    "hud": {
+      "accent": "#5ef2c8", "alert": "#ffd27a", "hp": "#39c6a5", "hpAlert": "#ff9d57", "ok": "#9ff5e2", "tell": "#d9fff6",
+      "pip": "#5ef2c8", "pipFertile": "#ffd27a"
+    }
+  },
+  "tips": {
+    "earth": "Thạch (Đất): Cực mạnh trong phá khớp! Bốc thẳng mảng giáp STONE trên Khớp Gối hoặc ném khối đá 2D đập vào Khớp Chân để phá vỡ 2/4 chân ép nó quỳ rạp xuống sàn, rồi nện thẳng Lõi Chính!",
+    "fire": "Viêm (Lửa): Dùng Phản Lực Lửa (Shift) bay thẳng lên Bệ Gầm sát mép trên màn hình đánh trực diện Lõi (78% ST!), hoặc đốt cổ chân và nung chảy Khớp Gối.",
+    "water": "Lam (Nước): Đánh combo Sốc Nhiệt Khớp Gối khi khớp đang nóng hoặc dùng Thủy Đao cắt ngang cổ chân; Lướt Sóng (Shift) vọt dọc ống chân lên thẳng Khớp Gối và Gầm Lõi.",
+    "wind": "Phong (Gió): Bay tự do lên tận đỉnh màn hình đánh thẳng Lõi Gầm Bụng, né trọn Giáng Trụ & Quét Ống Chân dưới đất; căn nhịp Khinh Công tránh cú Xả Khí Áp.",
+    "wood": "Diệp (Mộc): Móc Shift Đu Dây Leo vào cáp VINE dọc 4 cây chân để phóng vọt lên Khớp Gối & Gầm Lõi trong chớp mắt! Đứng trên Khớp Gối xả sát thương hoặc bứt thẳng lên đỉnh."
+  },
+  "notes": [
+    {
+      "title": "1. Tỷ lệ tràn màn hình & Đạp nước thật",
+      "text": "Toàn bộ thân chính nằm vượt ngoài mép trên màn hình; dưới sàn bạn chỉ thấy 4 cây chân cơ khí khổng lồ với Khớp Gối tròn phát sáng. Khi đạp xuống hồ sẽ tạt tung cột nước WATER thật và nhỏ giọt nước lúc nhấc chân lên."
+    },
+    {
+      "title": "2. Leo thẳng dọc chân lên Lõi trên cao",
+      "text": "Bất kỳ hệ nào chạm vào chân / cáp và giữ W / Space đều có thể leo ngược dọc theo độ nghiêng của chân, đứng nghỉ trên 4 Khớp Gối di động và leo lên tận Bệ Gầm Lõi sát mép trên màn hình để đánh xuyên giáp (78% ST thay vì 12% bắn từ đất!)."
+    },
+    {
+      "title": "3. Phá 2/4 Khớp Chân: Ép Quỳ Rạp",
+      "text": "Mọi cách vật lý đều phá được chân: bốc giáp STONE ở Khớp Gối, ném khối đá đập, đốt nóng cổ chân, dội nước gây Sốc Nhiệt khớp, chém cận thân hoặc cắt cáp. Phá 2/4 chân thì cả khối thân tối khổng lồ trượt sập từ mép trên màn hình xuống sát đất mở toang Lõi (×1,8 ST)!"
+    },
+    {
+      "title": "4. Đòn càn quét & Xả Khí Áp",
+      "text": "Giáng Trụ Nghiền Sàn (sập cầu, tạt nước), Quét Ống Chân (nhảy bám luôn lên chân để leo!), Tia Quét Gầm Bụng chiếu từ đỉnh màn hình xuống, và Xả Khí Áp phụt hơi nước từ 4 Khớp Gối hất kẻ bám lâu."
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+<Project>
+  <!-- Cùng mã nguồn với Unity: mỗi project biên dịch đúng thư mục Runtime của một package trong ../Packages. -->
+  <PropertyGroup>
+    <LangVersion>9.0</LangVersion>                <!-- Unity 6 dùng C# 9 -->
+    <Nullable>disable</Nullable>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <PackagesRoot>$(MSBuildThisFileDirectory)../Packages/</PackagesRoot>
+    <BaseIntermediateOutputPath>$(MSBuildThisFileDirectory).build/obj/$(MSBuildProjectName)/</BaseIntermediateOutputPath>
+    <BaseOutputPath>$(MSBuildThisFileDirectory).build/bin/$(MSBuildProjectName)/</BaseOutputPath>
+    <Deterministic>true</Deterministic>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+</Project>

@@ -1,0 +1,176 @@
+# Kiến trúc
+
+## Ba ý chính
+
+**ECS: tách trạng thái khỏi cơ chế.** Thực thể (`Entity`) chỉ là một mã số. Component là `struct` chứa trạng thái đang đổi: `Body`, `Vitals`, `Hand`, `Chunk`… System là cơ chế: đọc và ghi component, không tự giữ trạng thái trận đấu. Lưới pixel và hạt bay có hàng trăm nghìn phần tử nên không làm thành thực thể, mà là mảng phẳng (`CellGrid`, `GrainBuffer`) dùng chung như một tài nguyên của `World`.
+
+**Model: dữ liệu là dữ liệu.** Mọi con số của game nằm trong JSON, nạp một lần thành các đối tượng chỉ đọc (`MaterialTable`, `CharacterDef`, `KitDef`, `ArenaDef`…). Component chỉ trỏ tới chúng. Gõ sai tên, sai kiểu, thiếu số hay thừa số đều báo lỗi ngay lúc khởi động, kèm tên file và đúng chỗ sai.
+
+**Module: mỗi engine là một mảnh ráp vào.** Một module khai nó cần module nào, rồi cài tài nguyên, system và phần lưu trạng thái của mình. `EngineBuilder` kiểm phụ thuộc và sắp thứ tự cài. Module dưới không biết module trên có tồn tại.
+
+## Các module
+
+Mỗi module là một package và một assembly riêng, chỉ được tham chiếu xuống dưới. Trừ `client`, không module nào thấy được `UnityEngine` (`noEngineReferences`), nên trình biên dịch tự giữ ranh giới giùm.
+
+```
+client ─► bossview ─┬─► boss ─┐
+ Unity    vẽ boss   │         ├─► modes ─► elements ─► actors ─► matter ─► model ─► core
+                    └─► view ─┘    luật     tay, chiêu   võ sĩ     pixel     JSON     ECS
+                        vẽ
+```
+
+| Module | Lo việc gì | Cửa vào |
+|---|---|---|
+| core | Thực thể, component, system, sự kiện, ráp module, toán tất định, lưu và nạp | `World`, `EngineBuilder`, `DMath`, `StateWriter` |
+| model | Đọc và kiểm JSON | `GameModel.Load(nguồn)` |
+| matter | Ô lưới, khối rơi, hạt bay, gió, nhiệt, phản ứng, kết cấu chịu lực | `MatterWorld` |
+| actors | Máu, mana, trạng thái, sát thương, di chuyển, giáp đá, phe, túi hiệu ứng | `ActorWorld`, `Effects` |
+| elements | Bàn tay, năm bộ kỹ năng, đạn, giằng co khối, dây leo, bot | `ElementsWorld`, `ElementKit` |
+| modes | Đấu tay đôi, bốn bot, Sandbox | `Match`, `Sandbox`, `BattleEngine.Create` |
+| view | Vẽ trận đấu ra ảnh 960×512 và một danh sách hộp, chữ cho HUD | `BattleView`, `GameLoop` |
+| boss | Boss nhiều chi bằng pixel thật: chân bám, treo, rơi, pha máu, đòn theo bước, người lái, chế độ Đánh boss; tám con boss | `BossWorld`, `BossScript`, `FullGame.Create` |
+| bossview | Hình, vùng báo đòn, thẻ máu của boss | `BossOverlay.CreateView` |
+| client | Chuột, phím, đưa ảnh và HUD lên màn hình Unity | `BattleGame` |
+
+## Một khung chạy thế nào
+
+Nhịp cố định 60 khung mỗi giây. Mỗi system đăng ký vào một pha; thứ tự các pha không đổi. In thứ tự thật bằng `dotnet run --project Battle.Tests -- systems`:
+
+| Pha | Chạy gì |
+|---|---|
+| Command | vào ván mới nếu có yêu cầu, nét cọ Sandbox, lệnh bấm nút, rồi đồng hồ sang khung mới |
+| Actor | từng võ sĩ đi hết dây chuyền: còn sống → engine lái → mục tiêu → hồi mana → trạng thái → ý định của bot → bước đi → va chạm → mặt đất |
+| Ability | từng bàn tay đi hết dây chuyền: người hoặc bot → ngắm → phím → hồi chiêu → bộ kỹ năng; rồi giằng co khối |
+| Projectile | Hỏa Cầu, Phong Nhận, Hạt Mầm |
+| Field | gió thổi lên ô, hạt, thân, đạn, khối |
+| Rigid | khối rơi, va, đè, vỡ, nhập lại địa hình |
+| Grain | hạt bay |
+| Cell | rơi, chảy, cháy, truyền nhiệt, phản ứng, chuyển thể |
+| Structure | neo, tải trọng, mỏi, sập |
+| Rules | thắng thua |
+| Commit | chốt khung, cho mảng yên tĩnh ngủ |
+
+Võ sĩ và bàn tay chạy theo `EntityPipeline`: xong trọn vẹn người 1 rồi mới tới người 2. Mỗi công đoạn vẫn là một lớp nhỏ, và module khác chen công đoạn của mình vào giữa được (ví dụ `BotWalkStage` của elements nằm trong dây chuyền của actors).
+
+## Module nói chuyện với nhau bằng gì
+
+- **Gọi xuống**: gọi thẳng cửa vào của module dưới.
+- **Hỏi ngược lên**: module dưới đặt ra một cổng (interface) có sẵn bản mặc định, module trên cài bản thật. Cổng hiện có: `IBodyPort`, `IChunkPort`, `IGrainPort`, `IHeldCells` (matter), `IHandPort`, `IActorDriver`, `IStatusTick` (actors), `IMatchMode` (modes), `IViewExtension` (view).
+- **Báo ra ngoài để hiển thị**: ghi vào hàng đợi sự kiện (`SparkFx`, `DamageFx`, `RingFx`…). Mô phỏng không bao giờ đọc lại các sự kiện này, nên vẽ nhiều hay ít không đổi kết quả trận đấu. `ViewTests.Drawing_NeverChangesTheFight` canh điều đó.
+
+## Boss được ráp thế nào
+
+Module `boss` cắm vào các cổng có sẵn: `IActorDriver` để lái trọn thân một nhân vật, `IHeldCells` để chân bám trần không bị tính là sập, `IMatchMode` để thành chế độ Đánh boss. Các module bên dưới không biết boss là gì.
+
+Phần chung nằm trong `Engine/`. Mỗi khung, `BossDriver` đưa một boss đi qua đúng một trình tự: chân còn nối liền không → mọc và bước chân → treo hay rơi → pha máu và nhịp → nội tại → đòn → chuyển động → chạm đất → vẽ lại chi lên lưới pixel. Chi là ô vật chất thật, nên chặt, đốt, đục đều làm đứt được.
+
+Phần riêng của mỗi con:
+
+| Mảnh | File | Có gì |
+|---|---|---|
+| Dữ liệu | `Resources/Battle/Bosses/<id>.json` | máu, giáp, chi, pha, đòn, luật chọn đòn của AI, nút của người lái, chữ, màu |
+| Số | `<Tên>Numbers.cs` | mục `numbers` của JSON thành các trường có tên; thiếu hay thừa một số là báo lỗi lúc khởi động |
+| Trí nhớ | `<Tên>State.cs` | trạng thái riêng của boss và của đòn đang ra; một hàm `Sync` lo cả lưu, nạp và băm |
+| Cơ chế | `<Tên>Script.cs`, `<Tên>Moves.cs` | lớp con của `BossScript`: rình ở đâu, nội tại, khi nào hở Lõi, từng đòn |
+| Hình | `bossview/Painters/<Tên>Painter.cs` | lớp con của `BossPainter`, chỉ đọc trạng thái |
+
+Một đòn là một hàm được gọi mỗi khung. Nó đi theo bước `Sub` và đồng hồ `T` của bước đó:
+
+```csharp
+void AnvilSlam()                                  // rút gọn từ FurnaceMoves.cs
+{
+    BossMove m = Now;
+    if (m.Sub == 0)                               // lấy đà: người chơi có 0,38 giây để né
+    {
+        m.Drive = 0;
+        if (m.T < .38) return;
+        Body.Vy = -195;
+        Next("GIÁNG BÚA ĐE!");                    // sang bước 1, đồng hồ về 0
+        return;
+    }
+    if (!Body.Ground || m.T < .16) return;
+    Do.Hit(Cx, Body.Y + Body.H, N.SlamR, N.SlamDmg, 165, 225, new Cause(Me, Element.Fire, M.Dir), .4);
+    End(1.3);                                     // hết đòn, nghỉ 1,3 giây
+}
+```
+
+Trong lớp của boss, `N` là bảng số, `S` là trí nhớ của nó, `M` là trí nhớ của đòn đang ra. AI và người lái dùng chung mọi đòn, chỉ khác cách nhắm. Người lái là component `BossPilot` với vài con số mỗi khung, nên tay cầm hay gói tin mạng chỉ cần ghi vào đó.
+
+## Luật phải giữ để trận đấu tất định
+
+Cùng hạt giống và cùng thao tác thì phải ra cùng một trận, trên mọi máy. Nhờ vậy mới so được với bản JS, lưu và phát lại được, và sau này chơi mạng được.
+
+1. Ngẫu nhiên chỉ lấy từ `MatterWorld.Random`. Phần vẽ có nguồn ngẫu nhiên riêng.
+2. `sin`, `cos`, `pow`, `atan2`, `hypot`, làm tròn: dùng `DMath`, không dùng `Math` hay `Mathf`.
+3. Duyệt thực thể theo `ComponentPool` (giữ đúng thứ tự thêm vào). Không duyệt `Dictionary` hay `HashSet` trong mô phỏng.
+4. Không đọc giờ máy, `Time.deltaTime` hay bàn phím trong system. Đầu vào đi qua `PlayerInput` và `HandCommands`.
+5. Trạng thái nào ảnh hưởng tới khung sau thì phải có mặt trong một `IStateSection`. `SaveThenLoad_ContinuesExactlyTheSame` (trong `MatchTests` và `BossTests`) bắt được phần bị quên.
+
+## Mở rộng
+
+Bốn mục đầu chỉ sửa JSON trong `Packages/com.battlegame.model/Resources/Battle`.
+
+**Thêm một chất.** Thêm một mục ở *cuối* danh sách `materials` của `materials.json`; muốn nó cháy hay phản ứng thì thêm vào `transitions` hoặc `reactions`:
+
+```json
+{ "key": "OIL", "name": "Dầu", "kind": "liquid", "color": "#3a2f1c", "weight": 0.3, "cond": 0.2, "cool": 0.4, "dens": 8, "disp": 3, "movep": 1 }
+```
+```json
+{ "id": "oil-ignite", "material": "OIL", "above": 90, "chance": 0.1, "to": "FIRE", "life": [40, 80], "text": "Dầu > 90° → Lửa" }
+```
+
+Thêm một dòng vào `tools` của `modes.json` là có cọ dầu trong Sandbox.
+
+**Thêm nhân vật.** Thêm một mục vào `characters.json` với hệ có sẵn. Menu tự hiện.
+
+**Thêm sân.** Thêm một mục vào `arenas.json`: danh sách nét dựng, có thể dựng tiếp lên sân khác bằng `from`.
+
+**Cân bằng.** Mọi con số của bộ kỹ năng nằm trong `kits.json`, vật lý trong `rules.json`.
+
+**Thêm một hệ** (ví dụ Sét): viết lớp `LightningKit : ElementKit` trong module elements, thêm mục vào `kits.json`, đăng ký một dòng trong `ElementsModule`. Lớp cha liệt kê đủ: bốn nút, vật đang cầm, và cách bot dùng.
+
+**Thêm một boss.**
+
+1. Thêm `Bosses/<id>.json` và ghi id vào `Bosses/index.json`.
+2. Viết ba lớp Numbers, State, Script (chép từ con gần giống nhất), rồi thêm script vào `BossCatalog.StandardScripts`. Tên đòn và tên điều kiện trong JSON phải khớp với `Move("…")` và `When("…")` trong `Define()`; sai thì báo lỗi kèm danh sách tên đang có.
+3. Viết lớp hình và thêm vào `BossOverlay`. Chưa có hình thì boss hiện ra là một khối bầu dục cùng các chi của nó, vẫn chơi được.
+
+Menu, bảng mẹo, nút lái tự hiện. `BossTests` tự chạy trên mọi boss trong danh sách: lưu và nạp giữa trận, đòn nào cũng ra và dứt được, chết thì buông hết, vẽ không làm đổi trận.
+
+**Cân bằng boss.** Số nằm ở mục `numbers` và `difficulties` trong file JSON của từng con.
+
+**Thêm một engine.** Viết module mới trong package riêng rồi đưa vào lúc ráp, không sửa module nào có sẵn:
+
+```csharp
+sealed class HailModule : IEngineModule               // mưa đá: nửa giây rơi một viên sỏi
+{
+    public string Name => "hail";
+    public IReadOnlyList<string> Requires { get; } = new[] { "matter" };
+
+    public void Install(ModuleContext ctx)
+    {
+        Hail hail = ctx.Provide(new Hail());
+        ctx.AddSystem(Phase.Projectile, new HailSystem(hail, ctx.Resource<MatterWorld>()));
+        ctx.AddState(StateOrder.Rules + 10, new HailSection(hail));    // để lưu, nạp, băm gồm cả phần này
+    }
+}
+
+Engine = FullGame.Create(Bosses, new HailModule());                 // trong BattleGame.cs
+```
+
+Ví dụ đầy đủ, cùng với dầu và nhân vật mới ở trên, nằm trong `Packages/com.battlegame.tests/Tests/ExtensionTests.cs` và được kiểm mỗi lần chạy test.
+
+**Thân do engine khác lái** (boss đã làm vậy, thân giải phẫu sau này cũng thế): gắn component `Driver` trỏ tới một `IActorDriver`. Bên lái nhận phần nào thì module actors nhường đúng phần đó: trọn khung, chỉ chuyển động, hay chỉ cách nhận đòn. Mana, trạng thái, phe, mục tiêu vẫn dùng chung.
+
+## Lớp Unity
+
+`BattleGame` là điểm nối duy nhất. Mỗi khung hình: đọc thiết bị → `GameLoop.Advance` chạy đủ số khung 60 Hz → chép ảnh 960×512 vào một `Texture2D` → ghi HUD ra uGUI. Không có luật chơi nào trong package này.
+
+- Bấm Play ở scene nào cũng vào game (`BattleBootstrap`). Muốn tự xếp scene thì đặt sẵn component **Battle Game** lên một GameObject. Muốn tắt hẳn thì thêm `BATTLE_NO_BOOTSTRAP` vào Scripting Define Symbols.
+- Thêm tay cầm hay cảm ứng: viết một lớp `IDevices` trong `Devices.cs`.
+- Muốn thay phần vẽ bằng sprite, tilemap hay shader của Unity: đọc thẳng `MatterWorld.Cells`, `ActorWorld` và hàng đợi sự kiện ở client, bỏ `BattleView`. Mô phỏng không đổi.
+- Ý định của người chơi được ghi ngay trước mỗi khung mô phỏng, nên cú bấm rơi vào lúc khựng hình vẫn không mất.
+
+## Lưu, phát lại, chơi mạng
+
+`Engine.Save()` chụp trọn trận đấu thành một mảng byte, `Load()` dựng lại và chạy tiếp y hệt. `Engine.Hash()` cho một số 32 bit để so hai máy. `World` không có biến toàn cục, nên một tiến trình chạy được nhiều trận cạnh nhau. Đủ nền cho phát lại, hoàn tác và mạng kiểu lockstep hoặc rollback; phần truyền mạng chưa làm.

@@ -1,0 +1,10 @@
+{
+  "name": "com.battlegame.model",
+  "version": "0.1.0",
+  "displayName": "Battle Model",
+  "description": "Dữ liệu bất biến đọc từ JSON: vật chất, hệ, trạng thái, nhân vật, bộ kỹ năng, sân đấu, luật. Gõ sai thì báo đúng chỗ.",
+  "unity": "6000.0",
+  "dependencies": {
+    "com.battlegame.core": "0.1.0"
+  }
+}

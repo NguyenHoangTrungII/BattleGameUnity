@@ -1,0 +1,17 @@
+{
+  "name": "Battle.Matter",
+  "rootNamespace": "Battle.Matter",
+  "references": [
+    "Battle.Core",
+    "Battle.Model"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": true
+}

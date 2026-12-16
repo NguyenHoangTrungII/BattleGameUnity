@@ -1,0 +1,16 @@
+# Unity
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Ll]ogs/
+/[Uu]serSettings/
+/[Bb]uild/
+/[Bb]uilds/
+/*.csproj
+/*.sln
+/*.slnx
+.vs/
+.idea/
+# .NET
+dotnet/.build/
+*.DotSettings.user

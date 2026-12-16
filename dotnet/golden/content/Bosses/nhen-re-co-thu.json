@@ -1,0 +1,170 @@
+{
+  "id": "nhen-re-co-thu", "name": "Nhện Rễ Cổ Thụ", "short": "Nhện", "hudName": "BOSS · NHỆN RỄ CỔ THỤ",
+  "desc": "Boss treo trần bọc Vỏ Cổ Thụ: phải cắt / đốt / bứng chân VINE thật để kéo nó rơi mới đánh được Lõi. Giăng tơ cảm rung, bọc kén hút máu, tự bứt chân cháy, 3 pha leo thang (rễ trồi, trần sập).",
+  "slotColor": "#7ae891",
+  "character": {
+    "key": "boss:nhen-re-co-thu", "name": "Nhện Rễ Cổ Thụ", "title": "Kẻ săn mồi trên mạng tơ", "element": "wood", "color": "#2b5938",
+    "accent": "#9df57a", "hidden": true,
+    "stats": { "hp": 380, "mana": 200, "manaRegen": 22, "move": 110, "jump": 240, "airJump": 0 },
+    "resist": { "fire": 1, "water": 0.75, "earth": 0.85, "wind": 0.95 }, "knockMul": 0.55,
+    "statusResist": { "entangled": 0, "burning": 0 }
+  },
+  "size": { "w": 16, "h": 14 },
+  "difficulties": {
+    "normal": { "label": "Thường", "hp": 380 },
+    "hard": {
+      "label": "Ác mộng", "hp": 560, "tempoMul": 1.18, "regrowCap": 2.9,
+      "numbers": { "snapRate": 1.15, "webMax": 9, "kenTime": 4.2, "collapseEvery": 4 }
+    }
+  },
+  "numbers": {
+    "tempo": 1, "regrow": 5, "dropAt": 2, "guard": 0.25, "guardDown": 0.1, "barkR": 18, "vulnMul": 1.6, "winCap": 0.15,
+    "staggerTime": 5.5, "sapRate": 0.3, "sapPause": 2.5, "shedHeat": 70, "douseCd": 3, "popDmg": 9, "popCd": 2.5, "rebind": 1.4,
+    "shakeCd": 1.8, "shakeDmg": 4, "shakeHold": 0.3, "webMax": 7, "webLife": 24, "weaveCd": 1, "snareMaxMass": 185, "kenTime": 3.5,
+    "kenDrag": 0.78, "spikeDmg": 11, "spikeH": 34, "spikeTell": 0.8, "collapseEvery": 5, "collapseTell": 1, "collapseCells": 60,
+    "burstRegrow": 4, "freshTime": 6, "burstDmg": 10, "burstR": 30, "shieldHotDrop": 165, "stepReach": 138, "holdMax": 4,
+    "snapRate": 0.88
+  },
+  "phases": [
+    { "id": "awaken", "label": "Cổ thụ thức giấc", "below": 0.3, "tempo": 1.25 },
+    { "id": "roots", "label": "Rễ trồi", "below": 0.65, "tempo": 1.08 }
+  ],
+  "armor": { "superArmor": true, "knockMin": 0.95, "threatDecay": 9, "chipVuln": true },
+  "land": {
+    "speed": 70, "once": true, "immune": 14, "stun": 0.45, "dmgFrom": 90, "dmgPer": 0.08, "dmgMax": 18, "dmgMin": 1,
+    "element": "neutral", "shake": 8, "sparkN": 14, "spark": "#7ae891", "ringR": 24, "ring": "#b5f5c0"
+  },
+  "body": {
+    "mode": "hang",
+    "hang": {
+      "stiffness": 6.2, "perLimb": 1.1, "maxVx": 170, "maxVy": 150, "response": 8, "stunDamp": 0.88,
+      "area": { "x0": 78, "x1": 402, "y0": 42, "y1": 126 }
+    },
+    "fall": { "groundDrag": 6, "airDrag": 1.2 }
+  },
+  "limbs": {
+    "legs": {
+      "role": "support", "label": "Chân treo", "panel": "Chân Treo VINE Thật", "unit": "chân", "hudTag": "CHÂN", "material": "VINE",
+      "conduct": ["VINE", "WOOD"], "anchors": { "DIRT": 42, "MUD": 42, "WOOD": 20, "STONE": 8, "BED": 8 }, "fertile": ["DIRT", "MUD"],
+      "width": { "base": 3, "fertile": 4 }, "burn": { "into": "FIRE", "cells": 12, "heat": 135 },
+      "rootGuard": { "r": 18, "regrow": 0.25, "hold": 0.35 }, "insulate": { "r": 18 }, "sides": [-1, 1], "sideNames": ["Trái", "Phải"],
+      "slots": [
+        { "name": "Trên", "angle": { "L": -2.35, "R": -0.79 }, "ideal": 74, "avoidBelow": 10, "avoidBelowCost": 50 },
+        { "name": "Giữa", "angle": { "L": -3.02, "R": -0.12 }, "ideal": 66 },
+        { "name": "Dưới", "angle": { "L": 2.42, "R": 0.72 }, "ideal": 62, "avoidAbove": 10, "avoidAboveCost": 45 }
+      ],
+      "search": { "rays": [-0.42, -0.24, -0.1, 0, 0.1, 0.24, 0.42], "from": 20, "step": 4, "distCost": 0.45, "angleCost": 35 },
+      "reach": { "spawn": 132, "regrow": 128, "step": 124 },
+      "regrow": { "bare": 1.2, "burnt": 1.8, "retry": 0.6, "lost": 1.4, "maxStagger": 0 },
+      "attach": { "dx": 6, "dy": [-4, 0, 4] },
+      "knee": { "base": 16, "perLen": 0.18, "min": 12, "max": 30, "out": 0.55, "up": 0.75, "side": 6, "lift": [8, 12, 12] },
+      "look": {
+        "knee": "#47b863", "kneeFertile": "#7ae891", "foot": "#d8b47c", "cut": "#7ae891", "cutRing": "#b5f5c0", "burn": "#ff7a2f",
+        "regrow": "#7ae891"
+      }
+    },
+    "arms": {
+      "role": "manipulator", "label": "Tay", "panel": "Tay Rễ & Vật Lý Sân", "unit": "tay", "material": "VINE",
+      "conduct": ["VINE", "WOOD"], "width": 4, "bindStatus": "entangled", "burn": { "into": "FIRE", "cells": 4, "heat": 145 },
+      "sides": [-1, 1], "sideNames": ["Trái", "Phải"], "root": { "from": "legs", "dx": 6 }, "bow": 6,
+      "drop": { "sever": [0.2, 15], "release": [0.25, 20] }, "interrupt": { "cd": 1.2, "tell": "ĐỨT TAY — RƠI VẬT!" },
+      "look": { "cut": "#b5f5c0", "cutRing": "#7ae891" }
+    }
+  },
+  "statuses": [
+    {
+      "key": "nhenKen", "name": "Bị bọc kén", "color": "#d9ecb8", "maxDur": 6, "dps": 5, "element": "neutral",
+      "mods": { "move": 0, "jump": 0, "gravity": 0.1, "knock": 0.35 }
+    }
+  ],
+  "ai": {
+    "firstDelay": 1,
+    "rules": [
+      { "move": "webSwing", "when": "dodging" },
+      { "move": "twinSnap", "when": "foeInCocoon" },
+      { "move": "pillarYank", "when": "foeInCocoon" },
+      { "move": "snareSlam", "when": "webTrembles" },
+      { "move": "rootSpike", "below": 0.5, "when": "foeStandsOnRoots" },
+      { "move": "rockShield", "below": 0.65, "when": "hurtALot" },
+      { "move": "weave", "below": 0.75, "when": "noWebNearFoe" },
+      { "move": "pillarYank", "below": 0.3 },
+      { "move": "twinSnap", "below": 0.45 },
+      { "move": "snareSlam", "below": 0.85, "when": "foeInSnareRange" },
+      { "move": "webSwing", "below": 0.6, "when": "foeFarAside" },
+      { "move": "weave", "when": "webNotFull" },
+      { "move": "lignifyWeb" }
+    ]
+  },
+  "moves": {
+    "weave": { "label": "Giăng tơ", "tell": "GIĂNG TƠ!", "fail": "KHÔNG CÓ CHỖ GIĂNG TƠ", "arms": true },
+    "pillarYank": { "label": "Rút trụ sập cầu", "tell": "RÚT TRỤ SẬP CẦU!", "fail": "KHÔNG CÒN TRỤ GỖ TRONG TẦM", "ring": 14, "arms": true },
+    "rockShield": { "label": "Khiên đá", "tell": "DỰNG KHIÊN ĐÁ!", "fail": "KHÔNG CÒN ĐÁ TRONG TẦM", "ring": 14, "arms": true },
+    "twinSnap": {
+      "label": "Bẻ đôi tảng đá", "tell": "BẺ ĐÔI TẢNG ĐÁ!", "fail": "KHÔNG CÒN ĐÁ TRONG TẦM", "ring": 16, "arms": true,
+      "meterLabel": "Nứt bẻ đá"
+    },
+    "snareSlam": { "label": "Trói kén", "tell": "PHÓNG TƠ TRÓI!", "fail": "NGOÀI TẦM PHÓNG TƠ", "ring": 12, "arms": true, "range": 185 },
+    "rootSpike": { "label": "Cọc rễ trồi", "tell": "RỄ TRỒI DƯỚI CHÂN!", "fail": "KHÔNG CÓ NỀN ĐỂ RỄ TRỒI" },
+    "webSwing": { "label": "Đu tơ", "tell": "ĐU TƠ!", "fail": "KHÔNG CÒN CHỖ ĐU" },
+    "lignifyWeb": { "label": "Mạng Hóa Gỗ", "tell": "MẠNG BẪY HÓA GỖ!", "ring": 16 }
+  },
+  "pilotReach": 175,
+  "controls": {
+    "primary": {
+      "label": "Nắm / ném",
+      "hint": "giữ: nắm trụ gỗ hoặc tảng đá dưới tay, khối bay theo tay · thả: vẩy chuột để ném, thả nhẹ để buông",
+      "fail": "TAY KHÔNG CHẠM TRỤ GỖ HAY ĐÁ", "pick": "grabNearest"
+    },
+    "secondary": {
+      "label": "Giăng tơ",
+      "hint": "giăng 1 sợi tơ từ trần (buộc vào chân gần nhất) xuống chỗ tay chỉ · đang cầm tảng đá: bẻ đôi",
+      "move": "weave"
+    },
+    "melee": {
+      "label": "Trói kén",
+      "hint": "phóng tơ vào người dưới tay · giữ F kéo theo tay · thả nhẹ sau 1 s: bọc kén · vẩy chuột: quật · từ pha 2, tay chạm nền trống: cọc rễ",
+      "pick": "spikeOrSnare"
+    },
+    "mobility": { "label": "Đu tơ", "hint": "đu ngang trần về phía tay", "move": "webSwing" }
+  },
+  "text": {
+    "falling": "MẤT CHÂN TREO — ĐANG RƠI!", "stagger": "RƠI ĐẬP ĐẤT — LÕI HỞ!", "defeated": "ĐÃ HẠ GỤC NHỆN RỄ CỔ THỤ!",
+    "playerDown": "BẠN ĐÃ BỊ NUỐT CHỬNG"
+  },
+  "look": {
+    "tell": "#ffd27a", "rip": { "ring": "#7ae891", "dust": "#f0d3a8" },
+    "hud": {
+      "accent": "#47b863", "alert": "#ffd27a", "hp": "#47b863", "hpAlert": "#ff9d57", "ok": "#7ae891", "tell": "#b5f5c0",
+      "pip": "#47b863", "pipFertile": "#7ae891"
+    }
+  },
+  "tips": {
+    "fire": "Viêm (Lửa): Lõi đang treo có Vỏ Cổ Thụ, bắn thẳng chỉ ăn 25%. Đốt mạng tơ: lửa chạy dọc sợi lên tận chân. Nhện tự bứt chân cháy rồi đu đi, nên phải đốt nhiều sợi / nhiều chân cùng lúc để nó rơi.",
+    "wind": "Phong (Gió): Phong Nhận cắt tơ và chân; quạt lửa cho chạy dọc mạng tơ; phản lại trụ / đá nhện ném. Đừng đứng giữa mạng tơ: chạm tơ là bị vồ trói.",
+    "earth": "Thạch (Đất): Đòn Đất / đá tảng nặng đập vào thân đang treo làm bật 1 chân (2,5 s một lần). Giáp Đá dày vượt sức tơ (185) thì không bị nhấc, không bị bọc kén. Bứng ổ Đất trên trần để chặt chân ★ (cũng cắt nguồn hồi máu); giằng co cướp khiên đá.",
+    "water": "Lam (Nước): Thủy Đao cắt tơ và chân từ xa; Ngục Nước giữ Lõi khi nhện rơi. Đừng tưới tơ: nước làm tơ mọc dày thêm.",
+    "wood": "Diệp (Mộc): Hóa Gỗ tơ của nhện (hết dính, nhện hết \"nghe\"); Đu Dây Leo móc vào chính mạng tơ để leo lên trần. Trói khiên đá nhện đang cầm, hoặc trói thân nhện, rồi giữ chuột phải + rê chuột để GỒNG giằng co: thắng là cướp được đá / ghì nhện chậm lại, thả chuột là mất lực."
+  },
+  "notes": [
+    {
+      "title": "1. Vỏ Cổ Thụ & 6 chân thật",
+      "text": "Đang treo, Lõi chỉ nhận 25% sát thương. Cắt / đốt / bứng chân VINE thật tới khi còn ≤ 2 thì rơi, Lõi hở tối đa 5,5 s, nhận ×1,6 — nhưng mỗi lần hở chỉ mất tối đa 15% máu, quá là vỏ khép sớm. Hết hở: Bật Rễ (quật kẻ đứng sát dưới, phóng 4 chân thẳng lên trần, né cầu để leo về). Rơi lại trong 14 s sau đó: rễ mới dẻo, Lõi chưa hở."
+    },
+    {
+      "title": "2. Mạng tơ cảm rung",
+      "text": "Nhện giăng tơ VINE thật quanh bạn, buộc vào gần chân mình trên trần. Chạm tơ: dính chậm và nhện vồ trói gần như tức thì. Tơ cháy rất nhanh, thành ngòi lửa lên chân; nhện tự bứt chân nóng quá 70°."
+    },
+    {
+      "title": "3. Bọc kén",
+      "text": "Bị trói kéo đủ lâu thì bọc kén 3,5 s: không đi, không đánh, mất 5 máu/s (nhện hồi chừng đó), rồi nhện thả đá / rút trụ xuống. Thoát: đổi phím liên tục (A, D, W…) hoặc lửa. Nhện rơi thì kén bung."
+    },
+    {
+      "title": "4. Ba pha",
+      "text": "≤ 65% Rễ trồi: cọc gỗ đâm từ nền dưới chân (nứt đất báo trước 0,8 s), cọc ở lại thành chỗ leo. ≤ 30% Cổ thụ thức giấc: nhanh hơn, cứ ~5 s trần sập một cột trên đầu bạn (bụi rơi báo trước 1 s), tơ không rụng nữa."
+    },
+    {
+      "title": "5. Bộ rễ tự vệ",
+      "text": "Nổ sát thân chỉ đứt gốc trong vỏ: mọc lại ngay, không rơi, nhiệt ở gốc cũng không lan ra chân — phải nhắm phần chân lộ ra. Còn chân dự phòng sẽ bám lại ngay chỗ trống, trừ khi vừa có chân bị cắt đứt thật (chấn chân: dự phòng chờ 1,4 s), nên hãy cắt liền tay 2 chân. Đá tảng / đòn Đất nặng (≥ 9) đập vào thân bật 1 chân. Leo lên sát thân quá 0,3 s: bị rũ văng."
+    }
+  ]
+}

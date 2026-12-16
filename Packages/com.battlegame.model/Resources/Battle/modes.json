@@ -1,0 +1,23 @@
+{
+  "_about": "Luật của các chế độ chơi. x: cột đứng khi vào ván (px lưới, sân rộng 480); chỗ đó mà là hồ nước thì tự dời sang chỗ khô gần nhất.",
+  "slotColors": ["#3fd6c3", "#ff8f55", "#c78dff", "#f4d35e"],
+  "teamColors": ["#3fd6c3", "#63a8ff", "#ff8f55", "#f4d35e"],
+  "duel": { "playerX": 22, "foeX": 444, "dummyX": 320, "threeX": [205, 318, 444], "restartSeconds": 2.2 },
+  "botArena": { "x": [36, 156, 315, 435], "face": [1, 1, -1, -1], "maxSeconds": 90, "restartSeconds": 2.2 },
+  "tools": [
+    { "key": "stone", "name": "Đá", "kind": "pour", "material": "STONE" },
+    { "key": "dirt", "name": "Đất", "kind": "pour", "material": "DIRT" },
+    { "key": "wood", "name": "Gỗ", "kind": "pour", "material": "WOOD" },
+    { "key": "gravel", "name": "Sỏi", "kind": "pour", "material": "GRAVEL" },
+    { "key": "water", "name": "Nước", "kind": "pour", "material": "WATER" },
+    { "key": "lava", "name": "Dung nham", "kind": "pour", "material": "LAVA" },
+    { "key": "fire", "name": "Lửa", "kind": "pour", "material": "FIRE" },
+    { "key": "mud", "name": "Bùn", "kind": "pour", "material": "MUD" },
+    { "key": "vine", "name": "Dây leo", "kind": "pour", "material": "VINE" },
+    { "key": "erase", "name": "Xoá", "kind": "erase", "color": "#ff6b6b" },
+    { "key": "heat", "name": "Nung nóng", "kind": "heat", "color": "#d8452c" },
+    { "key": "iron", "name": "Sắt (nặng gấp 8)", "kind": "pour", "material": "IRON" },
+    { "key": "weight", "name": "Thả khối tải", "kind": "weight", "material": "IRON", "color": "#3a3f4c" },
+    { "key": "dummy", "name": "Đặt bia tập", "kind": "dummy", "color": "#e9eaf4" }
+  ]
+}

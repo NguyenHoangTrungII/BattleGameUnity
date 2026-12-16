@@ -1,0 +1,3 @@
+{
+  "physics": { "gravity": 750, "maxFall": 450, "grainGravity": 600, "hotGroundDps": 5, "hotGroundAt": 130, "chunkDamageMax": 20, "crushDamage": 12, "jsParity": true }
+}

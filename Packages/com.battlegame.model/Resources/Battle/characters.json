@@ -1,0 +1,19 @@
+{
+  "characters": [
+    { "key": "viem", "name": "Viêm", "title": "Hỏa thuật sư", "element": "fire", "color": "#ff7a3d", "accent": "#ffd36b", 
+      "stats": { "hp": 100, "mana": 100, "manaRegen": 14, "move": 115, "jump": 280, "airJump": 260 }, "resist": { "fire": 0.25 }, 
+      "statusResist": { "burning": 0.3 } },
+    { "key": "lam", "name": "Lam", "title": "Thủy thuật sư", "element": "water", "color": "#4aa6ff", "accent": "#cfeaff", 
+      "stats": { "hp": 100, "mana": 100, "manaRegen": 15, "move": 118, "jump": 285, "airJump": 265, "reserve": { "mat": "WATER", "max": 120, "regen": 8 } }, 
+      "resist": { "water": 0.5 }, "statusResist": { "submerged": 0.5 } },
+    { "key": "thach", "name": "Thạch", "title": "Thổ võ sư", "element": "earth", "color": "#c39a6b", "accent": "#5a6490", 
+      "stats": { "hp": 115, "mana": 100, "manaRegen": 13, "move": 108, "jump": 270, "airJump": 250 }, "resist": { "earth": 0.6 }, "knockMul": 0.7 },
+    { "key": "phong", "name": "Phong", "title": "Phong thuật sư", "element": "wind", "color": "#7fd8c4", "accent": "#f2fffb", 
+      "stats": { "hp": 95, "mana": 100, "manaRegen": 16, "move": 125, "jump": 295, "airJump": 275 }, "resist": { "wind": 0.5 }, "knockMul": 1.1 },
+    { "key": "diep", "name": "Diệp", "title": "Mộc thuật sư", "element": "wood", "color": "#47b863", "accent": "#b5f5c0", 
+      "stats": { "hp": 100, "mana": 100, "manaRegen": 14, "move": 116, "jump": 280, "airJump": 260 }, 
+      "resist": { "water": 0.7, "earth": 0.85, "fire": 1.35 }, "statusResist": { "entangled": 0 } },
+    { "key": "bia", "name": "Bia tập", "title": "bia tập luyện", "element": "neutral", "color": "#d9d3c4", "accent": "#8a8270", 
+      "stats": { "hp": 100, "mana": 100, "manaRegen": 0, "move": 0, "jump": 0, "airJump": 0 }, "hidden": true }
+  ]
+}

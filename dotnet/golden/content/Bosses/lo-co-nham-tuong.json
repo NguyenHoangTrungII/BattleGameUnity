@@ -1,0 +1,130 @@
+{
+  "id": "lo-co-nham-tuong", "name": "Lò Cổ Nham Tượng", "short": "Nham Tượng", "hudName": "BOSS · LÒ CỔ NHAM TƯỢNG",
+  "desc": "Tượng lò rèn đi bộ nâng trên 4 Chân Đá thật. Đòn đánh nung vỏ lên đỏ rực (≥ 170°): dội Nước gây Sốc Nhiệt, đập khối nặng / chặn Húc Lò Rèn để đánh vỡ vỏ giòn, đẩy quá 242° làm vỏ chảy Dung Nham, hoặc phá 3 chân đá để mở Lõi.",
+  "slotColor": "#ff9d57",
+  "character": {
+    "key": "boss:lo-co-nham-tuong", "name": "Lò Cổ Nham Tượng", "title": "Kẻ nuốt đất, rèn dung nham", "element": "fire",
+    "color": "#704132", "accent": "#ff9d57", "hidden": true,
+    "stats": { "hp": 440, "mana": 200, "manaRegen": 22, "move": 76, "jump": 255, "airJump": 0 },
+    "resist": { "fire": 0.4, "water": 1.15, "earth": 0.85, "wind": 0.9, "wood": 0.85 },
+    "knockMul": 0.32, "statusResist": { "burning": 0, "entangled": 0.7 }
+  },
+  "size": { "w": 20, "h": 24 },
+  "difficulties": {
+    "normal": { "label": "Thường", "hp": 440 },
+    "hard": { "label": "Nham Ngục", "hp": 620, "tempoMul": 1.18, "regrowCap": 3.4, "numbers": { "eatRate": 1.6, "tremorEvery": 3.8 } }
+  },
+  "numbers": {
+    "tempo": 1, "guard": 0.24, "vulnMul": 1.65, "winCap": 0.16, "staggerTime": 5.2, "dropAt": 1, "regrow": 5.5, "stepReach": 72,
+    "hotAt": 170, "meltAt": 242, "coolRate": 9, "overloadMin": 165, "crackDmg": 10, "eatRate": 1, "eatPause": 2.5, "burstRegrow": 3,
+    "burstDmg": 10, "burstR": 34, "chargeDmg": 13, "slamDmg": 12, "slamR": 34, "kilnTell": 0.75, "tremorEvery": 5.5, "holdMax": 3.6
+  },
+  "phases": [
+    { "id": "overload", "label": "Lõi Quá Tải", "below": 0.3, "tempo": 1.24 },
+    { "id": "kiln", "label": "Lò Mở Cửa", "below": 0.65, "tempo": 1.12 }
+  ],
+  "armor": { "superArmor": true, "knockMin": 0.9, "threatDecay": 8, "chipVuln": true },
+  "body": { "mode": "walk", "steer": "A D: đi · W: nhảy", "walk": { "gain": 3.4, "speed": 64, "response": 7 } },
+  "limbs": {
+    "legs": {
+      "role": "support", "label": "Chân đá", "panel": "Chân Trụ Đá STONE Thật", "unit": "chân", "hudTag": "CHÂN ĐÁ",
+      "material": "STONE", "conduct": ["STONE", "GRAVEL"],
+      "anchors": { "STONE": 48, "DIRT": 44, "WOOD": 30, "BED": 25, "MUD": 18 },
+      "fertile": ["STONE", "BED"], "width": { "base": 3, "fertile": 4 }, "burn": { "into": "LAVA", "cells": 4, "heat": 235 },
+      "rootGuard": { "r": 12, "regrow": 0.3, "hold": 0.25 }, "insulate": { "r": 11 }, "sides": [-1, 1], "sideNames": ["Trái", "Phải"],
+      "slots": [
+        { "name": "Ngoài", "angle": { "L": 2.65, "R": 0.49 }, "ideal": 34, "avoidAbove": 4, "avoidAboveCost": 85 },
+        { "name": "Trong", "angle": { "L": 2.3, "R": 0.84 }, "ideal": 22, "avoidAbove": 4, "avoidAboveCost": 85 }
+      ],
+      "search": { "rays": [-0.36, -0.2, -0.08, 0, 0.08, 0.2, 0.36], "from": 12, "step": 2, "distCost": 0.5, "angleCost": 28 },
+      "reach": { "spawn": 76, "regrow": 74, "step": 70 },
+      "regrow": { "bare": 0.8, "burnt": 1.6, "retry": 0.45, "lost": 0.25, "maxStagger": 0 },
+      "attach": { "dx": 9, "dy": [-2, 4] },
+      "knee": { "base": 6, "perLen": 0.12, "min": 5, "max": 14, "out": 0.5, "up": 0.85, "side": 4, "lift": [6, 3] },
+      "look": {
+        "knee": "#8a92b2", "kneeFertile": "#c9a26b", "foot": "#d8b47c", "cut": "#f0d3a8", "cutRing": "#ffd27a", "burn": "#ff6a1e",
+        "regrow": "#ffd27a"
+      }
+    },
+    "arms": {
+      "role": "manipulator", "label": "Tay đá", "panel": "Tay Lò Rèn STONE Thật", "unit": "tay", "material": "STONE",
+      "conduct": ["STONE", "GRAVEL"], "width": 4, "burn": { "into": "LAVA", "cells": 5, "heat": 240 }, "sides": [-1, 1],
+      "sideNames": ["Trái", "Phải"], "root": { "from": "legs", "dx": 10 }, "bow": 4,
+      "drop": { "sever": [0.2, 15], "release": [0.25, 20] }, "interrupt": { "cd": 1.1, "tell": "GÃY TAY ĐÁ — RƠI KHỐI NUNG!" },
+      "look": { "cut": "#f0d3a8", "cutRing": "#ffd27a" }
+    }
+  },
+  "ai": {
+    "firstDelay": 1,
+    "rules": [
+      { "move": "slagVent", "when": "nearMelting" },
+      { "move": "kilnDome", "below": 0.42, "when": "foeOnGroundNear" },
+      { "move": "anvilSlam", "below": 0.72, "when": "foeVeryNear" },
+      { "move": "furnaceCharge", "below": 0.55, "when": "foeInChargeLane" },
+      { "move": "forgeSlag", "below": 0.72 },
+      { "move": "slagVent", "below": 0.85, "when": "foeInVentReach" },
+      { "move": "anvilSlam" }
+    ]
+  },
+  "moves": {
+    "forgeSlag": {
+      "label": "Đúc Chùy Đá Nung", "tell": "ĐÚC ĐÁ NUNG!", "fail": "KHÔNG CÓ ĐÁ / ĐẤT TRONG TẦM", "ring": 14, "arms": true,
+      "meterLabel": "Độ nung khối"
+    },
+    "furnaceCharge": { "label": "Húc Lò Rèn", "tell": "GỒNG LÒ — SẮP HÚC!", "ring": 14 },
+    "anvilSlam": { "label": "Búa Đe Địa Chấn", "tell": "BÚA ĐE ĐỊA CHẤN!", "ring": 18 },
+    "slagVent": { "label": "Xả Khói & Mưa Xỉ", "tell": "XẢ KHÓI MƯA XỈ!" },
+    "kilnDome": { "label": "Đúc Vòm Lò", "tell": "ĐÚC VÒM LÒ NUNG!", "fail": "MỤC TIÊU KHÔNG ĐỨNG TRÊN NỀN" }
+  },
+  "pilotReach": 152,
+  "controls": {
+    "primary": {
+      "label": "Đúc đá nung",
+      "hint": "giữ: bốc đá/đất, kéo gần bụng lò để nung đỏ rực · thả: vẩy chuột để ném · bấm Phải lúc đang cầm: đập nát thành mưa xỉ",
+      "fail": "TAY KHÔNG CHẠM ĐÁ HAY ĐẤT", "move": "forgeSlag"
+    },
+    "secondary": {
+      "label": "Xả xỉ / Vòm lò",
+      "hint": "xả khói & mưa xỉ (giảm 45° nhiệt lò, tránh Sốc Nhiệt) · từ pha 2, khóa địch đứng đất: Đúc Vòm Lò",
+      "pick": "domeOrVent"
+    },
+    "melee": { "label": "Búa Đe", "hint": "nhảy nện đất tạo địa chấn (từ pha 2 bắn tia dung nham)", "move": "anvilSlam" },
+    "mobility": { "label": "Húc Lò Rèn", "hint": "nung đỏ vỏ rồi húc ngang cày địa hình (cẩn thận tường đá & hồ nước!)", "move": "furnaceCharge" }
+  },
+  "text": {
+    "falling": "MẤT THĂNG BẰNG!", "stagger": "VỎ ĐÁ VỠ — LÕI LÒ HỞ!", "defeated": "ĐÃ HẠ GỤC LÒ CỔ NHAM TƯỢNG!",
+    "playerDown": "BẠN ĐÃ BỊ THIÊU RỤI"
+  },
+  "look": {
+    "tell": "#ffd27a", "rip": { "ring": "#ff9d57", "dust": "#f0d3a8" },
+    "hud": {
+      "accent": "#ff7a2f", "alert": "#fff2a8", "hp": "#e86a33", "hpAlert": "#ffd27a", "ok": "#ffad75", "tell": "#ffe0a3",
+      "pip": "#8a92b2", "pipFertile": "#ff9d57"
+    }
+  },
+  "tips": {
+    "fire": "Viêm (Lửa): Đừng sợ nuôi nhiệt cho nó! Đổ lửa & Tiêu Điểm siêu nhiệt đẩy Nhiệt Lò chạm 242° để nung chảy sạch Vỏ Đá thành Dung Nham và mở Lõi tức thì, hoặc nung chảy 3 Chân Đá.",
+    "water": "Lam (Nước): Khắc tinh Sốc Nhiệt! Chờ thanh nhiệt trên đầu tượng vượt vạch trắng (≥ 170°, như lúc nó gồng Húc Lò Rèn) rồi dội Roi Nước / Vòi Nước thì Sốc Nhiệt nứt toác Vỏ Đá. Tạt lúc vỏ nguội chỉ sinh hơi nước.",
+    "earth": "Thạch (Đất): Đùn tường đá chặn ngang cú Húc Lò Rèn khiến nó đâm đầu nứt vỏ! Hoặc đập khối đá nặng (≥ 10 ST) vào lúc vỏ nóng đỏ, hay cắt trực tiếp Chân Đá STONE thật để nó khuỵu gối.",
+    "wind": "Phong (Gió): Mượn lực đánh lực! Dùng Chưởng Phong (F) phản ngược chính Khối Đá Nung Đỏ của boss (+30% tốc độ) đập vào vỏ nóng đỏ để phá giáp ngay; thổi bay màn khói/xỉ.",
+    "wood": "Diệp (Mộc): Trói giằng co khối đá boss đang đúc trước khi kịp nung nóng, hoặc trói ghìm tượng khi nó bước gần hồ nước để ép Sốc Nhiệt. Cẩn thận: vỏ nóng trên 105° sẽ xả lửa đốt dây leo."
+  },
+  "notes": [
+    {
+      "title": "1. Chu kỳ Nhiệt Vỏ & 4 cách mở Lõi",
+      "text": "Vỏ Đá nguyên chỉ nhận 24% sát thương. Khi tượng gồng chiêu, nhiệt tăng lên Nóng Đỏ (≥ 170°) và vỏ trở nên giòn: (1) Sốc Nhiệt bằng Nước, (2) Đập vỡ vỏ giòn bằng khối nặng / phản đòn / chặn tường lúc Húc Lò Rèn, (3) Chảy vỏ bằng Viêm vượt 242°, hoặc (4) Phá 3/4 Chân Đá."
+    },
+    {
+      "title": "2. 4 Chân Trụ Đá & Tay Lò Rèn thật",
+      "text": "Tất cả chân và tay đều là pixel STONE thật trên lưới: bước đi thật trên địa hình, bị đục, bị Thạch bốc khối, bị Viêm nung chảy thành LAVA, hoặc bị Nước sốc nhiệt khi đang nóng."
+    },
+    {
+      "title": "3. Húc Lò Rèn — Con dao hai lưỡi",
+      "text": "Tượng gồng vỏ lên đỏ rực rồi lao ngang cày vỡ đất/gỗ và rải lửa. Nhưng nếu bạn dựng tường đá chặn mặt hoặc dụ nó lao vào hồ nước, nó sẽ tự nứt vỏ hở Lõi ngay lập tức!"
+    },
+    {
+      "title": "4. Ba pha leo thang",
+      "text": "≤ 65% Lò Mở Cửa: mở chiêu Đúc Vòm Lò chụp 2 vách đá nóng quanh bạn (chừa đỉnh nhảy thoát), Búa Đe bắn tia LAVA thật. ≤ 30% Lõi Quá Tải: nhiệt không hạ dưới 165° (luôn đỏ rực cực hung hãn nhưng luôn mở cửa sổ phá vỏ), chấn động làm rơi đá nóng từ trần."
+    }
+  ]
+}

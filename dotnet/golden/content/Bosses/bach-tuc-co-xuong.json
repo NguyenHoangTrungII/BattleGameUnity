@@ -1,0 +1,91 @@
+{
+  "id": "bach-tuc-co-xuong", "name": "Bách Túc Cổ Xương", "short": "Bách Túc", "hudName": "BOSS · BÁCH TÚC CỔ XƯƠNG",
+  "desc": "Đại rết xương gồm Hộp Sọ và 6 Đốt Xương Sườn đều là khối rắn 2D thật nối khớp lò xo. Chụp giằng co đốt đuôi bằng Thạch, trói ghim hoặc bẻ đôi đốt bằng Diệp, đốt cháy đốt gỗ bằng Viêm, cắt vỡ bằng Thủy Đao, hay dùng Phong phản ngược đốt xương đập thẳng vào Hộp Sọ!",
+  "slotColor": "#e8dfc8",
+  "character": {
+    "key": "boss:bach-tuc-co-xuong", "name": "Bách Túc Cổ Xương", "title": "Con rết 7 khối rắn 2D thật", "element": "earth",
+    "color": "#cfc7b4", "accent": "#ff9d57", "hidden": true,
+    "stats": { "hp": 460, "mana": 200, "manaRegen": 22, "move": 135, "jump": 240, "airJump": 0 },
+    "resist": { "earth": 0.9, "fire": 1, "water": 0.95, "wind": 0.95, "wood": 0.95 },
+    "knockMul": 0.55, "statusResist": { "entangled": 0.6 }
+  },
+  "size": { "w": 16, "h": 14 },
+  "difficulties": {
+    "normal": { "label": "Thường", "hp": 460 },
+    "hard": { "label": "Cổ Long Cốt", "hp": 640, "tempoMul": 1.18, "numbers": { "segCount": 7 } }
+  },
+  "numbers": {
+    "tempo": 1, "guard": 0.24, "vulnMul": 1.75, "winCap": 0.17, "staggerTime": 5, "segCount": 6, "dropSegs": 3, "woodBurnAt": 135,
+    "stoneMeltAt": 215, "lungeDmg": 12, "wheelDmg": 11, "trapDmg": 13
+  },
+  "phases": [
+    { "id": "frenzy", "label": "Cuồng Cốt Đứt Khớp", "below": 0.3, "tempo": 1.26 },
+    { "id": "coil", "label": "Bách Túc Cuộn Lồng", "below": 0.65, "tempo": 1.12 }
+  ],
+  "armor": { "superArmor": true, "knockMin": 0.9, "threatDecay": 9, "chipVuln": true },
+  "body": { "mode": "walk", "steer": "A D W S: bay", "walk": { "gain": 4.8, "speed": 136, "response": 7.5 } },
+  "ai": {
+    "firstDelay": 0.8,
+    "rules": [
+      { "move": "ribCageTrap", "below": 0.3, "when": "foeInCoilReach" },
+      { "move": "spineVolley", "below": 0.26, "when": "foeFarAway" },
+      { "move": "coilWheel", "below": 0.48, "when": "spineLongEnough" },
+      { "move": "tailWhip", "below": 0.74, "when": "foeInWhipReach" },
+      { "move": "fangLunge" }
+    ]
+  },
+  "moves": {
+    "tailWhip": { "label": "Quất Đuôi Xương", "tell": "CO ĐUÔI — SẮP QUẤT ROI XƯƠNG!" },
+    "coilWheel": { "label": "Bánh Xe Cổ Xương", "tell": "CUỘN BÁNH XE CỔ XƯƠNG!" },
+    "fangLunge": { "label": "Đớp Ngoạm", "tell": "MỞ NGÀM — SẮP LAO ĐỚP!", "ring": 14 },
+    "ribCageTrap": { "label": "Cuộn Lồng Xương", "tell": "CUỘN LỒNG XƯƠNG SƯỜN!" },
+    "spineVolley": { "label": "Bắn Đốt Xương Rời", "tell": "TÁCH ĐUÔI — PHÓNG ĐỐT XƯƠNG!", "fail": "KHÔNG ĐỦ ĐỐT ĐỂ PHÓNG" }
+  },
+  "pilotReach": 175,
+  "controls": {
+    "primary": { "label": "Quất Đuôi Xương", "hint": "vung toàn bộ 6 đốt xương 2D như cây roi quất về phía tay", "move": "tailWhip" },
+    "secondary": { "label": "Đớp Ngoạm", "hint": "uốn thân chữ S rồi lao đớp thẳng tới con trỏ chuột", "move": "fangLunge" },
+    "melee": {
+      "label": "Cuộn Lồng / Bắn Đốt",
+      "hint": "khóa gần mục tiêu: Cuộn Lồng Xương Sườn siết chặt · xa: Bắn Đốt Xương Rời",
+      "pick": "cageOrVolley"
+    },
+    "mobility": { "label": "Bánh Xe Cổ Xương", "hint": "cuộn tròn cả chuỗi đốt quanh đầu thành bánh xe lăn càn sàn đấu", "move": "coilWheel" }
+  },
+  "text": {
+    "falling": "ĐỨT CỘT SỐNG — ĐANG RƠI!", "stagger": "ĐỨT CỘT SỐNG — HỘP SỌ HỞ LÕI TỦY!", "defeated": "ĐÃ ĐẬP NÁT BÁCH TÚC CỔ XƯƠNG!",
+    "playerDown": "BẠN ĐÃ BỊ BÁCH TÚC XÉ XÁC"
+  },
+  "look": {
+    "tell": "#ffd27a", "rip": { "ring": "#e8dfc8", "dust": "#f0d3a8" },
+    "hud": {
+      "accent": "#d9ccb2", "alert": "#ffd27a", "hp": "#c9b796", "hpAlert": "#ff9d57", "ok": "#f0e8d5", "tell": "#ffe8b8",
+      "pip": "#e8dfc8", "pipFertile": "#e6b873"
+    }
+  },
+  "tips": {
+    "earth": "Thạch (Đất): Cực sướng tay! Bấm LMB chụp thẳng đốt đuôi / đốt giữa của con rết để GIẰNG CO ghì ngược cả thân nó — thắng là giật đứt nguyên đốt xương cầm trên tay ném đập ngược vào Hộp Sọ!",
+    "wood": "Diệp (Mộc): Phóng dây leo TRÓI GHIM đốt giữa xuống đất để khóa đường trườn, hoặc dùng 2 cụm dây BẺ GÃY ĐÔI đốt xương 2D ngay giữa trận! Khi mất đủ 3 đốt, đầu rết chúi đất hở Lõi.",
+    "wind": "Phong (Gió): Canh lúc rết Quất Đuôi Xương hoặc Bắn Đốt Xương Rời rồi dùng Chưởng Phong (F) hất ngược đốt xương đập thẳng vào Hộp Sọ thì Choáng Lõi tức thì!",
+    "fire": "Viêm (Lửa): Nhắm vào các đốt xương khô (viền vàng nâu · WOOD): đốt quá 135° là nổ bùng lửa đứt rời khớp cột sống! Các đốt đá cũng nóng chảy đứt khớp ở 215°.",
+    "water": "Lam (Nước): Dùng Thủy Đao chém vỡ >52% pixel của một đốt xương để làm đứt khớp, hoặc dội nước vào đốt đang nóng đỏ (>145°) để kích nổ Sốc Nhiệt vỡ đốt tức thì!"
+  },
+  "notes": [
+    {
+      "title": "1. Chuỗi 6 Đốt Xương là Khối Rắn 2D Thật",
+      "text": "Không phải hình vẽ giả: mọi đốt thân của Bách Túc đều là khối rắn 2D thật nối bằng khớp lò xo. Bạn có thể chụp giằng co, trói dây leo, bẻ đôi, chém vỡ, đốt cháy hay phản ngược từng đốt bằng đúng vật lý gốc của game."
+    },
+    {
+      "title": "2. Ghì Đuôi & Ném Xương Đập Ngược Sọ",
+      "text": "Khi Thạch hoặc Diệp giằng co một đốt thân, lực kéo ngược sẽ ghìm chặt cả con rết không cho nó chạy! Giật đứt hoặc phản ngược một đốt xương bay đập trúng Hộp Sọ sẽ lập tức gây Choáng Lõi Tủy (×1,75 ST)!"
+    },
+    {
+      "title": "3. Đứt Cột Sống & Gặm Sàn Nối Đốt",
+      "text": "Phá tới khi còn ≤ 3 đốt thì Hộp Sọ chúi sầm xuống sàn hở Lõi tối đa 5 s (mỗi lần mất tối đa 17% máu). Hết choáng, rết gặm thật Đá/Gỗ/Đất dưới sàn để đúc đốt mới nối đuôi (ăn gỗ thành đốt dễ cháy, ăn đá thành đốt nặng!)."
+    },
+    {
+      "title": "4. Năm đòn uốn lượn & Ba pha",
+      "text": "Quất Đuôi Xương, Bánh Xe Cổ Xương (đâm tường đá sẽ bung cuộn!), Đớp Ngoạm, và từ Pha 2 mở Cuộn Lồng Xương Sườn siết vòng vây + Bắn Đốt Xương Rời. Chết sẽ thả cả bộ xương 2D đổ xuống sàn thật!"
+    }
+  ]
+}

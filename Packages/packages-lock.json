@@ -1,0 +1,272 @@
+{
+  "dependencies": {
+    "com.battlegame.actors": {
+      "version": "file:com.battlegame.actors",
+      "depth": 0,
+      "source": "embedded",
+      "dependencies": {
+        "com.battlegame.core": "0.1.0",
+        "com.battlegame.model": "0.1.0",
+        "com.battlegame.matter": "0.1.0"
+      }
+    },
+    "com.battlegame.boss": {
+      "version": "file:com.battlegame.boss",
+      "depth": 0,
+      "source": "embedded",
+      "dependencies": {
+        "com.battlegame.core": "0.1.0",
+        "com.battlegame.model": "0.1.0",
+        "com.battlegame.matter": "0.1.0",
+        "com.battlegame.actors": "0.1.0",
+        "com.battlegame.elements": "0.1.0",
+        "com.battlegame.modes": "0.1.0"
+      }
+    },
+    "com.battlegame.bossview": {
+      "version": "file:com.battlegame.bossview",
+      "depth": 0,
+      "source": "embedded",
+      "dependencies": {
+        "com.battlegame.core": "0.1.0",
+        "com.battlegame.model": "0.1.0",
+        "com.battlegame.matter": "0.1.0",
+        "com.battlegame.actors": "0.1.0",
+        "com.battlegame.elements": "0.1.0",
+        "com.battlegame.modes": "0.1.0",
+        "com.battlegame.view": "0.1.0",
+        "com.battlegame.boss": "0.1.0"
+      }
+    },
+    "com.battlegame.client": {
+      "version": "file:com.battlegame.client",
+      "depth": 0,
+      "source": "embedded",
+      "dependencies": {
+        "com.battlegame.core": "0.1.0",
+        "com.battlegame.model": "0.1.0",
+        "com.battlegame.matter": "0.1.0",
+        "com.battlegame.actors": "0.1.0",
+        "com.battlegame.elements": "0.1.0",
+        "com.battlegame.modes": "0.1.0",
+        "com.battlegame.view": "0.1.0",
+        "com.battlegame.boss": "0.1.0",
+        "com.battlegame.bossview": "0.1.0",
+        "com.unity.ugui": "2.0.0"
+      }
+    },
+    "com.battlegame.core": {
+      "version": "file:com.battlegame.core",
+      "depth": 0,
+      "source": "embedded",
+      "dependencies": {}
+    },
+    "com.battlegame.elements": {
+      "version": "file:com.battlegame.elements",
+      "depth": 0,
+      "source": "embedded",
+      "dependencies": {
+        "com.battlegame.core": "0.1.0",
+        "com.battlegame.model": "0.1.0",
+        "com.battlegame.matter": "0.1.0",
+        "com.battlegame.actors": "0.1.0"
+      }
+    },
+    "com.battlegame.matter": {
+      "version": "file:com.battlegame.matter",
+      "depth": 0,
+      "source": "embedded",
+      "dependencies": {
+        "com.battlegame.core": "0.1.0",
+        "com.battlegame.model": "0.1.0"
+      }
+    },
+    "com.battlegame.model": {
+      "version": "file:com.battlegame.model",
+      "depth": 0,
+      "source": "embedded",
+      "dependencies": {
+        "com.battlegame.core": "0.1.0"
+      }
+    },
+    "com.battlegame.modes": {
+      "version": "file:com.battlegame.modes",
+      "depth": 0,
+      "source": "embedded",
+      "dependencies": {
+        "com.battlegame.core": "0.1.0",
+        "com.battlegame.model": "0.1.0",
+        "com.battlegame.matter": "0.1.0",
+        "com.battlegame.actors": "0.1.0",
+        "com.battlegame.elements": "0.1.0"
+      }
+    },
+    "com.battlegame.tests": {
+      "version": "file:com.battlegame.tests",
+      "depth": 0,
+      "source": "embedded",
+      "dependencies": {
+        "com.battlegame.core": "0.1.0",
+        "com.battlegame.model": "0.1.0",
+        "com.battlegame.matter": "0.1.0",
+        "com.battlegame.actors": "0.1.0",
+        "com.battlegame.elements": "0.1.0",
+        "com.battlegame.modes": "0.1.0",
+        "com.battlegame.view": "0.1.0",
+        "com.battlegame.boss": "0.1.0",
+        "com.battlegame.bossview": "0.1.0",
+        "com.unity.test-framework": "1.4.5"
+      }
+    },
+    "com.battlegame.view": {
+      "version": "file:com.battlegame.view",
+      "depth": 0,
+      "source": "embedded",
+      "dependencies": {
+        "com.battlegame.core": "0.1.0",
+        "com.battlegame.model": "0.1.0",
+        "com.battlegame.matter": "0.1.0",
+        "com.battlegame.actors": "0.1.0",
+        "com.battlegame.elements": "0.1.0",
+        "com.battlegame.modes": "0.1.0"
+      }
+    },
+    "com.unity.ext.nunit": {
+      "version": "2.0.5",
+      "depth": 1,
+      "source": "builtin",
+      "dependencies": {}
+    },
+    "com.unity.ide.visualstudio": {
+      "version": "2.0.25",
+      "depth": 0,
+      "source": "registry",
+      "dependencies": {
+        "com.unity.test-framework": "1.1.31"
+      },
+      "url": "https://packages.unity.com"
+    },
+    "com.unity.inputsystem": {
+      "version": "1.19.0",
+      "depth": 0,
+      "source": "registry",
+      "dependencies": {
+        "com.unity.modules.uielements": "1.0.0"
+      },
+      "url": "https://packages.unity.com"
+    },
+    "com.unity.test-framework": {
+      "version": "1.6.0",
+      "depth": 0,
+      "source": "builtin",
+      "dependencies": {
+        "com.unity.ext.nunit": "2.0.3",
+        "com.unity.modules.imgui": "1.0.0",
+        "com.unity.modules.jsonserialize": "1.0.0"
+      }
+    },
+    "com.unity.ugui": {
+      "version": "2.0.0",
+      "depth": 0,
+      "source": "builtin",
+      "dependencies": {
+        "com.unity.modules.ui": "1.0.0",
+        "com.unity.modules.imgui": "1.0.0"
+      }
+    },
+    "com.unity.modules.animation": {
+      "version": "1.0.0",
+      "depth": 0,
+      "source": "builtin",
+      "dependencies": {}
+    },
+    "com.unity.modules.audio": {
+      "version": "1.0.0",
+      "depth": 0,
+      "source": "builtin",
+      "dependencies": {}
+    },
+    "com.unity.modules.hierarchycore": {
+      "version": "1.0.0",
+      "depth": 1,
+      "source": "builtin",
+      "dependencies": {}
+    },
+    "com.unity.modules.imageconversion": {
+      "version": "1.0.0",
+      "depth": 0,
+      "source": "builtin",
+      "dependencies": {}
+    },
+    "com.unity.modules.imgui": {
+      "version": "1.0.0",
+      "depth": 0,
+      "source": "builtin",
+      "dependencies": {}
+    },
+    "com.unity.modules.jsonserialize": {
+      "version": "1.0.0",
+      "depth": 0,
+      "source": "builtin",
+      "dependencies": {}
+    },
+    "com.unity.modules.particlesystem": {
+      "version": "1.0.0",
+      "depth": 0,
+      "source": "builtin",
+      "dependencies": {}
+    },
+    "com.unity.modules.physics": {
+      "version": "1.0.0",
+      "depth": 0,
+      "source": "builtin",
+      "dependencies": {}
+    },
+    "com.unity.modules.physics2d": {
+      "version": "1.0.0",
+      "depth": 0,
+      "source": "builtin",
+      "dependencies": {}
+    },
+    "com.unity.modules.screencapture": {
+      "version": "1.0.0",
+      "depth": 0,
+      "source": "builtin",
+      "dependencies": {
+        "com.unity.modules.imageconversion": "1.0.0"
+      }
+    },
+    "com.unity.modules.tilemap": {
+      "version": "1.0.0",
+      "depth": 0,
+      "source": "builtin",
+      "dependencies": {
+        "com.unity.modules.physics2d": "1.0.0"
+      }
+    },
+    "com.unity.modules.ui": {
+      "version": "1.0.0",
+      "depth": 0,
+      "source": "builtin",
+      "dependencies": {}
+    },
+    "com.unity.modules.uielements": {
+      "version": "1.0.0",
+      "depth": 0,
+      "source": "builtin",
+      "dependencies": {
+        "com.unity.modules.ui": "1.0.0",
+        "com.unity.modules.imgui": "1.0.0",
+        "com.unity.modules.jsonserialize": "1.0.0",
+        "com.unity.modules.hierarchycore": "1.0.0",
+        "com.unity.modules.physics": "1.0.0"
+      }
+    },
+    "com.unity.modules.unitywebrequest": {
+      "version": "1.0.0",
+      "depth": 0,
+      "source": "builtin",
+      "dependencies": {}
+    }
+  }
+}

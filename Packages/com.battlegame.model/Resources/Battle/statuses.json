@@ -1,0 +1,11 @@
+{
+  "statuses": [
+    { "key": "burning", "name": "Cháy", "color": "#ff7a2f", "dps": 4, "element": "fire", "maxDur": 6, "blockedBy": ["wet", "submerged"] },
+    { "key": "wet", "name": "Ướt", "color": "#5fb0ff", "maxDur": 6, "mods": { "fireTaken": 0.6 }, "cures": ["burning"] },
+    { "key": "submerged", "name": "Bị giam", "color": "#3f9bff", "dps": 3, "element": "water", "mods": { "move": 0.3, "gravity": 0.2, "jump": 0 }, 
+      "cures": ["burning"], "implies": { "wet": 1 } },
+    { "key": "slowed", "name": "Chậm", "color": "#a08a6a", "maxDur": 3, "mods": { "move": 0.6 } },
+    { "key": "armored", "name": "Bá thể", "color": "#e6c28b", "maxDur": 2.5, "mods": { "knock": 0.3 } },
+    { "key": "entangled", "name": "Bị trói", "color": "#47b863", "maxDur": 2.5, "mods": { "move": 0.35, "jump": 0.45 } }
+  ]
+}

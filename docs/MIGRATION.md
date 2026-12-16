@@ -1,0 +1,152 @@
+# Từ bản JavaScript sang bản Unity
+
+Nguồn: `BattleGame/engines/pixel` v12.1 và `BattleGame/engines/boss`. Đích: các package `com.battlegame.*`. Bản JS không bị sửa file nào.
+
+## File nào thành file nào
+
+| JavaScript | C# |
+|---|---|
+| `kernel/kernel.js`, `kernel/contracts.js`, `engine.json` | `core`: `EngineBuilder`, `IEngineModule`; cổng trong `Ports.cs` của từng module |
+| `physics/px.core.js` | `core`: `SimRandom`, `DMath` · `model`: `rules.json` |
+| `physics/px.materials.js` | `model`: `materials.json`, `MaterialTable` |
+| `physics/px.world.js` | `matter`: `CellGrid`, `MatterWorld.Carve`, `ArenaBuilder` |
+| `physics/px.bodies.js` | `matter`: `OccupancySystem`, component `Body` |
+| `physics/px.particles.js` | `matter`: `GrainBuffer`, `GrainSystem`; tia lửa thành sự kiện `SparkFx` |
+| `physics/px.automaton.js` | `matter`: `CellSystem` |
+| `physics/px.structure.js` | `matter`: `StructureSystem` |
+| `physics/px.chunks.js` | `matter`: `ChunkOps`, `ChunkSystem`, component `Chunk` |
+| `physics/px.fields.js` | `matter`: `ForceField`, các `Wind…System` |
+| `physics/px.query.js` | `matter`: `Disc` |
+| `physics/px.step.js` | `core`: `Phase`, `Schedule` |
+| `fighters/fighters.js` | `model`: `characters.json`, `statuses.json` · `actors`: các component, `MoveStages`, `VitalStages`, `ActorWorld` |
+| `skills/sk.data.js` | `model`: `elements.json`, `statuses.json` |
+| `skills/sk.verbs.js` | `model`: `EffectBag` · `actors`: `Effects` |
+| `skills/sk.hand.js` | `elements`: `HandOps`, `HandSystems`, component `Hand` |
+| `skills/sk.grip.js` | `elements`: `GripOps`, component `ChunkGrip` |
+| `skills/sk.shots.js` | `elements`: `ShotOps`, component `Shot` |
+| `skills/sk.bot.js` | `elements`: `BotOps`, component `BotMind` |
+| `skills/kits/kit.dat.js`, `kit.nuoc.js`, `kit.lua.js`, `kit.gio.js` | `model`: `kits.json` · `elements`: `EarthKit`, `WaterKit`, `FireKit`, `WindKit` |
+| `skills/kits/moc/*.js` | `elements/Kits/Wood`: `WoodKit` và `VineOps` (Body: mọc, uốn · Sense: cân, chạm · Bond: trói, thả · Strain: bẻ gãy · Step: mỗi khung) |
+| `game/modes.js` | `model`: `arenas.json`, `modes.json` · `modes`: `Match` |
+| `game/sandbox.js` | `modes`: `Sandbox` |
+| `game/render.js` | `view`: `TerrainPainter`, `ActorPainter`, `KitOverlay`, `OverlayPainter`, `HudPainter` |
+| `game/ui.js`, `game/boot.js`, `index.html` | `client`: `MenuBar`, `PlayerController`, `Devices`, `BattleGame` |
+| `game/tests/*` | các vết mẫu trong `dotnet/golden` và package `tests` |
+| `boss/boss_engine.js` | `boss/Engine`: `BossDriver` (một khung), `LimbOps` (chi), `MoveOps` (chọn và chạy đòn), `RipOps` (giật địa hình), `BossScript` (đồ nghề cho đòn) |
+| `boss/boss_pilot.js` | `boss`: `PilotOps`, component `BossPilot` · `client`: `PlayerController` · `bossview`: thẻ và tay người lái |
+| `bridges/boss-pixel` | không cần nữa: module `boss` gọi thẳng `matter`, `actors`, `elements` |
+
+Mỗi boss: số và chữ vào `boss/Resources/Battle/Bosses/<id>.json`, cơ chế vào `boss/Bosses/<Lớp>Script.cs` và `<Lớp>Moves.cs`, hình vào `bossview/Painters/<Lớp>Painter.cs`.
+
+| JavaScript | Boss | Lớp |
+|---|---|---|
+| `boss_nhen_re_co_thu.js` | Nhện Rễ Cổ Thụ | `Spider` |
+| `boss_bach_tuc_co_xuong.js` | Bách Túc Cổ Xương | `Centipede` |
+| `boss_coc_hut_khi_ap.js` | Cóc Hút Khí Áp | `Toad` |
+| `boss_cu_hanh_co_co.js` | Cự Hành Cổ Cơ | `Walker` |
+| `boss_cu_thu_co_thanh.js` | Cự Thú Cổ Thành | `Titan` |
+| `boss_dan_dao_trung.js` | Đàn Đao Trùng | `BladeSwarm` |
+| `boss_dan_giac_phong.js` | Đàn Giác Phong | `HornetSwarm` |
+| `boss_lo_co_nham_tuong.js` | Lò Cổ Nham Tượng | `Furnace` |
+
+## Làm sao biết là khớp
+
+Bản JS ghi lại 98 trận, tổng 86.630 khung: các bài thử của bản JS, trận bot, và người chơi bấm loạn ở cả năm hệ. Bản C# nhận đúng đầu vào đó, và sau **mỗi khung** toàn bộ trạng thái phải trùng từng bit: từng ô lưới, nhiệt, hạt, khối, máu, tay, dây leo, đạn, bộ sinh ngẫu nhiên.
+
+Boss thì ngặt hơn: bản C# tự dựng lại trận từ đầu bằng chế độ Đánh boss, rồi phải giống bản JS ở mọi khung, gồm cả chân, tay, đòn, pha và câu chữ trên thẻ máu. Mỗi con có 20 trận: đứng yên, người bấm loạn, bot đánh, người lái boss, ép ra đủ mọi đòn, chụp giằng co khối nó đang cầm, đòn nặng đủ năm hệ và đá chắn đường. Nhện Rễ, Cóc và Cự Thú có thêm vài trận dựng đúng những tình huống hiếm mà bấm loạn không gặp. Tổng 165 trận, 303.580 khung, đều khớp. Để gói nhẹ, `dotnet/golden` chỉ kèm 53 trận; ghi lại đủ bộ bằng `node tools/golden-recorder/record.js boss`.
+
+Mọi vết kèm theo đều khớp trên .NET 8 và trên Mono.
+
+Các vết dùng bản JSON đóng băng ở `dotnet/golden/content`, nên chỉnh số trong game không làm chúng đỏ; chúng chỉ canh *mã*. Thêm một trường bắt buộc vào Model thì bổ sung cả ở bản đóng băng.
+
+Bản JS có đổi thì ghi lại vết (cần Node; 98 trận đầu khoảng 10 phút, trọn bộ boss khoảng 1 giờ):
+
+```
+node tools/golden-recorder/record.js "^(?!boss)"   98 trận đầu, vào dotnet/golden
+node tools/golden-recorder/record.js human-lam     chỉ các vết có tên khớp
+node tools/golden-recorder/record.js boss-nhen-re  một con boss, thêm DETAIL=1 để biết lệch ở phần nào
+```
+
+Vết nào lệch: `dotnet run -c Release --project Battle.Tests -- dump tên_vết thư_mục` ghi trạng thái C# ở khung lệch ra chữ. Chạy `record.js` với `DUMP=tên_vết@khung` để có bản JS cùng khung, rồi so hai file.
+
+## Khác bản JS ở đâu
+
+**Lỗi đã sửa trong bản C#**
+
+- *Hỏa Cầu không khoét được hố.* Hàm `carve` của bản JS chỉ đào khi bán kính là số nguyên; bán kính tính theo lực tích hầu như luôn lẻ nên mảng bị đọc ở chỉ số lẻ và không ô nào bị đào.
+- *Dây leo ở mép trái bản đồ* nhìn nhầm sang ô ở mép phải của hàng trên.
+
+  Hai lỗi này bật tắt bằng `"jsParity"` trong `rules.json`. Game để `false` (đã sửa). Bản dữ liệu đóng băng của các vết để `true`, vì phải bắt chước bản JS mới so được.
+
+- *Dây leo biến mất.* Dây trói cùng lúc một vật nhấc được và một vật bất động (nền móng, dung nham) thì khối lượng bằng vô hạn, toạ độ dây thành `NaN` và cả dây biến mất. Nằm ở `moc.step.js`, dòng tính `iy += arch * (s.boundMass / …)`.
+- *Bị boss giam mà vùng vẫy trễ một khung.* Bản JS so phím của khung này với khung trước khi phím khung này chưa được đọc.
+- *Boss chết mà không buông đồ.* Bách Túc chết thì chuỗi xương vẫn treo lơ lửng, Cự Hành chết thì chân vẫn đứng: lúc gọi `onHurt` máu chưa bị trừ nên mã dọn dẹp không bao giờ chạy. Bản C# có sự kiện `Died()`.
+- *Sỏi do Cóc phun mang hệ `stone`*, tên không có trong bảng hệ. Bản C# dùng hệ Đất.
+- *Cóc ngậm người mà không bao giờ nhổ văng.* Trạng thái bị ngậm hết đúng khung mà đồng hồ nhổ về 0, và mã xét trạng thái trước, nên con mồi tự thoát. Bản C# cho trạng thái dài hơn 0,1 giây: đứng yên thì bị nhổ văng, vùng vẫy thì vẫn thoát sớm.
+
+Bản JS vẫn còn các lỗi trên. Công cụ ghi vết vá năm lỗi sau trong bộ nhớ lúc ghi (`load.js`), không đụng vào file nào.
+
+**Sửa lỗi Hỏa Cầu có làm lệch cân bằng không?** Đã đo bằng 360 trận bot đấu bot (mọi cặp, ba sân, đổi bên). Tỉ lệ thắng trước và sau khi sửa:
+
+| | Viêm | Phong | Lam | Diệp | Thạch |
+|---|---|---|---|---|---|
+| Như bản JS | 76,4% | 69,4% | 56,9% | 30,9% | 16,3% |
+| Đã sửa | 74,3% | 74,3% | 54,2% | 31,9% | 15,3% |
+
+Không hệ nào lệch quá 5 điểm, nên giữ nguyên mọi con số. Khoảng cách giữa các hệ có sẵn từ bản JS. Bot cầm Thạch và Diệp chưa khéo nên hai hệ này thấp hơn lúc người chơi; đừng chỉnh số chỉ theo bảng này. Đo lại bất cứ lúc nào bằng `Battle.Balance`.
+
+**Khác về cách tổ chức, không đổi kết quả**
+
+- Tia lửa, bụi, rung màn có nguồn ngẫu nhiên riêng. Bản JS rút chung một dòng với mô phỏng, nên tắt hiệu ứng là đổi luôn diễn biến trận. Công cụ ghi vết cũng tách như vậy.
+- 48 con trùng của Đàn Đao Trùng không va chạm với gì, nên chúng sống trong phần vẽ (`BladeSwarmPainter`), không nằm trong trạng thái trận đấu. 48 con Giác Phong thì ngược lại, con nào cũng là mô phỏng thật.
+- Vài số có trong cấu hình boss JS mà mã không đọc tới (`whipDmg` của Bách Túc, `ventDmg` của Lò Cổ) thì không chuyển. Số `dropAt` của Cự Thú mang hai nghĩa nên tách thành `dropAt` và `crashAt`.
+- Hit-stop và quay chậm nằm ở `GameLoop`, ngoài mô phỏng.
+- Trường `mass` trong `defineShot` của bản JS không được đọc ở đâu nên không chuyển.
+
+## Chưa chuyển
+
+| Phần | Cỡ bản JS | Ghép vào đâu |
+|---|---|---|
+| **BodyEngine** (`engines/body/engine`, `bridges/body-pixel`) | 10.750 dòng | Module mới `body`, cần `actors`. `IActorDriver.Move`, `TakeHit`, `TakeChip` |
+| **Vũ khí** (`engines/weapons/engine`, `bridges/weapons-*`) và sổ vật chất của `core/` | 1.540 dòng | Module mới `weapons`, cần `matter`; cầm trên tay thì cần `body` |
+| Trang lab của boss (bảng số liệu sống, các nút Đạo diễn) | | Chưa có giao diện. Hàm thì đã có: `BossWorld.Trigger`, `CutLeg`, `CutToDrop`, `RegrowAll`, và `Battle.Preview -- boss … --move tên_đòn` |
+| Boss Nhện nhúng đời cũ (`bosses/boss.nhen.js`) | 845 dòng | Không chuyển: Boss Engine đã có bản mới |
+| Trang test và trung tâm test (`hub`, `apps`, `lab`) | | Không chuyển: thay bằng Test Runner và `dotnet` |
+| Động từ `transform`, `buff`; hình `ring`, `column`, `box` của `sk.verbs.js` | | Chưa ai dùng. Cần thì thêm vào `EffectBag` và `Effects` |
+| Ô nhớ cảnh Sandbox lưu xuống máy | | Mới có F5, F9 trong phiên chơi |
+
+Hai engine còn lại ghép qua `FullGame.Create(…, module)`, không phải sửa module có sẵn; Boss Engine đã được ghép đúng theo cách đó.
+
+## Bẫy khi chuyển thêm mã JS
+
+Những chỗ sau đã làm lệch kết quả lúc chuyển. Gặp lại thì dùng đúng hàm thay thế:
+
+| JavaScript | C# |
+|---|---|
+| `Math.sin`, `cos`, `atan2`, `pow`, `hypot`, `round`, `floor` | `DMath.*`. `Math.Round` của C# làm tròn về số chẵn, `Math.Sin` lệch bit cuối giữa các máy |
+| `a \|\| b` với số (0 và `NaN` cũng bị thay) | `DMath.Or(a, b)` |
+| `Float32Array` | `float[]`, hoặc ép `(float)` ngay lúc ghi |
+| `x \| 0`, `x >> 0` | ép `(int)` sau khi chắc số nằm trong khoảng |
+| Nhiều `rnd()` trong một biểu thức | giữ đúng thứ tự gọi, tách ra từng dòng |
+| `array.sort` | sắp xếp ổn định (`StableSort`). `Array.Sort` của C# không ổn định |
+| Duyệt `Set`, `Map` | danh sách giữ thứ tự thêm vào |
+| `for (…; k < n * 8; …)` với `n` đổi trong vòng lặp | giữ điều kiện tính lại mỗi vòng |
+| Đọc mảng ngoài biên ra `undefined` | kiểm biên, viết rõ nhánh |
+
+## Hiệu năng
+
+Bốn bot, sân Đấu trường gốc, hạt giống 3, 3.600 khung, đo trên cùng một máy:
+
+| | Mô phỏng mỗi khung | Vẽ mỗi khung |
+|---|---|---|
+| JavaScript (Node 22) | 3,2–3,5 ms | |
+| C# trên .NET 8 | 0,8–1,0 ms | 0,7–0,9 ms |
+| C# trên Mono 6.8 (loại máy ảo Unity Editor dùng) | 1,3–1,4 ms | 1,3–1,4 ms |
+
+Đánh boss, tuỳ con: mô phỏng 0,8–1,1 ms và vẽ 0,7–1,7 ms trên .NET; trên Mono là 1,4–2,0 ms và 1,8–5,2 ms, nặng nhất là lúc vẽ Cự Hành Cổ Cơ. Đo lại bằng `Battle.Tests -- bench`.
+
+Một khung 60 Hz có 16,7 ms. Hai phần nặng nhất là `StructureSystem` và `CellSystem`, mỗi phần khoảng 0,4 ms trên .NET. Khi cần nhanh hơn nữa thì chuyển riêng `CellSystem` sang Burst: nó chỉ đọc ghi mảng phẳng, không đụng tới thực thể.
+
+## Khi xuất ra máy khác
+
+Phép cộng nhân gộp (FMA) của bộ dịch C++ có thể làm lệch bit cuối trên IL2CPP cho ARM (Android, iOS, Mac chip Apple). Một máy chơi một mình thì không sao. Trước khi làm chơi mạng giữa các loại máy, chạy `GoldenTests` trên đúng loại máy đó; đỏ thì tắt nó bằng cờ trình dịch `-ffp-contract=off`, đặt qua `PlayerSettings.SetAdditionalIl2CppArgs`.

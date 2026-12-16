@@ -1,0 +1,133 @@
+{
+  "id": "cu-thu-co-thanh", "name": "Cự Thú Cổ Thành", "short": "Cự Thú", "hudName": "BOSS · CỰ THÚ CỔ THÀNH",
+  "desc": "Đại quái pháo đài 4 chân tràn màn hình. Bạn có thể BÁM & LEO TRÈO trực tiếp dọc 4 Chân Đá, Cánh Tay và Mạn Sườn lên vai/đỉnh đầu đánh thẳng Ấn Lõi (đòn mạnh trên đỉnh làm nứt gãy chân!), hoặc phá gãy 2/4 Chân Đá để kéo cả ngọn núi đổ sập xuống sàn.",
+  "slotColor": "#c9a26b",
+  "character": {
+    "key": "boss:cu-thu-co-thanh", "name": "Cự Thú Cổ Thành", "title": "Ngọn núi biết đi", "element": "earth", "color": "#4d5368",
+    "accent": "#7ae891", "hidden": true,
+    "stats": { "hp": 560, "mana": 200, "manaRegen": 20, "move": 65, "jump": 220, "airJump": 0 },
+    "resist": { "earth": 0.85, "fire": 0.9, "water": 0.95, "wind": 1, "wood": 0.9 },
+    "knockMul": 0.22, "statusResist": { "entangled": 0.5, "burning": 0.4 }
+  },
+  "size": { "w": 24, "h": 16 },
+  "difficulties": {
+    "normal": { "label": "Thường", "hp": 560 },
+    "hard": { "label": "Cổ Thần", "hp": 780, "tempoMul": 1.18, "regrowCap": 4.5, "numbers": { "crashAt": 1 } }
+  },
+  "numbers": {
+    "tempo": 1, "guard": 0.15, "climbVuln": 0.72, "vulnMul": 1.75, "winCap": 0.18, "staggerTime": 5.5, "dropAt": 2, "regrow": 6.5,
+    "stepReach": 195, "crackDmg": 9, "shakeHold": 1.85, "stompDmg": 14, "stompR": 44, "sweepDmg": 12, "ramDmg": 15, "shakeDmg": 7,
+    "burstRegrow": 3, "holdMax": 3.4, "crashAt": 2
+  },
+  "phases": [
+    { "id": "collapse", "label": "Nổi Điên Đổ Thành", "below": 0.3, "tempo": 1.24 },
+    { "id": "cracked", "label": "Giáp Cổ Nứt Toác", "below": 0.65, "tempo": 1.12 }
+  ],
+  "armor": { "superArmor": true, "knockMin": 0.85, "threatDecay": 8, "chipVuln": true },
+  "land": {
+    "speed": 65, "once": true, "immune": 10, "stun": 0.55, "dmgFrom": 80, "dmgPer": 0.07, "dmgMax": 16, "dmgMin": 1,
+    "element": "earth", "shake": 12, "sparkN": 22, "spark": "#f0d3a8", "ringR": 36, "ring": "#ffd27a"
+  },
+  "body": {
+    "mode": "hang",
+    "hang": {
+      "stiffness": 4.6, "perLimb": 0.9, "maxVx": 115, "maxVy": 110, "response": 6.5, "stunDamp": 0.9,
+      "area": { "x0": 84, "x1": 396, "y0": 54, "y1": 102 }, "pilotSpeed": 76, "pilotLead": 44
+    },
+    "fall": { "groundDrag": 8, "airDrag": 1 }
+  },
+  "limbs": {
+    "legs": {
+      "role": "support", "label": "Chân trụ đá", "panel": "4 Chân Trụ Đá STONE Khổng Lồ", "unit": "chân", "hudTag": "CHÂN ĐÁ",
+      "material": "STONE", "conduct": ["STONE", "GRAVEL"],
+      "anchors": { "STONE": 48, "DIRT": 46, "BED": 42, "WOOD": 26, "MUD": 22 },
+      "fertile": ["STONE", "BED"], "width": { "base": 5, "fertile": 6 }, "burn": { "into": "LAVA", "cells": 8, "heat": 235 },
+      "rootGuard": { "r": 14, "regrow": 0.3, "hold": 0.3 }, "insulate": { "r": 16 }, "sides": [-1, 1], "sideNames": ["Trái", "Phải"],
+      "slots": [
+        { "name": "Ngoài", "angle": { "L": 2.09, "R": 1.05 }, "ideal": 150, "avoidAbove": 10, "avoidAboveCost": 90 },
+        { "name": "Trong", "angle": { "L": 1.76, "R": 1.38 }, "ideal": 136, "avoidAbove": 10, "avoidAboveCost": 90 }
+      ],
+      "search": { "rays": [-0.34, -0.2, -0.08, 0, 0.08, 0.2, 0.34], "from": 26, "step": 4, "distCost": 0.35, "angleCost": 26 },
+      "reach": { "spawn": 190, "regrow": 190, "step": 190 },
+      "regrow": { "bare": 1.2, "burnt": 2, "retry": 0.6, "lost": 1, "maxStagger": 0 },
+      "attach": { "dx": 42, "dy": [38, 46] },
+      "knee": { "base": 14, "perLen": 0.12, "min": 12, "max": 26, "out": 0.55, "up": 0.65, "side": 10, "lift": [10, 4] },
+      "look": {
+        "knee": "#8a92b2", "kneeFertile": "#c9a26b", "foot": "#f0d3a8", "cut": "#f0d3a8", "cutRing": "#ffd27a", "burn": "#ff6a1e",
+        "regrow": "#9df57a"
+      }
+    },
+    "arms": {
+      "role": "manipulator", "label": "Tay đá", "panel": "2 Cánh Tay Đá Cổ Thành", "unit": "tay", "material": "STONE",
+      "conduct": ["STONE", "GRAVEL"], "width": 6, "burn": { "into": "LAVA", "cells": 6, "heat": 235 }, "sides": [-1, 1],
+      "sideNames": ["Trái", "Phải"], "root": { "from": "legs", "dx": 44 }, "bow": 8,
+      "drop": { "sever": [0.2, 15], "release": [0.25, 20] }, "interrupt": { "cd": 1.3, "tell": "GÃY CÁNH TAY ĐÁ CỔ THÀNH!" },
+      "look": { "cut": "#f0d3a8", "cutRing": "#ffd27a" }
+    }
+  },
+  "ai": {
+    "firstDelay": 1,
+    "rules": [
+      { "move": "shakeOff", "when": "riderTooLong" },
+      { "move": "ramBulldoze", "below": 0.34, "when": "foeFarOnFloor" },
+      { "move": "colossusSweep", "below": 0.54, "when": "foeInSweepReach" },
+      { "move": "titanStomp", "below": 0.8 },
+      { "move": "ruinAvalanche", "when": "pastFirstPhase" },
+      { "move": "colossusSweep" }
+    ]
+  },
+  "moves": {
+    "titanStomp": { "label": "Đạp Sập Địa Chấn", "tell": "NHẤC CHÂN — SẮP ĐẠP SẬP!" },
+    "colossusSweep": { "label": "Quét Tay San Phẳng", "tell": "VUNG CÁNH TAY ĐÁ!", "arms": true },
+    "ramBulldoze": { "label": "Húc San Bằng", "tell": "HẠ SỪNG ĐÁ — SẮP CÀN QUÉT!" },
+    "shakeOff": { "label": "Rũ Thân Hất Bám", "tell": "CỰ THÚ RUNG DỮ DỘI — SẮP RŨ THÂN!" },
+    "ruinAvalanche": { "label": "Ném Phế Tích", "tell": "BỨT MẢNH PHẾ TÍCH!", "fail": "KHÔNG CÒN ĐÁ TRONG TẦM", "ring": 16, "arms": true }
+  },
+  "pilotReach": 195,
+  "controls": {
+    "primary": {
+      "label": "Đạp Sập / Ném Đá",
+      "hint": "trỏ vào tảng đá (từ pha 2): Ném Phế Tích · còn lại: Đạp Sập Địa Chấn làm sập cầu",
+      "pick": "throwOrStomp"
+    },
+    "secondary": { "label": "Quét Tay Đá", "hint": "vươn Cánh Tay Đá khổng lồ quét san phẳng sàn đấu", "move": "colossusSweep" },
+    "melee": { "label": "Rũ Thân Hất Bám", "hint": "rung dữ dội rồi giật thân hất văng kẻ đang leo trên lưng", "move": "shakeOff" },
+    "mobility": { "label": "Húc San Bằng", "hint": "hạ sừng đá càn nát toàn bộ công trình dọc màn hình", "move": "ramBulldoze" }
+  },
+  "text": {
+    "falling": "GÃY CHÂN TRỤ — CẢ NGỌN NÚI ĐANG ĐỔ SẬP!", "stagger": "CỰ THÚ NGÃ SẬP — ẤN LÕI HỞ SÁT ĐẤT!",
+    "defeated": "ĐÃ QUẬT NGÃ CỰ THÚ CỔ THÀNH!", "playerDown": "BẠN ĐÃ BỊ NGỌN NÚI NGHIỀN NÁT"
+  },
+  "look": {
+    "tell": "#ffd27a", "rip": { "ring": "#c9a26b", "dust": "#f0d3a8" },
+    "hud": {
+      "accent": "#c9a26b", "alert": "#ffd27a", "hp": "#b58d59", "hpAlert": "#ff9d57", "ok": "#f0d3a8", "tell": "#ffe8b8",
+      "pip": "#8a92b2", "pipFertile": "#c9a26b"
+    }
+  },
+  "tips": {
+    "earth": "Thạch (Đất): Vua phá chân! Bấm LMB bốc thẳng từng mảng Đá từ 4 Chân Trụ để kéo cả ngọn núi đổ sập; hoặc leo lên lưng bật Giáp Đá chống Rũ Thân rồi Shift Thiên Thạch Nện thẳng xuống Ấn Lõi!",
+    "fire": "Viêm (Lửa): Dùng Phản Lực Lửa (Shift) bay thẳng lên đỉnh vai đánh cận thân Ấn Lõi (ăn 72% ST & làm nứt gãy chân!), hoặc dùng Tiêu Điểm nung chảy khớp chân Đá thành Dung Nham. Tránh đốt cháy rêu leo trên sườn.",
+    "water": "Lam (Nước): Dùng Thủy Đao xẻ ngang cổ Chân Đá từ xa; Lướt Sóng (Shift) vọt dọc cẳng chân lên thẳng bờ vai; né cú Quét Tay bằng cách nhảy cưỡi ngay lên thân Cự Thú.",
+    "wind": "Phong (Gió): Dùng Khinh Công và kéo gió bay thẳng lên đỉnh pháo đài đánh Ấn Lõi, né trọn Đạp Sập & Húc San Bằng; căn nhịp nhảy lên khi thấy vòng cam báo Rũ Thân để không bị hất bay.",
+    "wood": "Diệp (Mộc): Chuyên gia leo trèo! Bấm Shift Đu Dây Leo móc thẳng vào rêu VINE xanh trên sườn Cự Thú để bay lên vai tức thì, đánh cận thân Ấn Lõi rồi giật nứt chân đá."
+  },
+  "notes": [
+    {
+      "title": "1. Leo trèo & Đứng trên cơ thể boss (Cả 5 hệ)",
+      "text": "Chạm vào 4 Chân Đá, Cánh Tay Đá hoặc Mạn Sườn phủ rêu rồi giữ W / Space để leo ngược lên thân đại quái! 4 bậc Gối, 2 Sàn Vai và Sàn Đỉnh sẽ chở bạn đi thật theo từng bước chân và cú húc của nó."
+    },
+    {
+      "title": "2. Hai con đường hạ gục đan xen",
+      "text": "Bắn từ xa dưới đất chỉ ăn 15% ST. Bạn có thể: (1) Phá 2/4 Chân Trụ Đá để kéo cả ngọn núi đổ sập xuống sàn (Lõi hở ×1,75 ST), HOẶC (2) Leo lên đỉnh đánh sát Ấn Lõi (72% ST) — mỗi đòn nặng trên đỉnh còn gây chấn động làm nứt gãy 1 chân trụ!"
+    },
+    {
+      "title": "3. Càn quét vật lý toàn màn hình",
+      "text": "Đạp Sập Địa Chấn phá sập cầu/tháp (và hạ thấp chân tạo cơ hội leo), Quét Cánh Tay Đá (chặt gãy tay giữa chừng sẽ hủy đòn!), Húc San Bằng ủi nát chướng ngại (người bám trên lưng hoàn toàn an toàn!)."
+    },
+    {
+      "title": "4. Rũ Thân Hất Bám & Ba pha",
+      "text": "Đứng trên vai/đỉnh quá 1,85 s thì Cự Thú rung bần bật báo trước 0,72 s rồi Rũ Thân hất văng kẻ bám (hãy nhảy lên tránh nhịp giật!). Dưới 30% HP, lưng nứt khe dung nham và các đòn càn quét nối liền nhau."
+    }
+  ]
+}

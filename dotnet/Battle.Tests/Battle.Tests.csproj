@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Đích = đúng bản .NET đi kèm SDK đang cài (8 trở lên), nên không phải tải thêm gì. -->
+  <PropertyGroup><TargetFramework>net$(BundledNETCoreAppTargetFrameworkVersion)</TargetFramework><OutputType>Exe</OutputType><RollForward>Major</RollForward></PropertyGroup>
+  <!-- Cùng các bài test mà Test Runner của Unity chạy; NUnitShim.cs thay cho NUnit nên không phải tải gói nào. -->
+  <ItemGroup><Compile Include="*.cs" /><Compile Include="$(PackagesRoot)com.battlegame.tests/Tests/**/*.cs" /></ItemGroup>
+  <ItemGroup><ProjectReference Include="../Battle.View/Battle.View.csproj" /><ProjectReference Include="../Battle.Boss/Battle.Boss.csproj" /><ProjectReference Include="../Battle.BossView/Battle.BossView.csproj" /></ItemGroup>
+</Project>

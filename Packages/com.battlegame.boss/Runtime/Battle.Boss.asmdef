@@ -1,0 +1,21 @@
+{
+  "name": "Battle.Boss",
+  "rootNamespace": "Battle.Bosses",
+  "references": [
+    "Battle.Core",
+    "Battle.Model",
+    "Battle.Matter",
+    "Battle.Actors",
+    "Battle.Elements",
+    "Battle.Modes"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": true
+}

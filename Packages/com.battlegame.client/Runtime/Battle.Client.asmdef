@@ -1,0 +1,14 @@
+{
+  "name": "Battle.Client",
+  "rootNamespace": "Battle.Client",
+  "references": ["Battle.Core", "Battle.Model", "Battle.Matter", "Battle.Actors", "Battle.Elements", "Battle.Modes", "Battle.View", "Battle.Boss", "Battle.BossView", "UnityEngine.UI", "Unity.InputSystem"],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [{ "name": "com.unity.inputsystem", "expression": "1.7.0", "define": "BATTLE_INPUT_SYSTEM" }],
+  "noEngineReferences": false
+}

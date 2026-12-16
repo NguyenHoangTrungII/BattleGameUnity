@@ -1,0 +1,14 @@
+{
+  "name": "Battle.Tests",
+  "rootNamespace": "Battle.Tests",
+  "references": ["Battle.Core", "Battle.Model", "Battle.Matter", "Battle.Actors", "Battle.Elements", "Battle.Modes", "Battle.View", "Battle.Boss", "Battle.BossView", "UnityEngine.TestRunner", "UnityEditor.TestRunner"],
+  "includePlatforms": ["Editor"],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": true,
+  "precompiledReferences": ["nunit.framework.dll"],
+  "autoReferenced": false,
+  "defineConstraints": ["UNITY_INCLUDE_TESTS"],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

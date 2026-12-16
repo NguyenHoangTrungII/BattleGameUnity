@@ -1,0 +1,4 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><TargetFramework>netstandard2.1</TargetFramework></PropertyGroup>
+  <ItemGroup><Compile Include="$(PackagesRoot)com.battlegame.model/Runtime/**/*.cs" /></ItemGroup>
+</Project>

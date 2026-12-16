@@ -1,0 +1,18 @@
+{
+  "name": "Battle.Actors",
+  "rootNamespace": "Battle.Actors",
+  "references": [
+    "Battle.Core",
+    "Battle.Model",
+    "Battle.Matter"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": true
+}

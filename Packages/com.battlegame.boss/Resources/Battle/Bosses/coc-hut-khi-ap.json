@@ -1,0 +1,119 @@
+{
+  "id": "coc-hut-khi-ap", "name": "Cóc Hút Khí Áp", "short": "Cóc Khí Áp", "hudName": "BOSS · CÓC HÚT KHÍ ÁP",
+  "desc": "Cự cóc dùng kênh Lực hút chân không nuốt thật Nước, Lửa, Dung Nham, Đá/Sỏi trên sân vào bụng bán trong suốt rồi khạc ngược lại! Ép nó ăn Nước + Lửa để Nổ Hơi Nước trong bụng, đút quá tải Lửa/Đá, thổi Phong làm sặc họng hoặc chặt đứt Lưỡi Rêu VINE thật để lật ngửa bụng hở Lõi!",
+  "slotColor": "#7ae891",
+  "character": {
+    "key": "boss:coc-hut-khi-ap", "name": "Cóc Hút Khí Áp", "title": "Cái bụng nuốt cả chiến trường", "element": "water",
+    "color": "#395c48", "accent": "#ffd27a", "hidden": true,
+    "stats": { "hp": 450, "mana": 200, "manaRegen": 22, "move": 84, "jump": 300, "airJump": 0 },
+    "resist": { "water": 0.85, "fire": 1, "earth": 0.9, "wind": 1, "wood": 0.95 },
+    "knockMul": 0.36, "statusResist": { "entangled": 0.65, "burning": 0.7 }
+  },
+  "size": { "w": 26, "h": 20 },
+  "difficulties": {
+    "normal": { "label": "Thường", "hp": 450 },
+    "hard": { "label": "Vô Đáy", "hp": 640, "tempoMul": 1.18, "numbers": { "vacRange": 158 } }
+  },
+  "numbers": {
+    "tempo": 1, "guard": 0.24, "vulnMul": 1.75, "winCap": 0.17, "staggerTime": 5.2, "vacRange": 132, "steamAt": 26, "firePopAt": 85,
+    "stonePopAt": 85, "gulpMaxMass": 170, "gulpTime": 1.8, "slamDmg": 13, "slamR": 38, "spitAirDmg": 7
+  },
+  "phases": [
+    { "id": "frenzy", "label": "Cơn Đói Hỗn Loạn", "below": 0.3, "tempo": 1.24 },
+    { "id": "bottomless", "label": "Bụng Không Đáy", "below": 0.65, "tempo": 1.12 }
+  ],
+  "armor": { "superArmor": true, "knockMin": 0.95, "threatDecay": 8, "chipVuln": true },
+  "body": { "mode": "walk", "steer": "A D: đi · W: nhảy", "walk": { "gain": 3.2, "speed": 78, "response": 7 } },
+  "limbs": {
+    "tongue": {
+      "role": "manipulator", "label": "Lưỡi rêu", "panel": "Lưỡi Rêu VINE Thật", "unit": "lưỡi", "material": "VINE",
+      "conduct": ["VINE", "WOOD"], "width": 4, "bindStatus": "entangled", "burn": { "into": "FIRE", "cells": 5, "heat": 135 },
+      "sides": [1], "sideNames": ["Chính"], "root": { "dx": 0, "dy": -2 }, "bow": 3,
+      "drop": { "sever": [0.2, 15], "release": [0.25, 20] }, "interrupt": { "cd": 1.3, "tell": "ĐỨT LƯỠI RÊU — MẤT MỒI!" },
+      "look": { "cut": "#ff9aa8", "cutRing": "#ffd27a" }
+    }
+  },
+  "statuses": [
+    {
+      "key": "cocNuot", "name": "Bị Cóc ngậm", "color": "#ffd27a", "maxDur": 2.5, "dps": 4, "element": "neutral",
+      "mods": { "move": 0, "jump": 0, "gravity": 0, "knock": 0.2 }
+    }
+  ],
+  "ai": {
+    "firstDelay": 0.85,
+    "rules": [
+      { "move": "bellySpit", "when": "bellyFull" },
+      { "move": "gulletSurge", "below": 0.3, "when": "foeNearAndHungry" },
+      { "move": "vacuumInhale", "below": 0.48, "when": "foeInSuctionReach" },
+      { "move": "tongueSnatch", "below": 0.72, "when": "foeInTongueReach" },
+      { "move": "bellySlam", "below": 0.9 },
+      { "move": "bellySpit" }
+    ]
+  },
+  "moves": {
+    "vacuumInhale": { "label": "Hút Chân Không", "tell": "HÁ MỒM — HÚT CHÂN KHÔNG!" },
+    "bellySpit": { "label": "Khạc Vật Chất", "tell": "PHỒNG BỤNG — SẮP KHẠC!" },
+    "tongueSnatch": { "label": "Phóng Lưỡi Rêu", "tell": "PHÓNG LƯỠI RÊU!", "fail": "NGOÀI TẦM LƯỠI", "ring": 12, "arms": true, "range": 175 },
+    "bellySlam": { "label": "Nhảy Nện Bụng", "tell": "CO CHÂN — NHẢY NỆN BỤNG!" },
+    "gulletSurge": { "label": "Bão Khí Áp 360°", "tell": "PHỒNG TO — BÃO KHÍ ÁP 360°!" }
+  },
+  "pilotReach": 175,
+  "controls": {
+    "primary": {
+      "label": "Hút Chân Không",
+      "hint": "giữ: há mồm hút mạnh Nước / Lửa / Đá / địch vào bụng (cẩn thận Nổ Hơi Nước & Gió sặc!)",
+      "move": "vacuumInhale"
+    },
+    "secondary": {
+      "label": "Khạc Vật Chất",
+      "hint": "khạc đúng hỗn hợp vừa nuốt (Hỏa Cầu · Sóng Nước · Đá 2D · hoặc Pháo Khí Áp)",
+      "move": "bellySpit"
+    },
+    "melee": {
+      "label": "Phóng Lưỡi Rêu",
+      "hint": "phóng lưỡi VINE thật gắp tảng đá vào bụng hoặc kéo người về mồm (bị cắt sẽ đau!)",
+      "move": "tongueSnatch"
+    },
+    "mobility": {
+      "label": "Nhảy Nện Bụng",
+      "hint": "nhảy cao giáng bụng sập cầu · từ pha 2, đang đứng đất trỏ gần thân: Bão Khí Áp 360°",
+      "pick": "surgeOrSlam"
+    }
+  },
+  "text": {
+    "falling": "LẬT BỤNG — ĐANG RƠI!", "stagger": "LẬT NGỬA BỤNG — LÕI MỀM HỞ TOANG!", "defeated": "ĐÃ HẠ GỤC CÓC HÚT KHÍ ÁP!",
+    "playerDown": "BẠN ĐÃ BỊ CÓC NUỐT CHỬNG"
+  },
+  "look": {
+    "tell": "#ffd27a", "rip": { "ring": "#9df57a", "dust": "#f0d3a8" },
+    "hud": {
+      "accent": "#59b879", "alert": "#ffd27a", "hp": "#47a86b", "hpAlert": "#ff9d57", "ok": "#9df57a", "tell": "#d9ffe0",
+      "pip": "#59b879", "pipFertile": "#ffd27a"
+    }
+  },
+  "tips": {
+    "fire": "Viêm (Lửa): Đút thẳng lửa / Hỏa Cầu vào mồm lúc nó đang Hút Chân Không! Nếu bụng nó đã có Nước (thanh xanh) thì kích hoạt NỔ HƠI NƯỚC TRONG BỤNG lập tức; còn không cứ bơm Lửa tới 85 cho bụng tự bục!",
+    "water": "Lam (Nước): Chờ nó nuốt lửa hoặc bị Viêm đốt rồi phun Vòi Nước / Roi Nước thẳng vào mồm thì NỔ HƠI NƯỚC lật ngửa bụng ngay! Hoặc dùng Thủy Đao chặt đứt Lưỡi Rêu VINE thật.",
+    "earth": "Thạch (Đất): Ném liên tục tảng đá 2D & sỏi thẳng vào mồm lúc nó hút để bơm Đá ≥ 85 thì bụng nặng trịch khiến cú Nhảy Nện Bụng tự lật ngửa! Bọc Giáp Đá dày (>170 khối lượng) để miễn bị nuốt.",
+    "wind": "Phong (Gió): Khắc tinh cuống họng! Canh lúc nó há mồm Hút Chân Không rồi áp sát tung Chưởng Phong (F) thẳng vào miệng thì SẶC KHÍ ÁP lật ngửa tức thì! Phản ngược tảng đá/Hỏa Cầu nó khạc ra.",
+    "wood": "Diệp (Mộc): Móc dây leo giằng co tảng đá lưỡi cóc vừa gắp, hoặc dùng dây leo chặn/đánh chặt đứt Lưỡi Rêu VINE thật lúc bụng nó đang căng (≥ 30) để làm vỡ bọng họng lật bụng!"
+  },
+  "notes": [
+    {
+      "title": "1. Nuốt vật chất thật & Khạc ngược lại",
+      "text": "Khi Hút Chân Không, cóc ghi lực hút thật vào kênh force, nuốt sạch Nước, Lửa, Dung Nham, Sỏi, Bùn, thậm chí cả khối đá 2D và người chơi vào bụng bán trong suốt (hiển thị bằng thanh 3 màu Xanh/Cam/Nâu trên đầu). Bụng chứa gì sẽ khạc ra đúng thứ đó!"
+    },
+    {
+      "title": "2. Phản ứng hóa học ngay trong bụng boss",
+      "text": "Nổ Hơi Nước: ép bụng có cả Nước ≥ 26 & Lửa ≥ 26 thì nổ bùng hơi nước lật ngửa bụng! Quá Tải Nhiệt: bơm Lửa ≥ 85 thì bụng tự bục! Quá Tải Đá Nặng: đút Đá ≥ 85 thì nhảy nện hoặc dính đòn đẩy là lật ngửa!"
+    },
+    {
+      "title": "3. Sặc Khí Áp & Lưỡi Rêu VINE thật",
+      "text": "Phong tung Chưởng Phong (F) thẳng vào mồm lúc đang hút sẽ làm cóc Sặc Khí Áp lật bụng ngay! Lưỡi Rêu là pixel VINE thật: chém/đốt đứt lưỡi khi bụng đang căng (≥ 30) sẽ giật vỡ bọng họng!"
+    },
+    {
+      "title": "4. Ngậm con mồi & Bão Khí Áp 360°",
+      "text": "Bị hút sát mồm hoặc bị lưỡi kéo trúng sẽ bị cóc ngậm 1,8 s (đổi phím A/D/W liên tục để vùng vẫy thoát sớm!). Từ Pha 2 (≤ 65% HP), cóc mở Bão Khí Áp 360° hút tứ phía rồi phun tỏa 8 hướng."
+    }
+  ]
+}

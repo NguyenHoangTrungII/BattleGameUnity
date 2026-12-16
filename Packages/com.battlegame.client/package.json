@@ -1,0 +1,19 @@
+{
+  "name": "com.battlegame.client",
+  "version": "0.1.0",
+  "displayName": "Battle Client",
+  "description": "Lớp Unity duy nhất: đọc chuột và phím, chạy engine 60 Hz, hiện hình và HUD.",
+  "unity": "6000.0",
+  "dependencies": {
+    "com.battlegame.core": "0.1.0",
+    "com.battlegame.model": "0.1.0",
+    "com.battlegame.matter": "0.1.0",
+    "com.battlegame.actors": "0.1.0",
+    "com.battlegame.elements": "0.1.0",
+    "com.battlegame.modes": "0.1.0",
+    "com.battlegame.view": "0.1.0",
+    "com.battlegame.boss": "0.1.0",
+    "com.battlegame.bossview": "0.1.0",
+    "com.unity.ugui": "2.0.0"
+  }
+}

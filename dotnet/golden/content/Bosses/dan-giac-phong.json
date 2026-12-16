@@ -1,0 +1,103 @@
+{
+  "id": "dan-giac-phong", "name": "Đàn Giác Phong", "short": "Giác Phong", "hudName": "BOSS · ĐÀN GIÁC PHONG",
+  "desc": "Hạch Chúa bay lơ lửng chỉ huy 52–64 Giác Phong tam giác mô phỏng riêng lẻ. Bầy đàn liên tục tụ thành Cự Kiếm, Mũi Khoan, Vòng Cưa Lục Giác và Lồng Kẹp Tứ Diện nối chuỗi dồn dập. Phá tan đàn bằng lửa lan, nước làm nặng cánh, đá tảng nghiền, gió thổi tản hoặc lưới dây leo để kéo Hạch Chúa rơi.",
+  "slotColor": "#5ce1e6",
+  "character": {
+    "key": "boss:dan-giac-phong", "name": "Đàn Giác Phong", "title": "Bầy Hình Khối Sống", "element": "wind", "color": "#2b4d63",
+    "accent": "#ffd86b", "hidden": true,
+    "stats": { "hp": 360, "mana": 200, "manaRegen": 24, "move": 125, "jump": 260, "airJump": 0 },
+    "resist": { "fire": 1.05, "water": 1, "earth": 0.95, "wind": 0.8, "wood": 0.95 },
+    "knockMul": 0.75, "statusResist": { "entangled": 0.55 }
+  },
+  "size": { "w": 12, "h": 12 },
+  "difficulties": {
+    "normal": { "label": "Thường", "hp": 360 },
+    "hard": { "label": "Bão Đàn", "hp": 500, "tempoMul": 1.18, "numbers": { "maxBees": 60, "regenEvery": 1.25 } }
+  },
+  "numbers": {
+    "tempo": 1, "guard": 0.22, "flankMax": 0.68, "vulnMul": 1.75, "winCap": 0.17, "staggerTime": 4.5, "maxBees": 52, "dropBees": 16,
+    "regenEvery": 1.8, "regenPause": 2.2, "swordDmg": 13, "drillDmg": 11, "sawDmg": 5, "clapDmg": 14, "harassDmg": 4, "recoverDmg": 8
+  },
+  "phases": [
+    { "id": "chaos", "label": "Loạn Hình Bất Tận", "below": 0.3, "tempo": 1.28 },
+    { "id": "polygon", "label": "Liên Hoàn Đa Giác", "below": 0.65, "tempo": 1.12 }
+  ],
+  "armor": { "superArmor": true, "knockMin": 0.95, "threatDecay": 9, "chipVuln": true },
+  "body": { "mode": "walk", "steer": "A D W S: bay", "walk": { "gain": 4.5, "speed": 138, "response": 7.5 } },
+  "ai": {
+    "firstDelay": 0.65,
+    "rules": [
+      { "move": "prismClap", "below": 0.32, "when": "enoughToCageFoe" },
+      { "move": "swordDrop", "below": 0.56, "when": "enoughForSword" },
+      { "move": "prismDrill", "below": 0.72, "when": "enoughForDrill" },
+      { "move": "hexSaw", "below": 0.88, "when": "enoughForSaw" },
+      { "move": "swarmHarass" }
+    ]
+  },
+  "moves": {
+    "swordDrop": { "label": "Cự Kiếm Giáng Trần", "tell": "TỤ CỰ KIẾM!", "fail": "KHÔNG ĐỦ ONG TỤ KIẾM", "meterLabel": "Chốt hình Kiếm" },
+    "prismDrill": { "label": "Mũi Khoan Tam Giác", "tell": "MŨI KHOAN TAM GIÁC!", "fail": "KHÔNG ĐỦ ONG TỤ MŨI KHOAN", "ring": 14 },
+    "hexSaw": { "label": "Vòng Cưa Lục Giác", "tell": "VÒNG CƯA LỤC GIÁC!", "fail": "KHÔNG ĐỦ ONG TỤ CƯA" },
+    "prismClap": { "label": "Lồng Kẹp Tứ Diện", "tell": "LỒNG KẸP TỨ DIỆN!", "fail": "KHÔNG ĐỦ ONG TỤ LỒNG KẸP", "meterLabel": "Độ khép lồng" },
+    "swarmHarass": { "label": "Tản Đàn 3 Mũi", "tell": "TẢN ĐÀN RỈA MỒI!" }
+  },
+  "pilotReach": 178,
+  "controls": {
+    "primary": {
+      "label": "Cự Kiếm",
+      "hint": "tụ đại kiếm ngay trên đầu chỗ chuột chỉ rồi đâm bổ xuyên đất và quét 2 dải sàn",
+      "fail": "KHÔNG ĐỦ ONG TỤ KIẾM", "move": "swordDrop"
+    },
+    "secondary": {
+      "label": "Vòng Cưa Lục Giác",
+      "hint": "giữ: lái 2 vòng cưa lục giác quay ngược chiều theo tay · thả + vẩy: phóng lăn cắt chiến trường",
+      "fail": "KHÔNG ĐỦ ONG TỤ CƯA", "move": "hexSaw"
+    },
+    "melee": {
+      "label": "Lồng Kẹp / Rỉa Đàn",
+      "hint": "từ pha 2 (hoặc khóa trúng người): Lồng Kẹp Tứ Diện ép sập hai bên · ngược lại: Tản Đàn 3 mũi rỉa mồi",
+      "pick": "clapOrHarass"
+    },
+    "mobility": {
+      "label": "Mũi Khoan Tam Giác",
+      "hint": "bọc Hạch Chúa thành mũi tam giác phóng xuyên hướng chuột, đạp tường đổi hướng liên tiếp",
+      "fail": "KHÔNG ĐỦ ONG TỤ MŨI KHOAN", "move": "prismDrill"
+    }
+  },
+  "text": {
+    "falling": "VỠ ĐÀN — ĐANG RƠI!", "stagger": "VỠ ĐÀN — HẠCH CHÚA HỞ LÕI!", "defeated": "ĐÃ QUÉT SẠCH ĐÀN GIÁC PHONG!",
+    "playerDown": "BẠN ĐÃ BỊ BẦY HÌNH KHỐI XÉ NÁT"
+  },
+  "look": {
+    "tell": "#ffd86b", "rip": { "ring": "#5ce1e6", "dust": "#ffd86b" },
+    "hud": {
+      "accent": "#5ce1e6", "alert": "#ffd86b", "hp": "#3ec7d6", "hpAlert": "#ff9d57", "ok": "#9ff5f8", "tell": "#fff0b3",
+      "pip": "#5ce1e6", "pipFertile": "#ffd86b"
+    }
+  },
+  "tips": {
+    "fire": "Viêm (Lửa): Phá đội hình cực sướng! Đốt vào một góc Cự Kiếm hay Lồng Kẹp lúc đàn đang tụ: ong bắt lửa sẽ cháy lan sang ong kề bên, thiêu rụi cả mảng hình học giữa trời.",
+    "water": "Lam (Nước): Kéo Roi Nước / Vòi Nước lên cao tạt vào khối hình đang tụ: ong dính nước bị ướt nặng cánh rụng xuống đất, làm vỡ Cự Kiếm và Lồng Kẹp giữa chừng.",
+    "earth": "Thạch (Đất): Ném khối đá 2D xuyên thẳng qua giữa khối hình học để nghiền nát cả chục con như bowling! Đùn tường Đá chặn ngang Mũi Khoan Tam Giác để làm tan đội hình.",
+    "wind": "Phong (Gió): Quẹt gió, Chưởng Phong (F) hay Lốc Xoáy thổi tản mát cả đàn, cắt ngang thế tụ hình của boss ngay lập tức; dùng Khinh Công thoát khe đỉnh của Lồng Kẹp Tứ Diện.",
+    "wood": "Diệp (Mộc): Dựng mạng dây leo VINE cao làm lưới bẫy ruồi: ong bay thấp dính dây bị kẹt tách khỏi đàn; tranh thủ đánh thẳng vào Hạch Chúa lúc đàn rời đi tụ hình (hở sườn)."
+  },
+  "notes": [
+    {
+      "title": "1. Đàn là Giáp — Tụ Hình là Hở Sườn",
+      "text": "Khi còn nhiều ong bay quanh Hạch Chúa, giáp đàn chỉ nhận 22% sát thương. Nhưng khi 35–44 con rời đi tụ Cự Kiếm hay Lồng Kẹp, lớp hộ vệ mỏng đi rõ rệt — bạn có thể lao đánh thẳng Hạch Chúa (tới 68% ST) hoặc quét thẳng vào khối hình để làm gãy đòn."
+    },
+    {
+      "title": "2. Năm đội hình nối chuỗi dồn dập",
+      "text": "Cự Kiếm Giáng Trần (đâm xuyên đất + quét sàn), Mũi Khoan Tam Giác (zíc-zắc đạp tường), Vòng Cưa Lục Giác (2 vòng quay ngược chiều), Lồng Kẹp Tứ Diện (ép sập hai bên, chừa khe đỉnh nhảy thoát) và Tản Đàn 3 Mũi nối thẳng sang khối hình lớn."
+    },
+    {
+      "title": "3. Phá đàn bằng vật lý thật của 5 hệ",
+      "text": "Mỗi con Giác Phong phản ứng thật với lưới: chạm Lửa cháy lan sang ong cạnh bên · chạm Nước ướt cánh rụng xuống · trúng Khối Đá 2D bị nghiền nát · gặp Gió bị thổi tản · vướng Dây Leo bị kẹt tại chỗ."
+    },
+    {
+      "title": "4. Vỡ Đàn & Gặm Đất Đẻ Đàn",
+      "text": "Kéo quân số sẵn sàng xuống ≤ 16 con thì Hạch Chúa rơi đất hở Lõi (×1,75 ST, tối đa 17% máu mỗi lần). Hết hở Lõi, nó gặm thật đất/đá dưới sàn để đẻ lứa mới rồi bay lên tiếp tục áp lực."
+    }
+  ]
+}

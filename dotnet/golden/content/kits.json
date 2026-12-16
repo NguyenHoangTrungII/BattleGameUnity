@@ -1,0 +1,59 @@
+{
+  "_about": "Năm bộ kỹ năng. Cơ chế viết bằng mã (lớp kit trong module Elements), mọi con số chỉnh được nằm ở đây. effects: túi hiệu ứng, số nào viết { \"charge\": [a, b] } thì đi từ a đến b theo lực tích. grains: hậu quả khi hạt kit phóng ra trúng người.",
+  "kits": [
+    { "element": "earth", "name": "Đất · Thạch (Khối lượng & Giáp đá)", "reach": 120, "throwMul": 1.38, "botRange": 48, "mobility": { "cost": 12, "cooldown": 1.5 },
+      "controls": {
+        "primary": "Giữ: cắt đất đá thành khối 2D (chụp & giằng co khối địch) · kéo khối về thân mình để bọc Giáp Đá thật · thả nhẹ trên không để giữ tối đa 2 khối bay quanh người · vẩy nhanh để ném",
+        "secondary": "Đang cầm khối: bấm nhanh = nghiền thành bão sỏi · giữ kéo = Nắn khối thành khiên/cầu · tay trống giữ kéo = đùn tường/cầu đá bám nền",
+        "melee": "Đang cầm hoặc có khối bay quanh: bắn đại bác theo trỏ + Bá thể · tay trống: Nắm Đấm Đá (mạnh & vỡ mảnh theo lượng Giáp Đá)",
+        "mobility": "Giáp ≥ 30 px & trỏ ngang: Húc Địa Giáp phá tường · còn lại: Dậm địa chấn · trên không: Thiên Thạch Nện nổ địa chấn" },
+      "tuning": { "grabMinCells": 8, "grabMaxCells": 320, "punchMinCells": 14, "punchMaxCells": 240, "maxOrbit": 2, "punchDamage": 10, "punchDamagePerArmorTier": 2.5 } },
+    { "element": "water", "name": "Nước · Lam (Dòng chảy & Khóa bùn)", "reach": 152, "throwMul": 1.32, "botRange": 98, "mobility": { "cost": 10, "cooldown": 1.05 },
+      "controls": {
+        "primary": "Giữ kéo: hút nước/hơi/tách bùn thành Roi Nước & tích Thủy Lưu · quét qua đất khô tạo Bùn làm chậm địch · dập lửa & đông dung nham",
+        "secondary": "Đang giữ roi trên địch: Ngục Nước giam giữ · roi ngoài địch: Thủy Đao cắt đất (Thủy Lưu tăng độ sắc) · tay trống giữ: Vòi Nước tạo vũng & bùn",
+        "melee": "Roi ≥ 12 px: Nổ Sóng tại trỏ (rộng hơn theo Thủy Lưu) · tay trống: quất nước cận chiến gây Ướt & dập lửa",
+        "mobility": "Lướt Sóng theo chuột (cả trên không), để lại vệt nước thật & làm ướt kẻ địch lướt qua" },
+      "tuning": { "maxHeld": 200, "drawManaPerSec": 4.5, "prisonManaPerSec": 16, "jetManaPerFrame": 0.32, "grainsForLance": 10, "grainsForPrison": 24, "grainsForBurst": 12 },
+      "grains": {
+        "whip": { "damage": 0.1, "push": 18, "stun": 0.1, "cool": true, "status": { "wet": 2 } },
+        "lance": { "damage": 0.18, "push": 28, "stun": 0.18, "cool": true, "status": { "wet": 2.5 } },
+        "burst": { "damage": 0.15, "push": 26, "stun": 0.18, "cool": true, "status": { "wet": 3 } },
+        "jet": { "damage": 0.07, "push": 20, "stun": 0.11, "cool": true, "status": { "wet": 2 } } },
+      "effects": {
+        "splash": { "cool": { "r": 12, "amount": 140 }, "spawn": { "material": "WATER", "count": 22, "r": 4, "spray": true, "speed": 190 } } } },
+    { "element": "fire", "name": "Lửa · Viêm (Nhiệt tích & Kích nổ)", "reach": 144, "throwMul": 1.32, "botRange": 94, "mobility": { "cost": 12, "cooldown": 1.1 },
+      "controls": {
+        "primary": "Giữ kéo: cướp lửa/nham thành Hỏa Xà & tích Nhiệt Tích · vẩy thả: nén thành Hỏa Cầu (Nhiệt Tích tăng mạnh sức nổ)",
+        "secondary": "Đang cầm Hỏa Xà: kích nổ dải lửa · tay trống giữ: Tiêu điểm siêu nhiệt nung Đá thành Dung Nham, thả ra nổ Sóng Nhiệt (kích nổ phụ nếu địch đang Cháy!)",
+        "melee": "Hỏa Quyền · gặp địch đang Cháy sẽ kích nổ bùng sát thương lớn & nạp đầy Nhiệt Tích",
+        "mobility": "Phản Lực Lửa bay theo chuột, để lại vệt lửa đốt cháy" },
+      "tuning": { "maxHeld": 90, "drawManaPerSec": 10, "chargePerSec": 0.85, "focusManaPerSec": 16, "meltAt": 225, "meltAfterSec": 0.32, "chainDamage": 7, "punchDamage": 8, "punchDamageOnBurning": 15 },
+      "grains": {
+        "flame": { "damage": 0.14, "push": 8, "status": { "burning": 1.8 } },
+        "lava": { "damage": 0.35, "push": 8, "status": { "burning": 1.8 } } },
+      "effects": {
+        "ballTrail": { "heat": { "r": { "charge": [2, 4] }, "amount": 140 } },
+        "ballImpact": { "carve": { "r": { "charge": [4, 11] }, "power": { "charge": [1.5, 3.6] }, "eject": 0.4, "speed": 120 }, "heat": { "r": { "charge": [7, 19] }, "amount": { "charge": [190, 250] } }, "spawn": { "material": "FIRE", "count": { "charge": [12, 52] }, "r": { "charge": [4, 11] }, "life": [40, 90] }, "hit": { "r": { "charge": [8, 19] }, "damage": { "charge": [5, 20] }, "push": { "charge": [110, 275] }, "lift": { "charge": [90, 230] }, "status": { "burning": { "charge": [1.5, 3.8] } } } },
+        "punch": { "heat": { "r": 10, "amount": 210 }, "spawn": { "material": "FIRE", "count": 12, "r": 6 } },
+        "ignite": { "heat": { "r": 16, "amount": 240 }, "spawn": { "material": "FIRE", "count": 24, "r": 9, "life": [40, 80] } },
+        "chain": { "spawn": { "material": "FIRE", "count": 16, "r": 8, "life": [35, 70] } } } },
+    { "element": "wind", "name": "Gió · Phong (Không chiến & Mượn lực)", "reach": 174, "throwMul": 1.45, "botRange": 108, "mobility": { "cost": 8, "cooldown": 0.7 },
+      "controls": {
+        "primary": "Giữ quẹt: vẽ luồng gió vào kênh Lực (kéo lên để bay, quẹt ngang thổi lửa/sỏi và bẻ lái + khuếch đại khối đá, Hỏa Cầu) · vẩy nhanh thả: Phong Nhận",
+        "secondary": "Giữ: Lốc Xoáy hút địch, sỏi, lửa, khối đá xoay quanh tâm · thả: Nổ Áp Lực bắn mọi vật chất cướp được ra ngoài (càng nhiều vật chất nổ càng mạnh)",
+        "melee": "Chưởng Phong: phản ngược Hỏa Cầu & khối đá 2D với +30% tốc độ, hồi 12 mana và làm mới Khinh công ngay lập tức",
+        "mobility": "Khinh Công lướt siêu nhanh (hồi 0,7 s), làm mới cả 2 nhịp nhảy trên không" },
+      "tuning": { "paintManaPerSec": 6.5, "vortexManaPerSec": 10, "bladeMana": 6, "counterManaGain": 12, "counterSpeedBoost": 1.3, "palmDamage": 5 },
+      "effects": {
+        "palm": { "force": { "r": 28, "push": 480, "lift": 100, "dir": "forward" } },
+        "dash": { "force": { "r": 22, "push": 420, "lift": 90 } } } },
+    { "element": "wood", "name": "Mộc · Diệp (Rễ đất & Dây leo)", "reach": 162, "throwMul": 1.25, "botRange": 92, "mobility": { "cost": 10, "cooldown": 1 },
+      "controls": {
+        "primary": "Bấm vào vùng đất (không cần kéo) để mọc cụm dây leo: 1 mảnh đất liền sinh 1 dây cỡ tương đương; nhiều miếng rời sinh mỗi miếng 1 dây · giữ trên dây sẵn để Hóa Gỗ",
+        "secondary": "Chỉ điều khiển các dây trong bán kính tầm với: chỉnh cỡ Vùng Tay (lăn chuột / Q E) quét qua 1 hoặc nhiều cụm liền kề -> điều khiển CHUNG TẤT CẢ CÁC CỤM TRONG VÙNG TAY; bấm vào không trung -> điều khiển TẤT CẢ các cụm trong tầm · trong vòng cung: FOLLOW chuột; ngoài tầm: lấy đà & phóng quán tính",
+        "melee": "Mỗi cụm hoặc nhóm cụm trong vùng tay trói/thả mục tiêu RIÊNG độc lập · 2+ cụm cùng bám 2 đầu 1 thanh đá/khối tự gộp thành 1 vật thể: kéo cùng chiều để HỢP SỨC nhấc nguyên thanh, hoặc giữ 1 đầu & kéo căng đầu kia để tạo ứng suất nứt & BẺ GÃY ĐÔI (theo TENS vật liệu) · bấm chuột phải không trung + F để khóa/mở tất cả · dây bị cắt đứt -> mất trói ngay",
+        "mobility": "Đu Dây Leo móc vào Đất/Bùn/Dây leo/Gỗ trong vùng trỏ để kéo vọt tới và làm mới nhịp nhảy · nội tại: giữ W/Space leo ngược dọc dây leo" },
+      "tuning": { "podMana": 8, "podDamage": 4, "yankDamage": 13, "thornsDamage": 8, "thornsDamageOnSoil": 10 } }
+  ]
+}
