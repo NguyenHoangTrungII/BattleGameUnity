@@ -7,8 +7,9 @@ using System.Reflection;
 using Regex = System.Text.RegularExpressions.Regex;
 using Battle.Actors;
 using Battle.Bosses;
-using Battle.BossView;
 using Battle.Ecs;
+using Battle.Embody;
+using Battle.Game;
 using Battle.Matter;
 using Battle.Modes;
 using Battle.Modules;
@@ -74,28 +75,35 @@ static class Program
         return failed == 0 && passed > 0 ? 0 : 1;
     }
 
-    /// <summary>Bốn bot đánh nhau 60 giây rồi từng boss 20 giây: thời gian trung bình mỗi khung của mô phỏng và của phần vẽ.</summary>
+    /// <summary>
+    /// Bốn bot đánh nhau 60 giây (hộp thân, rồi thân giải phẫu), rồi từng boss 20 giây: thời gian trung bình mỗi khung của mô
+    /// phỏng và của phần vẽ.
+    /// </summary>
     static int Bench()
     {
-        Engine e = TestKit.NewGame(3);
-        var match = e.World.Resource<Match>();
-        match.Setup.Mode = MatchMode.BotArena;
-        match.Start();
-        SortedDictionary<int, double> phases = Measure(e, new BattleView(e), 600, 3600, out double draw, out double worst);
-        Console.WriteLine("Bốn bot");
-        foreach (KeyValuePair<int, double> s in phases) Console.WriteLine($"  {PhaseName(s.Key),-12} {s.Value:F3} ms");
-        Console.WriteLine($"  mô phỏng {phases.Values.Sum():F2} ms/khung (chậm nhất {worst:F1} ms) · vẽ {draw:F2} ms/khung");
-        BossCatalog bosses = TestKit.LoadBosses();
-        foreach (BossDef boss in bosses.Bosses)
+        GameContent content = TestKit.LoadGame();
+        foreach (AttachMode bodies in new[] { AttachMode.Nobody, AttachMode.Everyone })
         {
-            e = TestKit.NewBossGame(3, bosses);
-            match = e.World.Resource<Match>();
+            Engine e = TestKit.NewFullGame(3, content);
+            e.World.Resource<EmbodyWorld>().Mode = bodies;
+            var match = e.World.Resource<Match>();
+            match.Setup.Mode = MatchMode.BotArena;
+            match.Start();
+            SortedDictionary<int, double> phases = Measure(e, FullGame.CreateView(e), 600, 3600, out double draw, out double worst);
+            Console.WriteLine(bodies == AttachMode.Nobody ? "Bốn bot, hộp thân" : "Bốn bot, thân giải phẫu");
+            foreach (KeyValuePair<int, double> s in phases) Console.WriteLine($"  {PhaseName(s.Key),-12} {s.Value:F3} ms");
+            Console.WriteLine($"  mô phỏng {phases.Values.Sum():F2} ms/khung (chậm nhất {worst:F1} ms) · vẽ {draw:F2} ms/khung");
+        }
+        foreach (BossDef boss in content.Bosses.Bosses)
+        {
+            Engine e = TestKit.NewFullGame(3, content);
+            var match = e.World.Resource<Match>();
             match.Setup.Mode = MatchMode.Boss;
             match.Setup.Boss = boss.Id;
             match.Start();
             var actors = e.World.Resource<ActorWorld>();
             for (int k = 0; k < actors.Characters.Count; k++) actors.Vitals.Get(actors.Characters[k]).Immortal = true;
-            phases = Measure(e, BossOverlay.CreateView(e), 120, 1200, out draw, out worst);
+            SortedDictionary<int, double> phases = Measure(e, FullGame.CreateView(e), 120, 1200, out double draw, out double worst);
             Console.WriteLine($"{boss.Name,-20} mô phỏng {phases.Values.Sum():F2} ms/khung (chậm nhất {worst:F1} ms) · vẽ {draw:F2} ms/khung");
         }
         return 0;
@@ -139,7 +147,7 @@ static class Program
 
     static int Systems()
     {
-        Engine e = TestKit.NewGame();
+        Engine e = TestKit.NewFullGame();
         foreach ((int phase, string owner, ISystem system) in e.Schedule.Items())
         {
             MethodInfo stages = system.GetType().GetMethod("Describe");    // dây chuyền theo thực thể: kể luôn các công đoạn
@@ -152,6 +160,8 @@ static class Program
 
     static int Dump(string name, string folder)
     {
+        if (name.StartsWith("body-")) return DumpBody(name, folder);
+        if (name.StartsWith("embody-")) return DumpEmbodied(name, folder);
         GoldenTrace trace = GoldenTests.Read(name);
         GoldenReplay replay = GoldenTests.For(trace);
         var start = new List<string>();
@@ -166,6 +176,33 @@ static class Program
         foreach (string part in r.Bad.Where(b => b[0] != '('))
             File.WriteAllLines(Path.Combine(folder, name + "." + r.FailFrame + "." + part + ".cs.txt"), replay.Dump(part));
         Console.WriteLine($"{name} lệch ở khung {r.FailFrame}: {string.Join(" ", r.Bad)} — đã ghi vào {folder}");
+        return 1;
+    }
+
+    static int DumpEmbodied(string name, string folder)
+    {
+        EmbodyTrace trace = EmbodyGoldenTests.Read(name);
+        GoldenReplay replay = EmbodyGoldenTests.NewReplay(trace);
+        var bad = new List<string>();
+        int at = EmbodyGoldenTests.Run(trace, replay, bad);
+        Console.WriteLine(at == -2
+            ? name + " khớp, không có gì để ghi"
+            : $"{name} lệch ở khung {at}: {string.Join(" ", bad)} — đã ghi vào {folder}");
+        if (at == -2) return 0;
+        Directory.CreateDirectory(folder);
+        foreach (string part in bad.Where(b => b[0] != '('))
+            File.WriteAllLines(Path.Combine(folder, name + "." + at + "." + part + ".cs.txt"), replay.Dump(part));
+        return 1;
+    }
+
+    static int DumpBody(string name, string folder)
+    {
+        var log = new List<string>();
+        int at = BodyGoldenTests.Read(name).Run(BodyGoldenTests.Def, log);
+        Console.WriteLine(at < 0 ? name + " khớp, không có gì để ghi" : $"{name} lệch ở khung {at} — đã ghi vào {folder}");
+        if (at < 0) return 0;
+        Directory.CreateDirectory(folder);
+        File.WriteAllLines(Path.Combine(folder, name + ".cs.txt"), log);
         return 1;
     }
 }

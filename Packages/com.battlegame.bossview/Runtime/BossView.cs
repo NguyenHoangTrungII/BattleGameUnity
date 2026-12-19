@@ -15,7 +15,7 @@ namespace Battle.BossView
     /// Phần hiển thị của module Boss, ghép vào BattleView: khớp chi, thân và đòn của từng boss, thẻ máu boss, tay và thẻ của
     /// người lái boss.
     /// </summary>
-    public sealed class BossOverlay : IViewExtension
+    public sealed class BossOverlay : ViewExtension
     {
         const int Ink = 0xe9eaf4, Panel = 0x0a0c18, Red = 0xff6b6b, Muted = 0x9ca1c0, Dark = 0x12141f;
         static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
@@ -35,9 +35,6 @@ namespace Battle.BossView
             _a = _w.Elements.Actors;
         }
 
-        /// <summary>Engine đủ boss thì cần bản view này.</summary>
-        public static BattleView CreateView(Engine engine) => new BattleView(engine, new BossOverlay(engine));
-
         /// <summary>Boss này đã có hình riêng chưa. Chưa có thì nó hiện ra là một khối bầu dục cùng các chi của nó.</summary>
         public bool HasPicture(string boss) => PainterOf(boss) != null;
 
@@ -49,7 +46,7 @@ namespace Battle.BossView
         }
 
         // ---------------------------------------------------------------- thân boss
-        public bool DrawActor(Pen g, Entity e, int frame)
+        public override bool DrawActor(Pen g, Entity e, int frame)
         {
             if (!_w.IsBoss(e)) return false;
             BossState b = _w.Of(e);
@@ -82,7 +79,7 @@ namespace Battle.BossView
         }
 
         // ---------------------------------------------------------------- tay người lái
-        public void DrawOver(Pen g, int frame, bool pointerInside)
+        public override void DrawOver(Pen g, int frame, bool pointerInside)
         {
             for (int n = 0; n < _w.Pilots.Count; n++)
             {
@@ -105,7 +102,7 @@ namespace Battle.BossView
         }
 
         // ---------------------------------------------------------------- thẻ máu boss
-        public bool DrawCard(Hud hud, Entity e, double right, double y)
+        public override bool DrawCard(Hud hud, Entity e, double right, double y)
         {
             if (!_w.IsBoss(e)) return false;
             if (_w.Pilots.Has(e)) return true;                          // người lái có thẻ riêng ở bên trái
@@ -138,7 +135,7 @@ namespace Battle.BossView
         }
 
         // ---------------------------------------------------------------- thẻ người lái boss
-        public string DrawPilot(Hud hud, BattleView view)
+        public override string DrawPilot(Hud hud, BattleView view)
         {
             if (_w.Pilots.Count == 0) return "";
             Entity e = _w.Pilots[0];

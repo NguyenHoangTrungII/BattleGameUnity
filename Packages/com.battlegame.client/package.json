@@ -14,6 +14,10 @@
     "com.battlegame.view": "0.1.0",
     "com.battlegame.boss": "0.1.0",
     "com.battlegame.bossview": "0.1.0",
+    "com.battlegame.anatomy": "0.1.0",
+    "com.battlegame.embody": "0.1.0",
+    "com.battlegame.bodyview": "0.1.0",
+    "com.battlegame.game": "0.1.0",
     "com.unity.ugui": "2.0.0"
   }
 }

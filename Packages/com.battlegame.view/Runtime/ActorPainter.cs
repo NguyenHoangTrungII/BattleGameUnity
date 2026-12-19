@@ -15,9 +15,9 @@ namespace Battle.View
         readonly ElementsWorld _e;
         readonly ActorWorld _a;
         readonly Match _match;
-        readonly IViewExtension[] _extra;
+        readonly ViewExtension[] _extra;
 
-        public ActorPainter(ElementsWorld e, Match match, IViewExtension[] extra)
+        public ActorPainter(ElementsWorld e, Match match, ViewExtension[] extra)
         {
             _extra = extra;
             _e = e;
@@ -36,7 +36,7 @@ namespace Battle.View
 
         bool DrawnElsewhere(Pen pen, Entity p, int frame)
         {
-            foreach (IViewExtension x in _extra)
+            foreach (ViewExtension x in _extra)
                 if (x.DrawActor(pen, p, frame)) return true;
             return false;
         }

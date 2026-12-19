@@ -44,6 +44,7 @@ namespace Battle.State
 
         void Note(string label, object v)
         {
+            if (v is float f) v = (double)f;
             string text = v is double d ? d.ToString("R", System.Globalization.CultureInfo.InvariantCulture) : v.ToString();
             Log.Add(string.Join(".", _path) + "." + label + "=" + text);
         }
@@ -117,9 +118,14 @@ namespace Battle.State
             _n += a.Length;
         }
 
-        /// <summary>Ghi nguyên mảng (ô lưới) — nhanh, không qua từng phần tử.</summary>
-        public void Array1<T>(T[] a) where T : struct =>
+        /// <summary>Ghi nguyên mảng (ô lưới) — nhanh, không qua từng phần tử. Khi soi lỗi thì liệt kê từng ô khác 0.</summary>
+        public void Array1<T>(T[] a, string label = "") where T : struct
+        {
             Bytes(System.Runtime.InteropServices.MemoryMarshal.AsBytes(new ReadOnlySpan<T>(a)));
+            if (Log == null || label.Length == 0) return;
+            for (int k = 0; k < a.Length; k++)
+                if (!a[k].Equals(default(T))) Note(label + "[" + k + "]", a[k]);
+        }
 
         public uint Hash() => HashBytes(Span);
 

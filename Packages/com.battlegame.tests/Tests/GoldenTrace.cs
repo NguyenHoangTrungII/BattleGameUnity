@@ -182,8 +182,8 @@ namespace Battle.Tests
         readonly StateWriter _w = new StateWriter();
         public Action<GoldenTrace.Frame> Input = _ => { };
         public Action<int> OnStart;
-        /// <summary>Phần trạng thái của boss, chỉ có khi phát vết đánh boss.</summary>
-        public Action<StateWriter> Boss;
+        /// <summary>Những phần trạng thái ngoài 20 phần chung, đứng sau chúng trong danh sách mã băm (boss, cơ thể…).</summary>
+        public readonly List<(string name, Action<StateWriter> write)> Extra = new List<(string, Action<StateWriter>)>();
 
         public GoldenReplay(Engine e)
         {
@@ -277,10 +277,12 @@ namespace Battle.Tests
                 StateWriter.HashArray(g.Upd), StateWriter.HashArray(g.Dyn), StateWriter.HashArray(g.Pocc), StateWriter.HashArray(g.Load),
                 StateWriter.HashArray(g.Stress), StateWriter.HashArray(g.Fatigue), StateWriter.HashArray(g.Hang),
                 StateWriter.HashArray(g.Grounded), StateWriter.HashArray(g.Awake) });
-            if (Boss == null) return h.ToArray();
-            _w.Clear();
-            Boss(_w);
-            h.Add(_w.Hash());
+            foreach ((string name, Action<StateWriter> write) in Extra)
+            {
+                _w.Clear();
+                write(_w);
+                h.Add(_w.Hash());
+            }
             return h.ToArray();
         }
 
@@ -301,7 +303,7 @@ namespace Battle.Tests
             return lines.ToArray();
         }
 
-        static string NameOf(int k) => k < 8 ? GoldenTrace.Sections[k] : k < 20 ? GoldenTrace.Arrays[k - 8] : "boss";
+        string NameOf(int k) => k < 8 ? GoldenTrace.Sections[k] : k < 20 ? GoldenTrace.Arrays[k - 8] : Extra[k - 20].name;
 
         /// <summary>So mã băm; ghi tên những phần lệch vào <paramref name="bad"/>.</summary>
         public void Compare(uint[] want, List<string> bad, HashSet<string> skip = null)
@@ -325,7 +327,8 @@ namespace Battle.Tests
             int array = Array.IndexOf(GoldenTrace.Arrays, section);
             if (array >= 0) return DumpCells(array);
             var w = new StateWriter { Log = new List<string>() };
-            if (section == "boss") Boss?.Invoke(w); else _sections[section].Write(w);
+            int extra = Extra.FindIndex(x => x.name == section);
+            if (extra >= 0) Extra[extra].write(w); else _sections[section].Write(w);
             return w.Log.ToArray();
         }
     }

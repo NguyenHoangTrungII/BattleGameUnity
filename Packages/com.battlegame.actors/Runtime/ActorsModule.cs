@@ -26,7 +26,8 @@ namespace Battle.Actors
 
             IEntityStage regen = a.Steps.Recover = new RegenStage(a);
             IEntityStage status = a.Steps.Status = new StatusStage(a);
-            IEntityStage collide = a.Steps.Collide = new CollideStage(a);
+            var collide = new CollideStage(a);
+            a.Steps.Collide = collide;
             IEntityStage ground = a.Steps.Ground = new GroundStage(a);
             EntityPipeline<Character> pipeline = ctx.Provide(new EntityPipeline<Character>(ctx.World))
                 .Add(ActorOrder.Alive, new AliveStage(a))
@@ -35,7 +36,7 @@ namespace Battle.Actors
                 .Add(ActorOrder.Regen, regen)
                 .Add(ActorOrder.Status, status)
                 .Add(ActorOrder.Intent + 5, new RestStage(a))
-                .Add(ActorOrder.DrivenMove, new DrivenMoveStage(a, ground))
+                .Add(ActorOrder.DrivenMove, new DrivenMoveStage(a, collide, ground))
                 .Add(ActorOrder.Walk, new WalkStage(a))
                 .Add(ActorOrder.Collide, collide)
                 .Add(ActorOrder.Ground, ground);

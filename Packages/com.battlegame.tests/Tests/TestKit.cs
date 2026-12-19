@@ -3,9 +3,12 @@ using System.Collections.Generic;
 using System.IO;
 using System.Runtime.CompilerServices;
 using Battle.Actors;
+using Battle.Anatomy;
 using Battle.Bosses;
 using Battle.Ecs;
 using Battle.Elements;
+using Battle.Embody;
+using Battle.Game;
 using Battle.Matter;
 using Battle.Model;
 using Battle.Modes;
@@ -27,7 +30,9 @@ namespace Battle.Tests
         static readonly string[] LiveContent =
         {
             Path.Combine(Root, "Packages", "com.battlegame.model", "Resources", "Battle"),
-            Path.Combine(Root, "Packages", "com.battlegame.boss", "Resources", "Battle")
+            Path.Combine(Root, "Packages", "com.battlegame.boss", "Resources", "Battle"),
+            Path.Combine(Root, "Packages", "com.battlegame.anatomy", "Resources", "Battle"),
+            Path.Combine(Root, "Packages", "com.battlegame.embody", "Resources", "Battle")
         };
 
         static readonly string[] FrozenContent = { Path.Combine(Root, "dotnet", "golden", "content") };
@@ -48,6 +53,13 @@ namespace Battle.Tests
         public static BossCatalog LoadBosses(Func<string, string, string> edit = null) => BossCatalog.Load(Live(edit), LoadModel(edit));
 
         public static BossCatalog LoadFrozenBosses() => BossCatalog.Load(new DirectoryContentSource(FrozenContent), LoadFrozenModel());
+
+        public static BodyDef LoadBody(Func<string, string, string> edit = null) => BodyDef.Load(Live(edit), LoadModel(edit));
+        public static BodyDef LoadFrozenBody() => BodyDef.Load(new DirectoryContentSource(FrozenContent), LoadFrozenModel());
+
+        /// <summary>Số liệu gắn thân, nạp bằng đúng bản dữ liệu game mà engine sẽ dùng.</summary>
+        public static EmbodyDef LoadEmbody(GameModel model, Func<string, string, string> edit = null) => EmbodyDef.Load(Live(edit), model);
+        public static EmbodyDef LoadFrozenEmbody(GameModel model) => EmbodyDef.Load(new DirectoryContentSource(FrozenContent), model);
 
         /// <summary>
         /// Nội dung đóng băng đúng lúc ghi các vết mẫu. Nhờ vậy cân bằng lại số trong game không làm đỏ GoldenTests: chúng chỉ canh mã.
@@ -75,10 +87,21 @@ namespace Battle.Tests
         /// <summary>Như trên, thêm boss và chế độ đánh boss.</summary>
         public static Engine NewBossGame(int seed = 7, BossCatalog bosses = null)
         {
-            Engine e = FullGame.Create(bosses ?? LoadBosses());
+            bosses = bosses ?? LoadBosses();
+            Engine e = BattleEngine.Create(bosses.Model, new BossModule(bosses), new BossFightModule());
             e.World.Resource<MatterWorld>().Random.State = seed;
             return e;
         }
+
+        /// <summary>Game đầy đủ như người chơi thấy: thêm boss và thân giải phẫu cho mọi võ sĩ.</summary>
+        public static Engine NewFullGame(int seed = 7, GameContent content = null)
+        {
+            Engine e = FullGame.Create(content ?? LoadGame());
+            e.World.Resource<MatterWorld>().Random.State = seed;
+            return e;
+        }
+
+        public static GameContent LoadGame(Func<string, string, string> edit = null) => GameContent.Load(Live(edit));
 
         /// <summary>Chỉ có thế giới pixel, không võ sĩ.</summary>
         public static Engine NewWorldOnly(string arena = "empty", GameModel model = null)

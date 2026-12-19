@@ -12,8 +12,7 @@ namespace Battle.Bosses
 {
     /// <summary>
     /// ĐÀN ĐAO TRÙNG — bầy gặm địa hình, đúc kiếm thật. Chúng gặm từng pixel gỗ, đá, đất trên sân rồi khoá ngàm thành khối rắn:
-    /// kiếm, thương,
-    /// song đao, búa. Vật chất không mất đi, đâm hụt thì cắm xuống thành địa hình.
+    /// kiếm, thương, song đao, búa. Vật chất không mất đi, đâm hụt thì cắm xuống thành địa hình.
     /// <para>Gặm chất nào, vũ khí mang tính chất đó: gỗ nhanh nhưng dễ cháy ngược cả đàn, đá nặng nhưng dễ bị phản và bị giằng co.</para>
     /// <para>Con Mắt Chúa (thân boss) là chuôi vũ khí. Vũ khí đang cầm mà bị phá, cướp, phản ngược hay đốt thì cả bầy vỡ ngàm, hở
     /// Lõi.</para>

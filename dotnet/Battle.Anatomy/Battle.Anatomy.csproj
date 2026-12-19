@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><TargetFramework>netstandard2.1</TargetFramework></PropertyGroup>
+  <ItemGroup><Compile Include="$(PackagesRoot)com.battlegame.anatomy/Runtime/**/*.cs" /></ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Battle.Core/Battle.Core.csproj" />
+    <ProjectReference Include="../Battle.Model/Battle.Model.csproj" />
+  </ItemGroup>
+</Project>

@@ -23,9 +23,9 @@ namespace Battle.Ecs
     public interface IEntityStage { bool Run(Entity e, in Tick tick); }
 
     /// <summary>
-    /// Dây chuyền theo thực thể: chạy hết mọi công đoạn cho thực thể 1, rồi tới thực thể 2…
-    /// Dùng khi các công đoạn của một thân phải liền mạch (đi → va chạm → húc trúng người khác), như bản JS.
-    /// Mỗi công đoạn vẫn là một lớp nhỏ, thêm/bớt được từ module khác.
+    /// Dây chuyền theo thực thể: chạy hết mọi công đoạn cho thực thể 1, rồi tới thực thể 2… Dùng khi các công đoạn của một thân
+    /// phải liền mạch (đi → va chạm → húc trúng người khác), như bản JS. Mỗi công đoạn vẫn là một lớp nhỏ, thêm/bớt được từ
+    /// module khác.
     /// </summary>
     public sealed class EntityPipeline<TKey> : ISystem where TKey : struct
     {

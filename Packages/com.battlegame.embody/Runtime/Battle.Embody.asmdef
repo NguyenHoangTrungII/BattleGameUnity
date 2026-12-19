@@ -1,0 +1,21 @@
+{
+  "name": "Battle.Embody",
+  "rootNamespace": "Battle.Embody",
+  "references": [
+    "Battle.Core",
+    "Battle.Model",
+    "Battle.Matter",
+    "Battle.Actors",
+    "Battle.Elements",
+    "Battle.Anatomy"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": true
+}

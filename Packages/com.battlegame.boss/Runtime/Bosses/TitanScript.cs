@@ -15,8 +15,7 @@ namespace Battle.Bosses
     /// <para>Đường thứ nhất: PHÁ CHÂN (đục, bốc, nung chảy, cắt). Còn quá ít chân thì cả ngọn núi đổ sập, Ấn Lõi xuống sát đất và
     /// hở.</para>
     /// <para>Đường thứ hai: LEO lên theo chân, tay hay mạn sườn rêu. Đứng trên lưng thì được chở đi; đánh vào Ấn Lõi từ đó xuyên
-    /// gần hết giáp,
-    /// đòn đủ nặng còn làm nứt gãy luôn một chân.</para>
+    /// gần hết giáp, đòn đủ nặng còn làm nứt gãy luôn một chân.</para>
     /// </summary>
     public sealed partial class TitanScript : BossScript<TitanNumbers, TitanMemory, TitanMove>
     {
@@ -197,8 +196,7 @@ namespace Battle.Bosses
 
         /// <summary>
         /// Gãy chân mà chỉ rơi nhẹ (đáp lên cầu cao) thì vẫn phải hở Lõi. Còn trong thời gian miễn, hoặc còn đủ chân, thì thử
-        /// dựng chân đứng
-        /// dậy.
+        /// dựng chân đứng dậy.
         /// </summary>
         void GetUpOrCollapse()
         {

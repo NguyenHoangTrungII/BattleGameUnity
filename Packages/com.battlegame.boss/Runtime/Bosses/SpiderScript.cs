@@ -13,8 +13,7 @@ namespace Battle.Bosses
     /// <summary>
     /// NHỆN RỄ CỔ THỤ — kẻ săn mồi trên mạng tơ.
     /// <para>Treo trên trần thì Lõi có Vỏ Cổ Thụ, gần như không ăn sát thương: phải cắt, đốt hay bứng sáu chân VINE thật để kéo
-    /// nó rơi. Chân
-    /// cắm đất màu hút nhựa hồi máu. Hết hở Lõi thì Bật Rễ: quật kẻ đứng sát dưới và phóng chân lên lại trần.</para>
+    /// nó rơi. Chân cắm đất màu hút nhựa hồi máu. Hết hở Lõi thì Bật Rễ: quật kẻ đứng sát dưới và phóng chân lên lại trần.</para>
     /// <para>Mạng tơ cảm rung: ai chạm tơ là nhện biết và vồ trói ngay; trói đủ lâu thì bọc kén hút máu. Tơ cháy rất nhanh, là ngòi lửa
     /// lên tận chân; chân nóng quá thì nhện tự bứt bỏ rồi đu đi.</para>
     /// <para>Ba pha: giăng tơ · rễ trồi từ nền · cổ thụ thức giấc (trần sập theo nhịp trên đầu con mồi).</para>

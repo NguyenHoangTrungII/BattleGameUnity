@@ -1,0 +1,18 @@
+{
+  "name": "com.battlegame.bodyview",
+  "version": "0.1.0",
+  "displayName": "Battle BodyView",
+  "description": "Hình cơ thể, vết thương và bảng hai bàn tay, ghép vào Battle View.",
+  "unity": "6000.0",
+  "dependencies": {
+    "com.battlegame.core": "0.1.0",
+    "com.battlegame.model": "0.1.0",
+    "com.battlegame.matter": "0.1.0",
+    "com.battlegame.actors": "0.1.0",
+    "com.battlegame.elements": "0.1.0",
+    "com.battlegame.modes": "0.1.0",
+    "com.battlegame.view": "0.1.0",
+    "com.battlegame.anatomy": "0.1.0",
+    "com.battlegame.embody": "0.1.0"
+  }
+}

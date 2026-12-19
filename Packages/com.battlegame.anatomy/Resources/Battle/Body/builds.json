@@ -1,0 +1,10 @@
+{
+  "builds": [
+    { "key": "thach", "name": "Thạch", "muscle": 1.14, "fat": 0.18, "bone": 1.18, "lung": 1, "skin": "#e4ba98", "hair": "#403028", "hairLight": "#7a5c48", "tunic": "#564638", "cloak": "#a47042", "trim": "#e4c28a", "boot": "#3a302c", "eye": "#f2d080" },
+    { "key": "viem", "name": "Viêm", "muscle": 1, "fat": 0.16, "bone": 1, "lung": 1, "skin": "#eec6aa", "hair": "#d43a20", "hairLight": "#ffa842", "tunic": "#3a242e", "cloak": "#d23e22", "trim": "#ffcc54", "boot": "#2e242c", "eye": "#ffe06e" },
+    { "key": "lam", "name": "Lam", "muscle": 0.94, "fat": 0.14, "bone": 0.96, "lung": 1.28, "skin": "#ecceb8", "hair": "#2c6cd2", "hairLight": "#82ccff", "tunic": "#24385e", "cloak": "#3486e2", "trim": "#bce8ff", "boot": "#22304c", "eye": "#94e6ff" },
+    { "key": "phong", "name": "Phong", "muscle": 0.84, "fat": 0.08, "bone": 0.88, "lung": 1.18, "skin": "#f0d4be", "hair": "#48ae9c", "hairLight": "#c6fff2", "tunic": "#2c4a4e", "cloak": "#6ed4c2", "trim": "#eefffa", "boot": "#283a3e", "eye": "#d2fff5" },
+    { "key": "dovat", "name": "Đô Vật", "muscle": 1.24, "fat": 0.62, "bone": 1.24, "lung": 1.02, "skin": "#eac0a2", "hair": "#26222c", "hairLight": "#584e60", "tunic": "#7a343a", "cloak": "#b0563e", "trim": "#f4d07e", "boot": "#362a2a", "eye": "#f6e2aa" },
+    { "key": "bia", "name": "Bia tập", "muscle": 0.98, "fat": 0.24, "bone": 0.96, "lung": 1, "skin": "#e0d6c4", "hair": "#7e7666", "hairLight": "#aca492", "tunic": "#a49c8a", "cloak": "#807868", "trim": "#dad2c0", "boot": "#5c564c", "eye": "#403e3a" }
+  ]
+}

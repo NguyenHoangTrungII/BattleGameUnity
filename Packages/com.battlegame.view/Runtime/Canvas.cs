@@ -138,6 +138,43 @@ namespace Battle.View
             return l == 0 ? 0 : ((y - ay) * dx - (x - ax) * dy) / l;
         }
 
+        // ---------------------------------------------------------------- ảnh điểm
+        /// <summary>
+        /// Ảnh điểm w × h ô (ô bằng 0 = trong suốt), mỗi ô rộng <paramref name="cell"/> px lưới. Điểm chốt (pivX, pivY) đặt ở (x,
+        /// y), ảnh xoay quanh đó; flip = −1 thì lật ngang. Mỗi điểm ảnh lấy đúng màu của ô nằm dưới nó, không làm nhoè.
+        /// </summary>
+        /// <param name="tint">Màu phủ lên cả hình (chớp trắng khi trúng đòn), đậm nhạt theo <paramref name="tintAlpha"/>.</param>
+        public void Sprite(uint[] image, int w, int h, double pivX, double pivY, double x, double y, double angle, int flip, double cell,
+            int tint = 0xffffff, double tintAlpha = 0)
+        {
+            double size = cell * Scale;
+            double cs = Math.Cos(angle);
+            double sn = Math.Sin(angle);
+            double cx = x * Scale + OffsetX;
+            double cy = y * Scale + OffsetY;
+            double left = (flip > 0 ? -pivX : pivX - w) * size;
+            double right = left + w * size;
+            double top = -pivY * size;
+            double bottom = top + h * size;
+            double x0 = Math.Min(left * cs, right * cs) + Math.Min(-top * sn, -bottom * sn);
+            double x1 = Math.Max(left * cs, right * cs) + Math.Max(-top * sn, -bottom * sn);
+            double y0 = Math.Min(left * sn, right * sn) + Math.Min(top * cs, bottom * cs);
+            double y1 = Math.Max(left * sn, right * sn) + Math.Max(top * cs, bottom * cs);
+            int from = Math.Max(0, Floor(cx + x0));
+            int to = Math.Min(W - 1, Floor(cx + x1));
+            uint wash = Solid(tint), k = (uint)(Cover(tintAlpha) * 256);
+            for (int py = Math.Max(0, Floor(cy + y0)); py <= Math.Min(H - 1, Floor(cy + y1)); py++)
+                for (int px = from; px <= to; px++)
+                {
+                    double dx = px + .5 - cx, dy = py + .5 - cy;
+                    double u = (dx * cs + dy * sn) / size * flip + pivX;
+                    double v = (dy * cs - dx * sn) / size + pivY;
+                    if (u < 0 || v < 0 || u >= w || v >= h) continue;
+                    uint c = image[(int)v * w + (int)u];
+                    if (c != 0) Pixels[py * W + px] = k == 0 ? c : Mix(c, wash, k);
+                }
+        }
+
         // ---------------------------------------------------------------- nét
         /// <summary>Nét mảnh hơn 1 px tấm vẽ thì giữ bề rộng 1 px và làm mờ đi cho tương xứng.</summary>
         static double Half(double line, ref double alpha)

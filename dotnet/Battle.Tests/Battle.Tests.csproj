@@ -3,5 +3,5 @@
   <PropertyGroup><TargetFramework>net$(BundledNETCoreAppTargetFrameworkVersion)</TargetFramework><OutputType>Exe</OutputType><RollForward>Major</RollForward></PropertyGroup>
   <!-- Cùng các bài test mà Test Runner của Unity chạy; NUnitShim.cs thay cho NUnit nên không phải tải gói nào. -->
   <ItemGroup><Compile Include="*.cs" /><Compile Include="$(PackagesRoot)com.battlegame.tests/Tests/**/*.cs" /></ItemGroup>
-  <ItemGroup><ProjectReference Include="../Battle.View/Battle.View.csproj" /><ProjectReference Include="../Battle.Boss/Battle.Boss.csproj" /><ProjectReference Include="../Battle.BossView/Battle.BossView.csproj" /></ItemGroup>
+  <ItemGroup><ProjectReference Include="../Battle.Game/Battle.Game.csproj" /></ItemGroup>
 </Project>

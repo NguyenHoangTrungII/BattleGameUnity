@@ -41,6 +41,9 @@ namespace Battle.View
             Clean();
         }
 
+        /// <summary>Tấm đang vẽ, cho những thứ bút không có (ảnh điểm).</summary>
+        public Canvas Canvas => _c;
+
         // ---------------------------------------------------------------- phép biến đổi
         public void Reset()
         {

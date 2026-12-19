@@ -13,10 +13,19 @@
 Mỗi module là một package và một assembly riêng, chỉ được tham chiếu xuống dưới. Trừ `client`, không module nào thấy được `UnityEngine` (`noEngineReferences`), nên trình biên dịch tự giữ ranh giới giùm.
 
 ```
-client ─► bossview ─┬─► boss ─┐
- Unity    vẽ boss   │         ├─► modes ─► elements ─► actors ─► matter ─► model ─► core
-                    └─► view ─┘    luật     tay, chiêu   võ sĩ     pixel     JSON     ECS
-                        vẽ
+ client            Unity: thiết bị vào, hình ra
+   ▼
+ game              ráp đủ bộ, nạp mọi nội dung
+   ▼
+ bossview  bodyview          hình của từng engine
+   │   └──────┬──────┘
+   ▼          ▼
+ boss      embody ─► anatomy     hai engine ghép thêm
+   │          │          │
+   ▼          │          │
+ modes ◄ view │          │       luật và hình nền
+   ▼          ▼          │
+ elements ─► actors ─► matter ─► model ─► core
 ```
 
 | Module | Lo việc gì | Cửa vào |
@@ -28,8 +37,11 @@ client ─► bossview ─┬─► boss ─┐
 | elements | Bàn tay, năm bộ kỹ năng, đạn, giằng co khối, dây leo, bot | `ElementsWorld`, `ElementKit` |
 | modes | Đấu tay đôi, bốn bot, Sandbox | `Match`, `Sandbox`, `BattleEngine.Create` |
 | view | Vẽ trận đấu ra ảnh 960×512 và một danh sách hộp, chữ cho HUD | `BattleView`, `GameLoop` |
-| boss | Boss nhiều chi bằng pixel thật: chân bám, treo, rơi, pha máu, đòn theo bước, người lái, chế độ Đánh boss; tám con boss | `BossWorld`, `BossScript`, `FullGame.Create` |
-| bossview | Hình, vùng báo đòn, thẻ máu của boss | `BossOverlay.CreateView` |
+| boss | Boss nhiều chi bằng pixel thật: chân bám, treo, rơi, pha máu, đòn theo bước, người lái, chế độ Đánh boss; tám con boss | `BossWorld`, `BossScript` |
+| anatomy | Cơ thể giải phẫu: xương, cơ, da, máu, dáng đi, thăng bằng, leo trèo, cầm nắm, chi đứt. Không biết gì về võ sĩ hay lưới pixel | `BodyWorld`, `IBodyHost` |
+| embody | Gắn cơ thể vào võ sĩ: hộp thân bám theo cơ thể, đòn của game thành vết thương, cú đấm của cơ thể thành đòn của game, hai nút chuột chia cho tay thật và phép | `EmbodyWorld`, `ControlLatch` |
+| bossview, bodyview | Hình và thẻ của boss; hình cơ thể, vết thương, bảng hai bàn tay | `BossOverlay`, `BodyOverlay` |
+| game | Ráp mọi module và mọi phần hình thành game đầy đủ | `GameContent.Load`, `FullGame.Create`, `FullGame.CreateView` |
 | client | Chuột, phím, đưa ảnh và HUD lên màn hình Unity | `BattleGame` |
 
 ## Một khung chạy thế nào
@@ -38,8 +50,8 @@ Nhịp cố định 60 khung mỗi giây. Mỗi system đăng ký vào một pha
 
 | Pha | Chạy gì |
 |---|---|
-| Command | vào ván mới nếu có yêu cầu, nét cọ Sandbox, lệnh bấm nút, rồi đồng hồ sang khung mới |
-| Actor | từng võ sĩ đi hết dây chuyền: còn sống → engine lái → mục tiêu → hồi mana → trạng thái → ý định của bot → bước đi → va chạm → mặt đất |
+| Command | vào ván mới nếu có yêu cầu, gắn hay tháo thân giải phẫu, nét cọ Sandbox, lệnh bấm nút, rồi đồng hồ sang khung mới |
+| Actor | từng võ sĩ đi hết dây chuyền: còn sống → engine lái → mục tiêu → hồi mana → trạng thái → ý định của bot → chia hai bàn tay → bước đi → va chạm → mặt đất. Có thân giải phẫu thì ba công đoạn cuối nhường cho cơ thể tự bước. Sau cùng chi đứt và xác rơi xuống |
 | Ability | từng bàn tay đi hết dây chuyền: người hoặc bot → ngắm → phím → hồi chiêu → bộ kỹ năng; rồi giằng co khối |
 | Projectile | Hỏa Cầu, Phong Nhận, Hạt Mầm |
 | Field | gió thổi lên ô, hạt, thân, đạn, khối |
@@ -55,7 +67,7 @@ Võ sĩ và bàn tay chạy theo `EntityPipeline`: xong trọn vẹn người 1 
 ## Module nói chuyện với nhau bằng gì
 
 - **Gọi xuống**: gọi thẳng cửa vào của module dưới.
-- **Hỏi ngược lên**: module dưới đặt ra một cổng (interface) có sẵn bản mặc định, module trên cài bản thật. Cổng hiện có: `IBodyPort`, `IChunkPort`, `IGrainPort`, `IHeldCells` (matter), `IHandPort`, `IActorDriver`, `IStatusTick` (actors), `IMatchMode` (modes), `IViewExtension` (view).
+- **Hỏi ngược lên**: module dưới đặt ra một cổng (interface) có sẵn bản mặc định, module trên cài bản thật. Cổng hiện có: `IBodyPort`, `IChunkPort`, `IGrainPort`, `IHeldCells` (matter), `IHandPort`, `IActorDriver`, `IStatusTick` (actors), `IMatchMode` (modes), `IBodyHost`, `IBodyExtension` (anatomy). Phần hình thì kế thừa lớp `ViewExtension` (view).
 - **Báo ra ngoài để hiển thị**: ghi vào hàng đợi sự kiện (`SparkFx`, `DamageFx`, `RingFx`…). Mô phỏng không bao giờ đọc lại các sự kiện này, nên vẽ nhiều hay ít không đổi kết quả trận đấu. `ViewTests.Drawing_NeverChangesTheFight` canh điều đó.
 
 ## Boss được ráp thế nào
@@ -96,6 +108,31 @@ void AnvilSlam()                                  // rút gọn từ FurnaceMove
 
 Trong lớp của boss, `N` là bảng số, `S` là trí nhớ của nó, `M` là trí nhớ của đòn đang ra. AI và người lái dùng chung mọi đòn, chỉ khác cách nhắm. Người lái là component `BossPilot` với vài con số mỗi khung, nên tay cầm hay gói tin mạng chỉ cần ghi vào đó.
 
+## Thân giải phẫu được ráp thế nào
+
+Hai module, vì có hai việc khác hẳn nhau. `anatomy` mô phỏng một cơ thể và chỉ nhìn ra ngoài qua `IBodyHost` (chỗ này rắn không, mặt đất ở đâu, cho xin một nắm sỏi), nên chạy một mình trên một thế giới mẫu cũng được: `AnatomyTests` làm vậy. `embody` là cầu nối: cài `IBodyHost` trên lưới pixel và lái võ sĩ qua `IActorDriver`.
+
+Mỗi khung, một võ sĩ có thân đi qua `BodyDriver`:
+
+1. **Cảm thấy thế giới.** Hộp thân bị ai dời hay đẩy từ khung trước (khối chở, gió, đòn hất) thì cơ thể chịu đúng ngần ấy. Phần vận tốc do chính kit của mình sinh ra (lướt, húc) là *tự lao đi*: chân chạy theo chứ không bị coi là bị xô.
+2. **Ý định thành điều khiển.** `ControlOps` đổi phím chuột thành bốn chi cho người chơi; bot chỉ cần hướng đi.
+3. **Cơ thể bước** (`LocomotionOps`): trọng tâm → dáng đi → điểm phải bước tới để khỏi ngã → phản xạ → đặt bàn chân → lực đất đẩy lên → nhảy, nổi, leo → dời cả người theo F = ma → va chạm → tư thế từng khớp.
+4. **Hộp thân ôm theo cơ thể**, để mọi luật cũ (đạn, kết cấu, AI) vẫn thấy một võ sĩ như thường.
+
+Chiều ngược lại: đòn của game thành vết thương theo phần sát thương lọt qua được (`BodyDriver.AfterHit`), cú đấm và vật ném của cơ thể thành `Blow` của game (`StrikeOps`). Hết máu thì người gục thành xác; chi nào đứt thì rơi ra và nằm lại.
+
+| Muốn đổi | Sửa ở |
+|---|---|
+| Thể hình: cơ, mỡ, xương, phổi, màu da, tóc, áo | `anatomy/Resources/Battle/Body/builds.json` |
+| Xương, khớp, giới hạn góc, hụt hơi thì yếu đi bao nhiêu · độ bền từng loại mô · sức cầm | `skeleton.json` · `tissues.json` · `grasp.json` cùng thư mục |
+| Nhân vật nào mang thể hình nào, đấm đau cỡ nào, lướt xa cỡ nào, bỏng nặng cỡ nào, luật chia hai nút chuột | `embody/Resources/Battle/Body/embody.json` |
+
+**Bàn tay nào làm gì.** `HandArbiter` quyết một lần lúc bấm và giữ tới khi nhả: đang cầm vật → vung, ném; trỏ trúng vật rời, đối thủ hay chỗ bám trong tầm tay → tay thật; còn lại → phép của kit. Tab đổi sang luôn tay thật hoặc luôn phép.
+
+**Bật tắt.** `EmbodyWorld.Mode`: `Everyone` (mặc định), `Nobody` (mọi người là hộp thân 9 × 18 như trước), `Manual` (tự gọi `Attach`, `Detach`). Nhân vật nào có component `BodyControls` thì người chơi lái từng chi; client chỉ gom phím qua `ControlLatch`.
+
+**Vũ khí sau này** cắm vào `IBodyExtension`: `Aim` để đổi đích của tay trước khi tính tư thế, `Struck` để gây đòn sau khi tay đã tới nơi.
+
 ## Luật phải giữ để trận đấu tất định
 
 Cùng hạt giống và cùng thao tác thì phải ra cùng một trận, trên mọi máy. Nhờ vậy mới so được với bản JS, lưu và phát lại được, và sau này chơi mạng được.
@@ -104,7 +141,7 @@ Cùng hạt giống và cùng thao tác thì phải ra cùng một trận, trên
 2. `sin`, `cos`, `pow`, `atan2`, `hypot`, làm tròn: dùng `DMath`, không dùng `Math` hay `Mathf`.
 3. Duyệt thực thể theo `ComponentPool` (giữ đúng thứ tự thêm vào). Không duyệt `Dictionary` hay `HashSet` trong mô phỏng.
 4. Không đọc giờ máy, `Time.deltaTime` hay bàn phím trong system. Đầu vào đi qua `PlayerInput` và `HandCommands`.
-5. Trạng thái nào ảnh hưởng tới khung sau thì phải có mặt trong một `IStateSection`. `SaveThenLoad_ContinuesExactlyTheSame` (trong `MatchTests` và `BossTests`) bắt được phần bị quên.
+5. Trạng thái nào ảnh hưởng tới khung sau thì phải có mặt trong một `IStateSection`. Các bài `SaveThenLoad…` và `SaveAndLoad…` (trong `MatchTests`, `BossTests`, `AnatomyTests`, `EmbodyTests`) bắt được phần bị quên.
 
 ## Mở rộng
 
@@ -121,7 +158,7 @@ Bốn mục đầu chỉ sửa JSON trong `Packages/com.battlegame.model/Resourc
 
 Thêm một dòng vào `tools` của `modes.json` là có cọ dầu trong Sandbox.
 
-**Thêm nhân vật.** Thêm một mục vào `characters.json` với hệ có sẵn. Menu tự hiện.
+**Thêm nhân vật.** Thêm một mục vào `characters.json` với hệ có sẵn. Menu tự hiện. Muốn thể hình riêng thì thêm vào `builds.json` và `fighters` của `embody.json`; không thêm thì dùng thể hình chung.
 
 **Thêm sân.** Thêm một mục vào `arenas.json`: danh sách nét dựng, có thể dựng tiếp lên sân khác bằng `from`.
 
@@ -155,12 +192,12 @@ sealed class HailModule : IEngineModule               // mưa đá: nửa giây 
     }
 }
 
-Engine = FullGame.Create(Bosses, new HailModule());                 // trong BattleGame.cs
+Engine = FullGame.Create(Content, new HailModule());                // trong BattleGame.cs
 ```
 
 Ví dụ đầy đủ, cùng với dầu và nhân vật mới ở trên, nằm trong `Packages/com.battlegame.tests/Tests/ExtensionTests.cs` và được kiểm mỗi lần chạy test.
 
-**Thân do engine khác lái** (boss đã làm vậy, thân giải phẫu sau này cũng thế): gắn component `Driver` trỏ tới một `IActorDriver`. Bên lái nhận phần nào thì module actors nhường đúng phần đó: trọn khung, chỉ chuyển động, hay chỉ cách nhận đòn. Mana, trạng thái, phe, mục tiêu vẫn dùng chung.
+**Thân do engine khác lái** (boss và thân giải phẫu đều làm vậy): gắn component `Driver` trỏ tới một `IActorDriver`. Bên lái nhận phần nào thì module actors nhường đúng phần đó: trọn khung, chỉ chuyển động, hay chỉ cách nhận đòn. Mana, trạng thái, phe, mục tiêu vẫn dùng chung.
 
 ## Lớp Unity
 

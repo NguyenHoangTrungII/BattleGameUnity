@@ -23,11 +23,11 @@ namespace Battle.View
         readonly Match _match;
         readonly FxState _fx;
         readonly KitOverlay[] _kits;
-        readonly IViewExtension[] _extra;
+        readonly ViewExtension[] _extra;
         readonly List<Entity> _foes = new List<Entity>();
         static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
 
-        public HudPainter(ElementsWorld e, Match match, FxState fx, KitOverlay[] kits, IViewExtension[] extra)
+        public HudPainter(ElementsWorld e, Match match, FxState fx, KitOverlay[] kits, ViewExtension[] extra)
         {
             _extra = extra;
             _e = e;
@@ -45,11 +45,13 @@ namespace Battle.View
                 hud.Text(p.X * scale + 1, p.Y * scale + 1, "−" + p.Value, 15, 0x12141f, HudFont.Title, 0, alpha, true);
                 hud.Text(p.X * scale, p.Y * scale, "−" + p.Value, 15, p.Rgb, HudFont.Title, 0, alpha, true);
             }
+            string keys = "";
+            foreach (ViewExtension x in _extra) keys += x.DrawHud(hud, v);
             switch (_match.Setup.Mode)
             {
                 case MatchMode.Duel:
                 case MatchMode.Boss:
-                    Duel(hud, v);
+                    Duel(hud, v, keys);
                     break;
                 case MatchMode.BotArena: Arena(hud, v); break;
                 default: SandboxLines(hud, v); break;
@@ -94,13 +96,12 @@ namespace Battle.View
         }
 
         // ---------------------------------------------------------------- đấu tay đôi
-        void Duel(Hud hud, BattleView v)
+        void Duel(Hud hud, BattleView v, string keys)
         {
             Entity p = _match.Player;
-            string keys = "";
             if (!p.IsNone && _e.HandPool.Has(p)) Mine(hud, v, p);
             else
-                foreach (IViewExtension x in _extra) keys += x.DrawPilot(hud, v);
+                foreach (ViewExtension x in _extra) keys += x.DrawPilot(hud, v);
             _foes.Clear();
             for (int n = 0; n < _a.Characters.Count; n++)
                 if (_a.Characters[n] != p && !Card(hud, _a.Characters[n])) _foes.Add(_a.Characters[n]);
@@ -115,7 +116,7 @@ namespace Battle.View
 
         bool Card(Hud hud, Entity o)
         {
-            foreach (IViewExtension x in _extra)
+            foreach (ViewExtension x in _extra)
                 if (x.DrawCard(hud, o, W - 16, 12)) return true;
             return false;
         }

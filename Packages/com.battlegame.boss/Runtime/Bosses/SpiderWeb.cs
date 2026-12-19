@@ -25,8 +25,7 @@ namespace Battle.Bosses
 
         /// <summary>
         /// Chỗ đặt chân sợi: bề mặt đầu tiên dưới mục tiêu, lệch ra hai bên (AI giăng quanh con mồi chứ không giăng lên người).
-        /// Đường sợi bị
-        /// chặn quá sớm thì bỏ chỗ đó.
+        /// Đường sợi bị chặn quá sớm thì bỏ chỗ đó.
         /// </summary>
         Spot? PlanStrand(double tx, double ty, bool byHand)
         {
@@ -48,8 +47,7 @@ namespace Battle.Bosses
 
         /// <summary>
         /// Đường sợi, ghi vào _line: từ trần ngay dưới chân gần nhất (để lửa chạy dọc tơ lên tới chân) chéo xuống chân sợi,
-        /// 4-liền, xuyên qua
-        /// dây leo sẵn có, dừng ở vật rắn đầu tiên.
+        /// 4-liền, xuyên qua dây leo sẵn có, dừng ở vật rắn đầu tiên.
         /// </summary>
         bool TraceStrand(int bx, int by, out bool blocked)
         {

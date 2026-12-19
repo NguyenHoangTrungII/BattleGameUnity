@@ -107,7 +107,7 @@ namespace Battle.Tests
                 int at = text.IndexOf(find, StringComparison.Ordinal);
                 return touched ? text.Substring(0, at) + replace + text.Substring(at + find.Length) : text;
             }
-            string message = Assert.Throws<ContentException>(() => FullGame.Create(TestKit.LoadBosses(Edit))).Message;
+            string message = Assert.Throws<ContentException>(() => TestKit.NewBossGame(7, TestKit.LoadBosses(Edit))).Message;
             Assert.IsTrue(touched, "bài thử không tìm thấy '" + find + "'");
             return message;
         }
@@ -232,7 +232,7 @@ namespace Battle.Tests
         public void Drawing_NeverChangesTheFight(string id)
         {
             Engine seen = Start(id, 3), unseen = Start(id, 3);
-            BattleView view = BossOverlay.CreateView(seen);
+            var view = new BattleView(seen, new BossOverlay(seen));
             foreach (Engine e in new[] { seen, unseen })
             {
                 MakeImmortal(e);

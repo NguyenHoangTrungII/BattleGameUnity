@@ -271,7 +271,8 @@ namespace Battle.Actors
             if (bag.Cool != null) Cool(x, y, bag.Cool.R.At(c), bag.Cool.Amount.At(c));
             if (bag.Heat != null) Heat(x, y, bag.Heat.R.At(c), bag.Heat.Amount.At(c));
             if (bag.Carve != null)
-                _m.Carve(DMath.Round(x), DMath.Round(y), bag.Carve.R.At(c), bag.Carve.Power.At(c), bag.Carve.Eject, bag.Carve.Speed);
+                _m.Carve(DMath.Round(x), DMath.Round(y), bag.Carve.R.At(c), bag.Carve.Power.At(c), bag.Carve.Eject,
+                    bag.Carve.Speed.At(c));
             if (bag.Force != null)
                 Force(x, y, bag.Force.R.At(c), bag.Force.Push.At(c), bag.Force.Lift.At(c),
                     bag.Force.Forward ? Flow.Forward : bag.Force.Inward ? Flow.Inward : Flow.Outward, by.Dir);

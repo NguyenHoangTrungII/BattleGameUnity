@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Battle.Client
 {
-    /// <summary>Đọc JSON nội dung từ các thư mục Resources/Battle của package com.battlegame.model và com.battlegame.boss.</summary>
+    /// <summary>Đọc JSON nội dung từ các thư mục Resources/Battle của package model, boss, anatomy và embody.</summary>
     sealed class ResourcesContent : IContentSource
     {
         public string Read(string name)
@@ -11,9 +11,12 @@ namespace Battle.Client
             var asset = Resources.Load<TextAsset>("Battle/" + name);
             if (asset == null)
                 throw new System.IO.FileNotFoundException("Không tìm thấy Resources/Battle/" + name + ".json — package com.battlegame."
-                    + (name.StartsWith("Bosses/") ? "boss" : "model") + " còn đủ file không?");
+                    + PackageOf(name) + " còn đủ file không?");
             return asset.text;
         }
+
+        static string PackageOf(string name) =>
+            name.StartsWith("Bosses/") ? "boss" : name == "Body/embody" ? "embody" : name.StartsWith("Body/") ? "anatomy" : "model";
     }
 
     /// <summary>Hai phông của HUD (giấy phép OFL, nằm trong Resources/Battle/Fonts). Thiếu phông thì dùng phông sẵn có của Unity.</summary>

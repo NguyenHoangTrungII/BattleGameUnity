@@ -4,8 +4,8 @@ using System.Collections.Generic;
 namespace Battle.Ecs
 {
     /// <summary>
-    /// Một thế giới ECS: thực thể, kho component, tài nguyên dùng chung và hàng đợi sự kiện.
-    /// Không có biến toàn cục: chạy được nhiều thế giới cạnh nhau (nhiều phòng trên server, test song song).
+    /// Một thế giới ECS: thực thể, kho component, tài nguyên dùng chung và hàng đợi sự kiện. Không có biến toàn cục: chạy được
+    /// nhiều thế giới cạnh nhau (nhiều phòng trên server, test song song).
     /// </summary>
     public sealed class World
     {
@@ -18,6 +18,9 @@ namespace Battle.Ecs
         int _next = 1;                                                  // mã 0 để dành cho Entity.None
 
         public int AliveCount { get; private set; }
+
+        /// <summary>Vừa dọn sạch để vào ván mới hoặc nạp bản chụp: module giữ trạng thái ngoài component thì xoá theo.</summary>
+        public event Action Cleared;
 
         // ---------------------------------------------------------------- thực thể
         public Entity Create()
@@ -52,6 +55,7 @@ namespace Battle.Ecs
                     _free.Push(id);
                 }
             AliveCount = 0;
+            Cleared?.Invoke();
         }
 
         // ---------------------------------------------------------------- component

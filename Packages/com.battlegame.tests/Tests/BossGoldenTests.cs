@@ -46,7 +46,9 @@ namespace Battle.Tests
             Entity boss = bosses.Bosses[0];
             e.World.Resource<ActorWorld>().Vitals.Get(hero).Immortal = t.Boss.Immortal;
             if (t.Boss.Bot && !t.Boss.Pilot) bosses.SetPilot(boss, false);
-            return new GoldenReplay(e) { Input = f => Feed(e, bosses, boss, f), Boss = w => Write(w, e, bosses.Of(boss)) };
+            var replay = new GoldenReplay(e) { Input = f => Feed(e, bosses, boss, f) };
+            replay.Extra.Add(("boss", w => Write(w, e, bosses.Of(boss))));
+            return replay;
         }
 
         static void Feed(Engine e, BossWorld bosses, Entity boss, GoldenTrace.Frame f)
@@ -179,7 +181,7 @@ namespace Battle.Tests
         }
 
         /// <summary>Cùng thứ tự với sections.boss trong tools/golden-recorder/state.js.</summary>
-        static void Write(StateWriter w, Engine e, BossState b)
+        internal static void Write(StateWriter w, Engine e, BossState b)
         {
             var refs = e.World.Resource<StateRefs>();
             w.Bool(true, "boss");

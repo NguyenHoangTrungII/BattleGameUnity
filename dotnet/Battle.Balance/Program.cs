@@ -6,6 +6,8 @@ using System.Threading.Tasks;
 using Battle.Actors;
 using Battle.Ecs;
 using Battle.Elements;
+using Battle.Embody;
+using Battle.Game;
 using Battle.Matter;
 using Battle.Model;
 using Battle.Modes;
@@ -15,6 +17,7 @@ using Battle.Modules;
 /// Đo cân bằng: cho từng cặp nhân vật bot đấu tay đôi nhiều trận (đổi bên, nhiều sân, nhiều hạt giống) rồi in tỉ lệ thắng.
 /// Bot chỉ là thước đo gần đúng: dùng để thấy một lần chỉnh số làm hệ nào lệch đi bao nhiêu, không phải để thay cảm giác chơi thật.
 ///   dotnet run -c Release --project Battle.Balance -- 6                       6 hạt giống mỗi cặp, mỗi sân, mỗi bên
+///   dotnet run -c Release --project Battle.Balance -- 6 --body                bot có thân giải phẫu
 ///   dotnet run -c Release --project Battle.Balance -- 6 --arenas elem,lab     chọn sân
 ///   dotnet run -c Release --project Battle.Balance -- 6 --content ../thu      đọc JSON từ thư mục khác (để thử số mới)
 /// </summary>
@@ -41,9 +44,20 @@ static class Program
             return k >= 0 && k + 1 < a.Length ? a[k + 1] : otherwise;
         }
         string[] arenas = Opt("arenas", "elem,arena,lab").Split(',');
-        string content = Opt("content", Path.Combine(Here(), "../../Packages/com.battlegame.model/Resources/Battle"));
-        GameModel Load() => GameModel.Load(new DirectoryContentSource(Path.GetFullPath(content)));
-        CharacterDef[] who = Load().Characters.Where(c => !c.Hidden).ToArray();
+        bool body = a.Contains("--body");
+        string other = Opt("content", null);
+        var folders = new List<string>();
+        if (other != null) folders.Add(Path.GetFullPath(other));                    // file nào không có ở đây thì lấy của game
+        foreach (string package in new[] { "model", "boss", "anatomy", "embody" })
+            folders.Add(Path.GetFullPath(Path.Combine(Here(), "../../Packages/com.battlegame." + package + "/Resources/Battle")));
+        GameContent Load() => GameContent.Load(new DirectoryContentSource(folders.ToArray()));
+        Engine Create(GameContent c)                                    // mỗi trận một engine mới, nên chạy lại là ra đúng kết quả cũ
+        {
+            Engine e = FullGame.Create(c);
+            e.World.Resource<EmbodyWorld>().Mode = body ? AttachMode.Everyone : AttachMode.Nobody;
+            return e;
+        }
+        CharacterDef[] who = Load().Model.Characters.Where(c => !c.Hidden).ToArray();
 
         var fights = new List<Fight>();
         for (int x = 0; x < who.Length; x++)
@@ -52,12 +66,13 @@ static class Program
                     for (int s = 0; s < seeds; s++)
                         for (int m = 0; m < arenas.Length; m++) fights.Add(new Fight { A = x, B = y, Seed = 1000 + s * 37 + x * 5 + y, Arena = m });
         var done = new Fight[fights.Count];
-        Parallel.For(0, fights.Count, () => BattleEngine.Create(Load()), (k, _, e) => {
-            done[k] = Run(e, fights[k], who, arenas);
-            return e;
+        Parallel.For(0, fights.Count, Load, (k, _, c) => {
+            done[k] = Run(Create(c), fights[k], who, arenas);
+            return c;
         }, _ => { });
 
-        Console.WriteLine($"{done.Length} trận · sân {string.Join(", ", arenas)} · tối đa {MaxSeconds} s mỗi trận");
+        string kind = body ? "thân giải phẫu" : "võ sĩ hộp";
+        Console.WriteLine($"{done.Length} trận · {kind} · sân {string.Join(", ", arenas)} · tối đa {MaxSeconds} s mỗi trận");
         Console.WriteLine("\n" + "tỉ lệ thắng".PadRight(12) + string.Concat(who.Select(c => c.Name.PadLeft(8))) + "     chung   giây/trận   sát thương/trận");
         for (int x = 0; x < who.Length; x++)
         {

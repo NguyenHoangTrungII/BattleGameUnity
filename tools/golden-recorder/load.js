@@ -7,11 +7,13 @@
 //   5. Cóc phun sỏi bằng bão khí áp: hạt thuộc hệ Đất (bản JS ghi tên hệ là 'stone', không có trong bảng hệ).
 //   6. Cóc ngậm đủ giờ thì nhổ văng con mồi. Bản JS để con mồi tự thoát đúng khung đó nên cú nhổ không bao giờ chạy.
 // load({ bosses: true }) nạp thêm Boss Engine và cầu nối của nó, cũng tách dòng ngẫu nhiên trang trí như điểm 1.
+// load({ bodies: true }) nạp thêm BodyEngine (vá ở load-body.js) và cầu nối gắn nó vào võ sĩ, vá thêm ba chỗ ở loadBodies.
 'use strict';
 const fs = require('fs'),
   path = require('path'),
   vm = require('vm');
 // Mặc định: thư mục BattleGame nằm cạnh BattleGameUnity. Để chỗ khác thì đặt biến môi trường BATTLE_JS.
+const { loadBody } = require('./load-body.js');
 const REPO = process.env.BATTLE_JS || path.join(__dirname, '..', '..', '..', 'BattleGame');
 const ROOT = path.join(REPO, 'engines', 'pixel');
 if (!fs.existsSync(path.join(ROOT, 'engine.json')))
@@ -29,7 +31,9 @@ function fakeDom() {
             ? () => ({ width: 10 })
             : k === 'createLinearGradient'
               ? () => ({ addColorStop: noop })
-              : noop,
+              : k === 'createImageData'
+                ? (w, h) => ({ data: new Uint8ClampedArray(w * h * 4) })
+                : noop,
       set: (t, k, v) => {
         t[k] = v;
         return true;
@@ -71,6 +75,8 @@ function fakeDom() {
     },
     createElement: mkEl,
     querySelectorAll: () => [],
+    addEventListener: noop,
+    removeEventListener: noop,
     activeElement: null,
     createRange: () => ({ selectNodeContents: noop }),
   };
@@ -106,6 +112,7 @@ function load(opts = {}) {
   const c = vm.createContext(g);
   const eng = JSON.parse(fs.readFileSync(path.join(ROOT, 'engine.json'), 'utf8'));
   const patched = [];
+  if (opts.bodies) for (const f of SHARED) run(c, f);
   for (const f of eng.files.map(f => f.path)) {
     if (f === 'game/boot.js') continue;
     let src = fs.readFileSync(path.join(ROOT, f), 'utf8');
@@ -137,7 +144,8 @@ function load(opts = {}) {
       if (!src.includes(at)) throw new Error('không thấy chỗ đọc phím trong fighters.js');
       src = src.replace(
         at,
-        "  if (FT.hooks.state === 'fight' && !p.script && isHumanMode() && p === FT.hooks.free.player) p.inp = FT.hooks.readMoveInput();\n" + at,
+        "  if (FT.hooks.state === 'fight' && !p.script && isHumanMode() && p === FT.hooks.free.player) p.inp = FT.hooks.readMoveInput();\n" +
+          at,
       );
       patched.push(f + '  phím vùng vẫy');
     }
@@ -150,6 +158,7 @@ function load(opts = {}) {
     vm.runInContext(src, c, { filename: f });
   }
   if (opts.bosses) loadBosses(c, opts, patched);
+  if (opts.bodies) loadBodies(c, patched);
   return {
     g: c,
     PX: c.PixelPhysics,
@@ -158,8 +167,48 @@ function load(opts = {}) {
     GM: c.BattleGame,
     BE: c.BossEngine,
     BP: c.PixelBossBridge,
+    BB: c.PixelBodyBridge,
+    Body: c.BodyEngine,
     patched,
   };
+}
+
+// phần dùng chung của bản JS mà cầu nối cơ thể cần: hợp đồng, thiết bị vào, kênh đòn
+const SHARED = [
+  ...['kernel', 'contracts', 'input'].map(n => 'kernel/' + n + '.js'),
+  ...['core', 'materials', 'world', 'entities', 'hits', 'ledger'].map(n => 'core/' + n + '.js'),
+];
+const run = (c, f, fix = s => s) =>
+  vm.runInContext(fix(fs.readFileSync(path.join(REPO, f), 'utf8')), c, { filename: path.basename(f) });
+
+function loadBodies(c, patched) {
+  loadBody(c, patched);
+  const swap = (name, pairs) => src => {
+    for (const [a, b] of pairs) {
+      if (!src.includes(a)) throw new Error('không thấy chỗ cần sửa trong ' + name + ': ' + a);
+      src = src.split(a).join(b);
+      patched.push(name + '  ' + b.slice(0, 150));
+    }
+    return src;
+  };
+  run(c, 'bridges/core-pixel/core.pixel.js');
+  const fixes = {
+    // đất cạy lên đổi tên thành LOOSE_DIRT khi nằm trong tay, mà sổ cái ghi nợ dưới tên DIRT: thả tay ra thì mất luôn mấy ô đất đó.
+    // Số lửa của cú chập tay: bản C# làm tròn lên như mọi hiệu ứng khác
+    'body.pixel.js': [
+      [
+        '  spawnPart(x, y, matKey, vx, vy, col = null) {',
+        "  spawnPart(x, y, matKey, vx, vy, col = null) {\n    if (matKey === 'LOOSE_DIRT') matKey = 'DIRT';",
+      ],
+      ['count: Math.round(10 * pw)', 'count: 10 * pw'],
+    ],
+    // tia lửa khi trúng đòn: dòng ngẫu nhiên trang trí
+    'strike.pixel.js': [
+      ['(PX.rnd() - .5) * 70 + dir * 30, -15 - PX.rnd() * 35', '(fxr() - .5) * 70 + dir * 30, -15 - fxr() * 35'],
+    ],
+  };
+  for (const f of ['body.pixel.js', 'keymap.js', 'hands.arbiter.js', 'strike.pixel.js', 'input.pixel.js'])
+    run(c, 'bridges/body-pixel/' + f, swap(f, fixes[f] || []));
 }
 
 function loadBosses(c, opts, patched) {

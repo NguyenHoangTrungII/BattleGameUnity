@@ -66,21 +66,4 @@ namespace Battle.Bosses
             return !heroUp ? match.Setup.PilotBoss ? "Boss của bạn đã thắng!" : t.PlayerDown : !bossUp ? t.Defeated : null;
         }
     }
-
-    /// <summary>
-    /// Game đầy đủ: vật chất, nhân vật, năm hệ, các chế độ chơi và boss. Client Unity, bộ test và công cụ xem trước đều ráp ở
-    /// đây. Module của riêng bạn đưa vào <c>more</c>.
-    /// </summary>
-    public static class FullGame
-    {
-        public static Engine Create(IContentSource content, params IEngineModule[] more) =>
-            Create(BossCatalog.Load(content, GameModel.Load(content)), more);
-
-        public static Engine Create(BossCatalog catalog, params IEngineModule[] more)
-        {
-            var modules = new List<IEngineModule> { new BossModule(catalog), new BossFightModule() };
-            modules.AddRange(more);
-            return BattleEngine.Create(catalog.Model, modules.ToArray());
-        }
-    }
 }

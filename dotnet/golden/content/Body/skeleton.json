@@ -1,0 +1,36 @@
+{
+  "joints": [
+    { "id": "cloak", "parent": "torso", "child": "cloak", "chain": "cloak", "anchor": [-1.25, -2.35], "len": 7.5, "min": -1.65, "max": 0.65, "stiffness": 32, "damping": 7.5, "inertia": 0.7, "gravity": 1, "passive": true },
+    { "id": "neck", "parent": "torso", "child": "head", "chain": "head", "anchor": [0, -2.95], "len": 3.2, "min": -0.78, "max": 0.88, "stiffness": 210, "damping": 18, "inertia": 0.55, "gravity": -1 },
+    { "id": "backShoulder", "parent": "torso", "child": "backUpperArm", "chain": "backArm", "anchor": [-1.15, -2.05], "len": 2.65, "min": -2.65, "max": 3.48, "stiffness": 220, "damping": 18.5, "inertia": 0.55, "gravity": 1 },
+    { "id": "backElbow", "parent": "backUpperArm", "child": "backForearm", "chain": "backArm", "anchor": [0, 2.65], "len": 2.35, "min": -0.08, "max": 2.35, "stiffness": 195, "damping": 16.5, "inertia": 0.36, "gravity": 1, "driveParent": 0.7 },
+    { "id": "backWrist", "parent": "backForearm", "child": "backHand", "chain": "backArm", "anchor": [0, 2.35], "len": 1.3, "min": -0.95, "max": 0.95, "stiffness": 145, "damping": 14, "inertia": 0.16, "gravity": 1, "driveParent": 0.8 },
+    { "id": "frontShoulder", "parent": "torso", "child": "frontUpperArm", "chain": "frontArm", "anchor": [1.2, -2.05], "len": 2.65, "min": -2.65, "max": 3.48, "stiffness": 230, "damping": 18.5, "inertia": 0.55, "gravity": 1 },
+    { "id": "frontElbow", "parent": "frontUpperArm", "child": "frontForearm", "chain": "frontArm", "anchor": [0, 2.65], "len": 2.35, "min": -0.08, "max": 2.35, "stiffness": 200, "damping": 16.5, "inertia": 0.36, "gravity": 1, "driveParent": 0.7 },
+    { "id": "frontWrist", "parent": "frontForearm", "child": "frontHand", "chain": "frontArm", "anchor": [0, 2.35], "len": 1.3, "min": -0.95, "max": 0.95, "stiffness": 150, "damping": 14, "inertia": 0.16, "gravity": 1, "driveParent": 0.8 },
+    { "id": "backHip", "parent": "torso", "child": "backThigh", "chain": "backLeg", "anchor": [-0.72, 2.35], "len": 3.25, "min": -1.15, "max": 1.65, "stiffness": 290, "damping": 22, "inertia": 0.78, "gravity": 1 },
+    { "id": "backKnee", "parent": "backThigh", "child": "backShin", "chain": "backLeg", "anchor": [0, 3.25], "len": 3.05, "min": -2.35, "max": 0.06, "stiffness": 265, "damping": 20, "inertia": 0.52, "gravity": 1, "driveParent": 0.72 },
+    { "id": "backAnkle", "parent": "backShin", "child": "backFoot", "chain": "backLeg", "anchor": [0, 3.05], "len": 1.85, "min": -0.75, "max": 0.85, "stiffness": 175, "damping": 15, "inertia": 0.22, "gravity": 1, "driveParent": 0.8 },
+    { "id": "frontHip", "parent": "torso", "child": "frontThigh", "chain": "frontLeg", "anchor": [0.72, 2.35], "len": 3.25, "min": -1.15, "max": 1.65, "stiffness": 290, "damping": 22, "inertia": 0.78, "gravity": 1 },
+    { "id": "frontKnee", "parent": "frontThigh", "child": "frontShin", "chain": "frontLeg", "anchor": [0, 3.25], "len": 3.05, "min": -2.35, "max": 0.06, "stiffness": 265, "damping": 20, "inertia": 0.52, "gravity": 1, "driveParent": 0.72 },
+    { "id": "frontAnkle", "parent": "frontShin", "child": "frontFoot", "chain": "frontLeg", "anchor": [0, 3.05], "len": 1.85, "min": -0.75, "max": 0.85, "stiffness": 175, "damping": 15, "inertia": 0.22, "gravity": 1, "driveParent": 0.8 }
+  ],
+  "parts": [
+    { "id": "cloak", "name": "Áo choàng", "size": [11, 12], "pivot": [7.2, 1.5], "parent": "torso", "seam": 1.25, "mass": 3.6 },
+    { "id": "backUpperArm", "name": "Cánh tay sau", "size": [5.8, 4.8], "pivot": [2.9, 1], "parent": "torso", "seam": 1.15, "mass": 3.7 },
+    { "id": "backForearm", "name": "Cẳng tay sau", "size": [5.2, 4.4], "pivot": [2.6, 0.9], "parent": "backUpperArm", "seam": 1, "mass": 2.9 },
+    { "id": "backHand", "name": "Bàn tay sau", "size": [3.6, 3.2], "pivot": [1.8, 0.8], "parent": "backForearm", "seam": 0.9, "mass": 1.4 },
+    { "id": "backThigh", "name": "Đùi sau", "size": [6.4, 5.2], "pivot": [3.2, 1], "parent": "torso", "seam": 1.2, "mass": 5.2 },
+    { "id": "backShin", "name": "Cẳng chân sau", "size": [5.6, 4.8], "pivot": [2.8, 0.9], "parent": "backThigh", "seam": 1.05, "mass": 4.4 },
+    { "id": "backFoot", "name": "Bàn chân sau", "size": [4.8, 3.2], "pivot": [1.6, 1], "parent": "backShin", "seam": 0.95, "mass": 2.4 },
+    { "id": "torso", "name": "Thân & Tạng", "size": [12, 9.2], "pivot": [6, 4.6], "mass": 14 },
+    { "id": "head", "name": "Đầu & Cổ", "size": [9, 10], "pivot": [4.5, 7.3], "parent": "torso", "seam": 1.2, "mass": 9.5 },
+    { "id": "frontThigh", "name": "Đùi trước", "size": [6.4, 5.2], "pivot": [3.2, 1], "parent": "torso", "seam": 1.2, "mass": 5.2 },
+    { "id": "frontShin", "name": "Cẳng chân trước", "size": [5.6, 4.8], "pivot": [2.8, 0.9], "parent": "frontThigh", "seam": 1.05, "mass": 4.4 },
+    { "id": "frontFoot", "name": "Bàn chân trước", "size": [4.8, 3.2], "pivot": [1.6, 1], "parent": "frontShin", "seam": 0.95, "mass": 2.4 },
+    { "id": "frontUpperArm", "name": "Cánh tay trước", "size": [5.8, 4.8], "pivot": [2.9, 1], "parent": "torso", "seam": 1.15, "mass": 3.7 },
+    { "id": "frontForearm", "name": "Cẳng tay trước", "size": [5.2, 4.4], "pivot": [2.6, 0.9], "parent": "frontUpperArm", "seam": 1, "mass": 2.9 },
+    { "id": "frontHand", "name": "Bàn tay trước", "size": [3.6, 3.2], "pivot": [1.8, 0.8], "parent": "frontForearm", "seam": 0.9, "mass": 1.4 }
+  ],
+  "breathless": 0.22
+}

@@ -12,17 +12,22 @@ namespace Battle.Actors
     sealed class DrivenMoveStage : IEntityStage
     {
         readonly ActorWorld _a;
+        readonly CollideStage _collide;
         readonly IEntityStage _ground;
 
-        public DrivenMoveStage(ActorWorld a, IEntityStage ground)
+        public DrivenMoveStage(ActorWorld a, CollideStage collide, IEntityStage ground)
         {
             _a = a;
+            _collide = collide;
             _ground = ground;
         }
 
         public bool Run(Entity e, in Tick tick)
         {
+            Body before = _a.Bodies.Get(e);
             if (!_a.Drivers.Has(e) || !_a.Drivers.Get(e).By.Move(e, tick, _a.Intents.Get(e), _a.Motors.Get(e).Stun <= 0)) return true;
+            // bản JS quên: có thân giải phẫu thì húc và nện đều vô hiệu
+            if (!_a.Matter.Rules.JsParity) _collide.UseArmor(e, before, tick.Dt);
             _ground.Run(e, tick);
             return false;
         }
@@ -110,16 +115,53 @@ namespace Battle.Actors
         public bool Run(Entity e, in Tick tick)
         {
             ref Body b = ref _a.Bodies.Get(e);
-            bool wasGround = b.Ground;
+            Body before = b;
+            before.Vx = 0;                                              // húc tường đã tính ngay trong MoveX
             MoveX(e, ref b, tick.Dt);
             MoveY(ref b, tick.Dt);
-            if (_a.Armors.Has(e))
-            {
-                ref StoneArmor armor = ref _a.Armors.Get(e);
-                if (armor.RamTime > 0) Ram(e, ref b, ref armor, tick.Dt);
-                if (!wasGround && b.Ground && armor.DiveSlam) Slam(e, ref b, ref armor);
-            }
+            UseArmor(e, before, tick.Dt);
             return true;
+        }
+
+        /// <summary>
+        /// Đang lao bằng giáp đá thì húc thủng tường và húc người trên đường; vừa chạm đất sau cú bổ nhào thì nện.
+        /// </summary>
+        /// <param name="before">Hộp thân trước khi đi khung này: lúc đó đang lao nhanh cỡ nào, chân có chạm đất không.</param>
+        public void UseArmor(Entity e, in Body before, double dt)
+        {
+            if (!_a.Armors.Has(e)) return;
+            ref Body b = ref _a.Bodies.Get(e);
+            ref StoneArmor armor = ref _a.Armors.Get(e);
+            int dir = DMath.Sign(before.Vx);
+            if (armor.RamTime > 0 && Math.Abs(before.Vx) > RamSpeed && b.Vx * dir < before.Vx * dir * .5 && Walled(b, dir))
+                Breach(e, b, dir);
+            if (armor.RamTime > 0) Ram(e, ref b, ref armor, dt);
+            if (!before.Ground && b.Ground && armor.DiveSlam) Slam(e, ref b, ref armor);
+        }
+
+        /// <summary>Lao nhanh hơn chừng này thì tường thủng.</summary>
+        const double RamSpeed = 130;
+
+        /// <summary>Trước mặt là tường thật, không phải một bậc thềm bước lên được.</summary>
+        bool Walled(in Body b, int dir)
+        {
+            for (int k = 0; k <= 4; k++)
+                if (!Blocked(b, b.X + dir * 3, b.Y - k)) return false;
+            return true;
+        }
+
+        /// <summary>Húc tường: tường thủng, giáp vỡ.</summary>
+        void Breach(Entity e, in Body b, int dir)
+        {
+            if (!_a.Bout.Fighting) return;
+            ref StoneArmor a = ref _a.Armors.Get(e);
+            int x = DMath.Round(b.X + b.W / 2 + dir * 6);
+            int y = DMath.Round(b.Y + 9);
+            _m.Carve(x, y, 8, 2.5 + a.Tier * .6, 1, 130);
+            _a.Stone.Shatter(e, Math.Min(a.Count, 6 + a.Tier * 3), x, y, 200, coneX: -dir, coneY: -.3, spread: 1.1);
+            a.RamTime = 0;
+            _a.Fx.Shake(8);
+            _a.Fx.HitStop(2);
         }
 
         bool Blocked(in Body b, double x, double y) => _m.Blocked(b, x, y);
@@ -163,17 +205,7 @@ namespace Battle.Actors
                     }
                 }
                 if (ok) continue;
-                if (ramming && Math.Abs(b.Vx) > 130 && _a.Bout.Fighting)    // húc tường: tường thủng, giáp vỡ
-                {
-                    ref StoneArmor a = ref _a.Armors.Get(e);
-                    int ix = DMath.Round(b.X + b.W / 2 + sx * 6);
-                    int iy = DMath.Round(b.Y + 9);
-                    _m.Carve(ix, iy, 8, 2.5 + a.Tier * .6, 1, 130);
-                    _a.Stone.Shatter(e, Math.Min(a.Count, 6 + a.Tier * 3), ix, iy, 200, coneX: -sx, coneY: -.3, spread: 1.1);
-                    a.RamTime = 0;
-                    _a.Fx.Shake(8);
-                    _a.Fx.HitStop(2);
-                }
+                if (ramming && Math.Abs(b.Vx) > RamSpeed) Breach(e, b, sx);
                 if (m.Stun > .02 && Math.Abs(b.Vx) > 120 && m.WallCooldown <= 0 && _a.Bout.Fighting)    // bị hất vào tường
                 {
                     double spd = Math.Abs(b.Vx);

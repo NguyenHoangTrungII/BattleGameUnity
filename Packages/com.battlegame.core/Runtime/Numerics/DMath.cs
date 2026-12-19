@@ -19,6 +19,8 @@ namespace Battle.Numerics
         public static double Max(double a, double b) => a > b ? a : b;
         public static double Abs(double v) => v < 0 ? -v : v;
         public static int Sign(double v) => v > 0 ? 1 : v < 0 ? -1 : 0;
+        /// <summary>Dấu của v, hoặc <paramref name="fallback"/> khi v = 0.</summary>
+        public static int SignOr(double v, int fallback) => v > 0 ? 1 : v < 0 ? -1 : fallback;
         public static double Lerp(double a, double b, double t) => a + (b - a) * t;
 
         /// <summary>Làm tròn xuống thành số nguyên (đúng cả với số âm).</summary>
@@ -45,6 +47,14 @@ namespace Battle.Numerics
 
         /// <summary>Số dự phòng khi kết quả là 0 (hoặc NaN): thường để khỏi chia cho 0.</summary>
         public static double Or(double v, double fallback) => v == 0 || double.IsNaN(v) ? fallback : v;
+
+        /// <summary>Đưa góc về khoảng −π tới π.</summary>
+        public static double WrapAngle(double a)
+        {
+            while (a > Pi) a -= Pi * 2;
+            while (a < -Pi) a += Pi * 2;
+            return a;
+        }
 
         public static double Hypot(double x, double y)
         {

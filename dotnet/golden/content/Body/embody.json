@@ -1,0 +1,47 @@
+{
+  "fighters": {
+    "thach": { "build": "thach", "palm": "earth" },
+    "viem": { "build": "viem", "palm": "fire" },
+    "lam": { "build": "lam", "palm": "water" },
+    "phong": { "build": "phong", "palm": "wind" },
+    "diep": { "build": "phong", "palm": "wind" },
+    "bia": { "build": "bia", "palm": "neutral" }
+  },
+  "others": { "build": "thach", "palm": "neutral" },
+  "hands": {
+    "objectPad": 5, "enemyPad": 1.5, "reachPad": 1.5, "gripPad": 1.5, "ledgeY": 12, "climbRange": 6, "downRange": 4,
+    "crouchCrawl": true, "autoGetup": false, "hoverAim": true, "castSeconds": 0.3, "wristStep": 0.24, "minRadius": 6, "maxRadius": 20
+  },
+  "dash": { "minSpeed": 90, "ground": 700, "air": 600, "ram": 210, "tailwind": 200 },
+  "bots": { "patience": 0.9, "sameSpot": 6, "jumpLead": 0.25, "aimX": 40, "aimY": 55 },
+  "limbs": {
+    "handRadius": 2.9, "footRadius": 3.4, "cooldown": 0.22, "kick": 1.1,
+    "blow": { "forcePerDamage": 34, "damage": [2, 16], "push": 0.75, "pushRange": [70, 300], "lift": 0.22, "liftBase": 35, "liftRange": [45, 170],
+      "stun": 0.12, "forcePerStun": 1500, "maxStun": 0.45 }
+  },
+  "thrown": {
+    "minSpeed": 30, "impact": 1.4, "force": [30, 260],
+    "blow": { "forcePerDamage": 22, "damage": [1.5, 10], "push": 0.9, "pushRange": [40, 220], "lift": 0.2, "liftBase": 30, "liftRange": [30, 120],
+      "stun": 0.15, "forcePerStun": 1500, "maxStun": 0.15 }
+  },
+  "wounds": {
+    "burn": { "radius": 6, "base": 90, "perDamage": 9 },
+    "soak": { "radius": 7, "base": 90, "perDamage": 8 },
+    "crush": { "radius": 3.5, "base": 40, "perDamage": 16 }
+  },
+  "palms": [
+    { "element": "fire", "effects": {
+      "heat": { "r": 8, "amount": { "charge": [0, 160] } }, "spawn": { "material": "FIRE", "count": { "charge": [0, 10] }, "r": 4 },
+      "hit": { "r": 9, "damage": { "charge": [0, 4] }, "push": 140, "lift": 60, "status": { "burning": 2 } } } },
+    { "element": "water", "effects": {
+      "cool": { "r": 9, "amount": 80 },
+      "hit": { "r": 9, "damage": { "charge": [0, 3] }, "push": 180, "lift": 50, "status": { "wet": 2 } } } },
+    { "element": "wind", "effects": {
+      "hit": { "r": 10, "damage": { "charge": [0, 3] }, "push": { "charge": [0, 260] }, "lift": 90 } } },
+    { "element": "earth", "effects": {
+      "carve": { "r": 3, "power": { "charge": [0, 1.6] }, "eject": 1, "speed": { "charge": [0, 160] } },
+      "hit": { "r": 8, "damage": { "charge": [0, 4] }, "push": 170, "lift": 80 } } },
+    { "element": "neutral", "effects": {
+      "hit": { "r": 8, "damage": { "charge": [0, 3] }, "push": 150, "lift": 60 } } }
+  ]
+}

@@ -11,6 +11,7 @@ namespace Battle.Client
     public enum GameKey
     {
         Left, Right, Jump, Down, Melee, Mobility, Smaller, Bigger, Restart, Layer, Pause, Step,
+        BackKick, FrontKick, BackFoot, FrontFoot, Grab, Lock, Stance,
         BrushSmaller, BrushBigger, Help, QuickSave, QuickLoad,
         Digit1, Digit2, Digit3, Digit4, Digit5, Digit6, Digit7, Digit8, Digit9, Digit0
     }
@@ -23,7 +24,7 @@ namespace Battle.Client
         float Wheel { get; }
         bool Held(GameKey b);
         bool Pressed(GameKey b);
-        /// <summary>0 = trái, 1 = phải.</summary>
+        /// <summary>0 = trái, 1 = phải, 2 = giữa.</summary>
         bool MouseDown(int button);
         bool MouseUp(int button);
         bool MouseHeld(int button);
@@ -73,6 +74,13 @@ namespace Battle.Client
                 case GameKey.Mobility: return new[] { Key.LeftShift, Key.RightShift };
                 case GameKey.Smaller: return new[] { Key.Q };
                 case GameKey.Bigger: return new[] { Key.E };
+                case GameKey.BackKick: return new[] { Key.Q };
+                case GameKey.FrontKick: return new[] { Key.E };
+                case GameKey.BackFoot: return new[] { Key.Z };
+                case GameKey.FrontFoot: return new[] { Key.C };
+                case GameKey.Grab: return new[] { Key.G };
+                case GameKey.Lock: return new[] { Key.X };
+                case GameKey.Stance: return new[] { Key.Tab };
                 case GameKey.Restart: return new[] { Key.R, Key.Enter };
                 case GameKey.Layer: return new[] { Key.V };
                 case GameKey.Pause: return new[] { Key.P };
@@ -114,7 +122,8 @@ namespace Battle.Client
             return false;
         }
 
-        static ButtonControl Button(int button) => button == 0 ? Mouse.current.leftButton : Mouse.current.rightButton;
+        static ButtonControl Button(int button) =>
+            button == 0 ? Mouse.current.leftButton : button == 1 ? Mouse.current.rightButton : Mouse.current.middleButton;
         public bool MouseDown(int button) => Mouse.current != null && Button(button).wasPressedThisFrame;
         public bool MouseUp(int button) => Mouse.current != null && Button(button).wasReleasedThisFrame;
         public bool MouseHeld(int button) => Mouse.current != null && Button(button).isPressed;
@@ -143,6 +152,13 @@ namespace Battle.Client
                 case GameKey.Mobility: return new[] { KeyCode.LeftShift, KeyCode.RightShift };
                 case GameKey.Smaller: return new[] { KeyCode.Q };
                 case GameKey.Bigger: return new[] { KeyCode.E };
+                case GameKey.BackKick: return new[] { KeyCode.Q };
+                case GameKey.FrontKick: return new[] { KeyCode.E };
+                case GameKey.BackFoot: return new[] { KeyCode.Z };
+                case GameKey.FrontFoot: return new[] { KeyCode.C };
+                case GameKey.Grab: return new[] { KeyCode.G };
+                case GameKey.Lock: return new[] { KeyCode.X };
+                case GameKey.Stance: return new[] { KeyCode.Tab };
                 case GameKey.Restart: return new[] { KeyCode.R, KeyCode.Return };
                 case GameKey.Layer: return new[] { KeyCode.V };
                 case GameKey.Pause: return new[] { KeyCode.P };

@@ -1,5 +1,5 @@
-using Battle.BossView;
 using Battle.Bosses;
+using Battle.Game;
 using Battle.Matter;
 using Battle.Model;
 using Battle.Modes;
@@ -29,8 +29,9 @@ namespace Battle.Client
         public Engine Engine { get; private set; }
         public Match Match { get; private set; }
         public GameLoop Loop { get; private set; }
-        public GameModel Model { get; private set; }
-        public BossCatalog Bosses { get; private set; }
+        public GameContent Content { get; private set; }
+        public GameModel Model => Content.Model;
+        public BossCatalog Bosses => Content.Bosses;
 
         BattleView _view;
         Stage _stage;
@@ -42,10 +43,8 @@ namespace Battle.Client
         {
             try
             {
-                var content = new ResourcesContent();
-                Bosses = BossCatalog.Load(content, GameModel.Load(content));
-                Model = Bosses.Model;
-                Engine = FullGame.Create(Bosses);
+                Content = GameContent.Load(new ResourcesContent());
+                Engine = FullGame.Create(Content);
             }
             catch (ContentException e)                                  // JSON gõ sai: báo đúng chỗ sai rồi dừng hẳn
             {
@@ -56,7 +55,7 @@ namespace Battle.Client
             Application.targetFrameRate = frameRateCap;
             Engine.World.Resource<MatterWorld>().Random.State = seed != 0 ? seed : System.Environment.TickCount;
 
-            _view = BossOverlay.CreateView(Engine);
+            _view = FullGame.CreateView(Engine);
             Loop = new GameLoop(Engine, _view);
             Match = Loop.Match;
             Match.Setup.Mode = startMode;

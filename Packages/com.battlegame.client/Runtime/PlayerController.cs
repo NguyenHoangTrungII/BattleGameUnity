@@ -1,6 +1,7 @@
 using Battle.Bosses;
 using Battle.Ecs;
 using Battle.Elements;
+using Battle.Embody;
 using Battle.Model;
 using Battle.Modes;
 using Battle.View;
@@ -15,6 +16,15 @@ namespace Battle.Client
     sealed class PlayerController
     {
         const int MinRadius = 6, MaxRadius = 20;
+
+        /// <summary>Phím lái bốn chi. Hai bàn tay và nút nắm còn dùng thêm chuột, xem <see cref="ReadLimbs"/>.</summary>
+        static readonly (GameKey key, BodyKey act)[] LimbKeys =
+        {
+            (GameKey.Left, BodyKey.Left), (GameKey.Right, BodyKey.Right), (GameKey.Jump, BodyKey.Up), (GameKey.Down, BodyKey.Down),
+            (GameKey.Lock, BodyKey.Lock), (GameKey.FrontKick, BodyKey.FrontKick), (GameKey.BackKick, BodyKey.BackKick),
+            (GameKey.FrontFoot, BodyKey.FrontFoot), (GameKey.BackFoot, BodyKey.BackFoot), (GameKey.Stance, BodyKey.Mode)
+        };
+
         readonly BattleGame _game;
         readonly BattleView _view;
         readonly Stage _stage;
@@ -22,14 +32,18 @@ namespace Battle.Client
         readonly HandCommands _commands;
         readonly ElementsWorld _elements;
         readonly BossWorld _bosses;
+        readonly EmbodyWorld _bodies;
+        readonly ControlLatch _limbs = new ControlLatch();
 
         bool _left, _right, _up, _down, _jump, _melee, _mobility, _primary, _secondary, _meleeHeld, _mobilityHeld;
         int _swap = -1, _radius = 11;
+        HandMode _stance;
         int _painting, _lastX, _lastY;                                  // Sandbox: 0 = không tô, 1 = tô, 2 = xoá
         byte[] _quickSave;
 
         public bool FastMana;
-        public bool HelpOpen;
+        /// <summary>Trang hướng dẫn đang mở; 0 = đóng.</summary>
+        public int HelpPage { get; private set; }
         public int ToolIndex;
 
         public PlayerController(BattleGame game, BattleView view, Stage stage, IDevices devices)
@@ -41,7 +55,31 @@ namespace Battle.Client
             _commands = game.Engine.World.Resource<HandCommands>();
             _elements = game.Engine.World.Resource<ElementsWorld>();
             _bosses = game.Engine.World.Resource<BossWorld>();
+            _bodies = game.Engine.World.Resource<EmbodyWorld>();
         }
+
+        /// <summary>
+        /// Võ sĩ có thân giải phẫu: người chơi lái từng tay chân. Tắt thì mọi người là hộp thân 9 × 18 và hai nút chuột luôn là
+        /// phép.
+        /// </summary>
+        public bool RealBodies
+        {
+            get => _bodies.Mode != AttachMode.Nobody;
+            set
+            {
+                ReleaseAll();
+                _bodies.Mode = value ? AttachMode.Everyone : AttachMode.Nobody;
+            }
+        }
+
+        /// <summary>
+        /// Trang 1: chiêu của hệ, boss hay sandbox. Trang 2: cách lái thân thật, khi người chơi đang lái một võ sĩ có thân.
+        /// </summary>
+        public int HelpPages => RealBodies && (Setup.Mode == MatchMode.Duel || Setup.Mode == MatchMode.Boss && !Setup.PilotBoss) ? 2 : 1;
+        MatchSetup Setup => _game.Match.Setup;
+
+        /// <summary>Lật trang hướng dẫn; qua trang cuối thì đóng lại.</summary>
+        public void TurnHelp(int step) => HelpPage = (HelpPage + step + HelpPages + 1) % (HelpPages + 1);
 
         // ---------------------------------------------------------------- mỗi khung hình
         public void ReadDevices()
@@ -50,13 +88,14 @@ namespace Battle.Client
             _view.PointerX = x;
             _view.PointerY = y;
 
-            if (_devices.Pressed(GameKey.Help)) HelpOpen = !HelpOpen;
+            if (_devices.Pressed(GameKey.Help)) TurnHelp(1);
+            if (HelpPage > HelpPages) HelpPage = HelpPages;             // vừa đổi chế độ hay tắt thân thật
             if (_devices.Pressed(GameKey.Layer)) _view.NextLayer();
             if (_devices.Pressed(GameKey.QuickSave)) _quickSave = _game.Engine.Save();
             if (_devices.Pressed(GameKey.QuickLoad) && _quickSave != null)
             {
                 _game.Engine.Load(_quickSave);
-                _radius = 11;
+                _primary = _secondary = true;                           // nút đang giữ lúc lưu mà giờ không giữ thì nhả ngay
             }
 
             if (_game.Match.Setup.Mode == MatchMode.Sandbox)
@@ -84,11 +123,16 @@ namespace Battle.Client
             for (int k = 0; k < 5; k++)
                 if (_devices.Pressed(GameKey.Digit1 + k)) SwapTo(k);
 
-            int turn = (_devices.Pressed(GameKey.Bigger) ? 2 : 0) - (_devices.Pressed(GameKey.Smaller) ? 2 : 0)
-                + (_view.PointerInside ? (int)_devices.Wheel : 0);
+            Entity me = _game.Match.Player;
+            int wheel = _view.PointerInside ? (int)_devices.Wheel : 0;
+            if (RealBodies && !me.IsNone)
+            {
+                ReadLimbs(me, x, y, wheel);
+                return;
+            }
+            int turn = (_devices.Pressed(GameKey.Bigger) ? 2 : 0) - (_devices.Pressed(GameKey.Smaller) ? 2 : 0) + wheel;
             _radius = Mathf.Clamp(_radius + turn, MinRadius, MaxRadius);
 
-            Entity me = _game.Match.Player;
             if (me.IsNone)                                              // đang lái boss: nút giữ ghi thẳng vào BossPilot
             {
                 _primary = _devices.MouseHeld(0) && (_primary || _view.PointerInside);
@@ -115,6 +159,32 @@ namespace Battle.Client
                 _secondary = false;
                 _commands.Add(me, HandButton.Secondary, false, x, y);
             }
+        }
+
+        /// <summary>
+        /// Có thân giải phẫu: client chỉ gom phím chuột, còn mỗi cú bấm là tay thật hay phép thì module Embody quyết. Cỡ vùng tay
+        /// và thế tay nằm trong trận đấu; đọc lại đây để ván sau giữ nguyên.
+        /// </summary>
+        void ReadLimbs(Entity me, double x, double y, int wheel)
+        {
+            _primary = _secondary = false;
+            if (_bodies.Shares.Has(me))
+            {
+                ref HandShare s = ref _bodies.Shares.Get(me);
+                _radius = (int)s.Radius;
+                _stance = s.Mode;
+            }
+            double now = Time.unscaledTimeAsDouble;
+            bool inside = _view.PointerInside;
+            foreach ((GameKey key, BodyKey act) k in LimbKeys) _limbs.Feed(k.act, _devices.Pressed(k.key), _devices.Held(k.key), now);
+            _limbs.Feed(BodyKey.FrontHand, inside && _devices.MouseDown(0), _devices.MouseHeld(0), now);
+            _limbs.Feed(BodyKey.BackHand, inside && _devices.MouseDown(1), _devices.MouseHeld(1), now);
+            _limbs.Feed(BodyKey.Grab, _devices.Pressed(GameKey.Grab) || inside && _devices.MouseDown(2),
+                _devices.Held(GameKey.Grab) || _devices.MouseHeld(2), now);
+            _limbs.AimX = x;
+            _limbs.AimY = y;
+            _limbs.AimInside = inside;
+            _limbs.Turn(wheel);
         }
 
         /// <summary>Đổi nhân vật ngay trong trận (phím 1–5 hoặc menu). Ván sau cũng dùng nhân vật này.</summary>
@@ -148,6 +218,23 @@ namespace Battle.Client
             };
             _jump = _melee = _mobility = false;                         // một cú bấm = đúng một khung
             _swap = -1;
+            WriteLimbs(me);
+        }
+
+        void WriteLimbs(Entity me)
+        {
+            if (!RealBodies)
+            {
+                _bodies.Controls.Remove(me);
+                return;
+            }
+            if (!_bodies.Controls.Has(me))                              // ván mới: nút đang giữ sẵn không tính là vừa bấm
+            {
+                _bodies.Controls.Add(me, default);
+                _limbs.Resync();
+            }
+            if (!_bodies.Shares.Has(me)) _bodies.Shares.Add(me, new HandShare { Radius = _radius, Mode = _stance });
+            _bodies.Controls.Get(me) = _limbs.Sample();
         }
 
         void WritePilot(Entity boss)
@@ -172,6 +259,7 @@ namespace Battle.Client
             if (_primary && !me.IsNone) _commands.Add(me, HandButton.Primary, false, _view.PointerX, _view.PointerY);
             if (_secondary && !me.IsNone) _commands.Add(me, HandButton.Secondary, false, _view.PointerX, _view.PointerY);
             _primary = _secondary = _left = _right = _up = _down = _meleeHeld = _mobilityHeld = false;
+            _limbs.LiftAll();
             _painting = 0;
         }
 

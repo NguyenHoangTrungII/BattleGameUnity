@@ -27,7 +27,10 @@ namespace Battle.Tests
             string[] files = Directory.GetFiles(TestKit.GoldenFolder, "*.trace.gz");
             Array.Sort(files, StringComparer.Ordinal);
             foreach (string f in files)
-                if (!Path.GetFileName(f).StartsWith("boss-")) yield return Path.GetFileName(f).Replace(".trace.gz", "");
+            {
+                string name = Path.GetFileName(f).Replace(".trace.gz", "");
+                if (!name.StartsWith("boss-") && !name.StartsWith("body-") && !name.StartsWith("embody-")) yield return name;
+            }
         }
 
         public static GoldenTrace Read(string name)

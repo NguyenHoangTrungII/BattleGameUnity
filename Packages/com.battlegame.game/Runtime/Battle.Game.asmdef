@@ -1,0 +1,27 @@
+{
+  "name": "Battle.Game",
+  "rootNamespace": "Battle.Game",
+  "references": [
+    "Battle.Core",
+    "Battle.Model",
+    "Battle.Matter",
+    "Battle.Actors",
+    "Battle.Elements",
+    "Battle.Modes",
+    "Battle.View",
+    "Battle.Boss",
+    "Battle.BossView",
+    "Battle.Anatomy",
+    "Battle.Embody",
+    "Battle.BodyView"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": true
+}

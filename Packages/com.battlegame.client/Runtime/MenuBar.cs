@@ -69,26 +69,26 @@ namespace Battle.Client
         // ---------------------------------------------------------------- danh sách nút
         void Build()
         {
-            Add(null, 46, () => "Tự do", () => Setup.Mode == MatchMode.Duel, _ => Enter(MatchMode.Duel));
+            Add(null, 42, () => "Tự do", () => Setup.Mode == MatchMode.Duel, _ => Enter(MatchMode.Duel));
             Add(null, 66, () => "Đánh boss", () => Setup.Mode == MatchMode.Boss, _ => Enter(MatchMode.Boss));
-            Add(null, 44, () => "4 bot", () => Setup.Mode == MatchMode.BotArena, _ => Enter(MatchMode.BotArena));
+            Add(null, 42, () => "4 bot", () => Setup.Mode == MatchMode.BotArena, _ => Enter(MatchMode.BotArena));
             Add(null, 58, () => "Sandbox", () => Setup.Mode == MatchMode.Sandbox, _ => Enter(MatchMode.Sandbox));
 
-            Add(MatchMode.Duel, 94, () => "Bạn: " + NameOf(Setup.Player), null,
+            Add(MatchMode.Duel, 78, () => "Bạn: " + NameOf(Setup.Player), null,
                 d => _player.SwapTo(IndexOf(Next(Fighters(), Setup.Player, d))));
-            Add(MatchMode.Duel, 100, () => "Gặp: " + FoeName(), null, d => { NextFoe(d); Restart(); });
-            Add(MatchMode.Duel, 188, () => "Sân: " + ArenaName(Setup.Arena), null, d => {
+            Add(MatchMode.Duel, 82, () => "Gặp: " + FoeName(), null, d => { NextFoe(d); Restart(); });
+            Add(MatchMode.Duel, 156, () => "Sân: " + ArenaName(Setup.Arena), null, d => {
                 Setup.Arena = Next(Arenas(true), Setup.Arena, d);
                 Restart();
             });
-            Add(MatchMode.Duel, 82, () => "Mana nhanh", () => _player.FastMana, _ => _player.FastMana = !_player.FastMana);
+            Add(MatchMode.Duel, 78, () => "Mana nhanh", () => _player.FastMana, _ => _player.FastMana = !_player.FastMana);
 
-            Add(MatchMode.Boss, 168, () => "Boss: " + Boss.Name, null, d => { NextBoss(d); Restart(); });
+            Add(MatchMode.Boss, 126, () => Boss.Name, null, d => { NextBoss(d); Restart(); });
             Add(MatchMode.Boss, 76, () => Difficulty.Label, () => Difficulty != Boss.Difficulties[0], d => {
                 NextDifficulty(d);
                 Restart();
             });
-            Add(MatchMode.Boss, 84, () => (Setup.PilotBoss ? "Bot: " : "Bạn: ") + NameOf(Setup.Player), null,
+            Add(MatchMode.Boss, 78, () => (Setup.PilotBoss ? "Bot: " : "Bạn: ") + NameOf(Setup.Player), null,
                 d => _player.SwapTo(IndexOf(Next(Fighters(), Setup.Player, d))));
             Add(MatchMode.Boss, 58, () => "Lái boss", () => Setup.PilotBoss, _ => { Setup.PilotBoss = !Setup.PilotBoss; Restart(); });
             Add(MatchMode.Boss, 78, () => "Mana nhanh", () => _player.FastMana, _ => _player.FastMana = !_player.FastMana);
@@ -96,41 +96,42 @@ namespace Battle.Client
             for (int k = 0; k < 4; k++)
             {
                 int n = k;
-                Add(MatchMode.BotArena, 68,
+                Add(MatchMode.BotArena, 63,
                     () => (Setup.Teams ? (n < 2 ? "A" : "B") + (n % 2 + 1) : "B" + (n + 1)) + ": " + NameOf(Setup.Fighters[n]), null, d => {
                         Setup.Fighters[n] = Next(Fighters(), Setup.Fighters[n], d);
                         _game.Match.ClearScore();
                         Restart();
                     });
             }
-            Add(MatchMode.BotArena, 62, () => Setup.Teams ? "2 v 2" : "Hỗn chiến", () => Setup.Teams, _ => {
+            Add(MatchMode.BotArena, 60, () => Setup.Teams ? "2 v 2" : "Hỗn chiến", () => Setup.Teams, _ => {
                 Setup.Teams = !Setup.Teams;
                 _game.Match.ClearScore();
                 Restart();
             });
-            Add(MatchMode.BotArena, 148, () => "Sân: " + ArenaName(Setup.BotArena), null, d => {
+            Add(MatchMode.BotArena, 126, () => ArenaName(Setup.BotArena), null, d => {
                 Setup.BotArena = Next(Arenas(false), Setup.BotArena, d);
                 Restart();
             });
-            Add(MatchMode.BotArena, 34, () => _game.Loop.Speed + "×", null,
+            Add(MatchMode.BotArena, 30, () => _game.Loop.Speed + "×", null,
                 d => _game.Loop.Speed = _game.Loop.Speed >= 4 ? 1 : _game.Loop.Speed * 2);
 
-            Add(MatchMode.Sandbox, 184, () => "Cảnh: " + ArenaName(Setup.Scene), null, d => {
+            Add(MatchMode.Sandbox, 176, () => "Cảnh: " + ArenaName(Setup.Scene), null, d => {
                 Setup.Scene = Next(Scenes(), Setup.Scene, d);
                 Restart();
             });
-            Add(MatchMode.Sandbox, 132, () => "Tô: " + Tools[_player.ToolIndex].Name, null,
+            Add(MatchMode.Sandbox, 124, () => "Tô: " + Tools[_player.ToolIndex].Name, null,
                 d => _player.ToolIndex = (_player.ToolIndex + d + Tools.Length) % Tools.Length);
-            Add(MatchMode.Sandbox, 68, () => "Trọng lực", () => Switches.Gravity, _ => _game.Match.Sandbox.Flip(Sandbox.Switch.Gravity));
-            Add(MatchMode.Sandbox, 46, () => "Nhiệt", () => Switches.Heat, _ => _game.Match.Sandbox.Flip(Sandbox.Switch.Heat));
-            Add(MatchMode.Sandbox, 62, () => "Chịu lực", () => Switches.Structure, _ => _game.Match.Sandbox.Flip(Sandbox.Switch.Structure));
-            Add(MatchMode.Sandbox, 116, () => "Đấu trên cảnh này", null, _ => { _game.Match.Sandbox.UseAsArena(); Enter(MatchMode.Duel); });
+            Add(MatchMode.Sandbox, 60, () => "Trọng lực", () => Switches.Gravity, _ => _game.Match.Sandbox.Flip(Sandbox.Switch.Gravity));
+            Add(MatchMode.Sandbox, 40, () => "Nhiệt", () => Switches.Heat, _ => _game.Match.Sandbox.Flip(Sandbox.Switch.Heat));
+            Add(MatchMode.Sandbox, 54, () => "Chịu lực", () => Switches.Structure, _ => _game.Match.Sandbox.Flip(Sandbox.Switch.Structure));
+            Add(MatchMode.Sandbox, 110, () => "Đấu trên cảnh này", null, _ => { _game.Match.Sandbox.UseAsArena(); Enter(MatchMode.Duel); });
 
-            Add(null, 48, () => _game.Loop.Paused ? "Chạy" : "Dừng", () => _game.Loop.Paused, _ => _game.Loop.Paused = !_game.Loop.Paused);
+            Add(null, 63, () => "Thân thật", () => _player.RealBodies, _ => _player.RealBodies = !_player.RealBodies);
+            Add(null, 42, () => _game.Loop.Paused ? "Chạy" : "Dừng", () => _game.Loop.Paused, _ => _game.Loop.Paused = !_game.Loop.Paused);
             foreach (MatchMode mode in new[] { MatchMode.Duel, MatchMode.Boss, MatchMode.BotArena })
-                Add(mode, 94, () => "Xem: " + LayerLabel(), () => _view.Layer != ViewLayer.Normal, _ => _view.NextLayer());
+                Add(mode, 86, () => "Xem: " + LayerLabel(), () => _view.Layer != ViewLayer.Normal, _ => _view.NextLayer());
             foreach (MatchMode mode in new[] { MatchMode.Duel, MatchMode.Boss }) Add(mode, 56, () => "Ván mới", null, _ => Restart());
-            Add(null, 26, () => "?", () => _player.HelpOpen, _ => _player.HelpOpen = !_player.HelpOpen);
+            Add(null, 26, () => "?", () => _player.HelpPage > 0, d => _player.TurnHelp(d));
         }
 
         void Add(MatchMode? only, float width, Func<string> text, Func<bool> on, Action<int> click)
@@ -173,9 +174,10 @@ namespace Battle.Client
                 if (e.Back.color != back) e.Back.color = back;
                 if (e.Label.color != ink) e.Label.color = ink;
             }
-            if (_help.gameObject.activeSelf != _player.HelpOpen) _help.gameObject.SetActive(_player.HelpOpen);
-            string topic = Setup.Player + Setup.Mode + Setup.Boss + Setup.PilotBoss;
-            if (_player.HelpOpen && _helpFor != topic)
+            bool open = _player.HelpPage > 0;
+            if (_help.gameObject.activeSelf != open) _help.gameObject.SetActive(open);
+            string topic = Setup.Player + Setup.Mode + Setup.Boss + Setup.PilotBoss + _player.RealBodies + _player.HelpPage;
+            if (open && _helpFor != topic)
             {
                 _helpFor = topic;
                 _helpText.text = HelpText();
@@ -201,12 +203,25 @@ namespace Battle.Client
             s.Append("\n");
         }
 
+        /// <summary>Cách lái thân giải phẫu, chung cho mọi nhân vật.</summary>
+        const string LimbText =
+            "<b>THÂN THẬT</b>  Võ sĩ có xương, cơ, máu và bốn chi. Vết thương là thật: gãy tay thì tay đó hết đánh, hết niệm; mất chân thì phải bò."
+            + "\n\n<b>Hai bàn tay</b>  Chuột trái là tay trước, chuột phải là tay sau. Bấm lên đối thủ, vật rời hay gờ đá trong tầm tay thì đó là tay"
+            + " thật; bấm chỗ khác là phép của hệ. Tab đổi thế: tự động › luôn tay thật › luôn phép. Lăn chuột: cỡ vùng phép."
+            + "\n\n<b>Đấm, đá</b>  Bấm lên đối thủ, kéo tay ra sau rồi vung tới: càng nhanh càng đau. Q: đá chân sau · E: đá chân trước · giữ Z hoặc C:"
+            + " đưa bàn chân theo con trỏ."
+            + "\n\n<b>Nắm, ném</b>  Giữ G hoặc chuột giữa để bốc đất, cạy đá, túm người; vung rồi nhả là ném. X: khoá tay đang cầm · lăn chuột: xoay cổ tay."
+            + "\n\n<b>Leo</b>  Bấm vào tường hay gờ đá để bám rồi kéo chuột xuống, người đu lên; tay kia với tiếp. Vẩy thật mạnh để búng đà. Nhả cả hai tay là rơi."
+            + "\n\n<b>Đi đứng</b>  A D: đi · nhấn đúp: chạy nhanh · W hoặc Space: nhảy · S: thụp xuống, gồng người. Ngã thì giữ W để đứng dậy, hoặc bấm tay"
+            + " xuống nền rồi kéo để bò. Chạy nhanh, đá và leo đều tốn hơi; hụt hơi thì yếu và chậm, đi chậm lại là hồi.";
+
         static readonly string[] BossOverlayKeys = { "Chuột trái", "Chuột phải", "F", "Shift" };
 
         string HelpText()
         {
             var s = new StringBuilder();
-            if (Setup.Mode == MatchMode.Sandbox)
+            if (_player.HelpPage > 1) s.Append(LimbText).Append("\n");
+            else if (Setup.Mode == MatchMode.Sandbox)
             {
                 s.Append("<b>SANDBOX</b>\n\n");
                 s.Append("Chuột trái: tô công cụ đang chọn · chuột phải: xoá · giữ yên để rót tiếp\n");
@@ -220,10 +235,12 @@ namespace Battle.Client
                 s.Append("<b>").Append(kit.Name.ToUpperInvariant()).Append("</b>\n\n<b>Chuột trái</b>  ").Append(kit.PrimaryText)
                     .Append("\n\n<b>Chuột phải</b>  ").Append(kit.SecondaryText).Append("\n\n<b>F</b>  ").Append(kit.MeleeText)
                     .Append("\n\n<b>Shift</b>  ").Append(kit.MobilityText);
-                s.Append("\n\n<b>Chung</b>  A D: chạy · W / Space: nhảy (hai nhịp) · 1–5: đổi hệ tại chỗ · Q E hoặc lăn chuột: cỡ vùng tay");
+                s.Append("\n\n<b>Chung</b>  A D: chạy · W / Space: nhảy").Append(_player.RealBodies ? "" : " (hai nhịp)")
+                    .Append(" · 1–5: đổi hệ tại chỗ · ").Append(_player.RealBodies ? "" : "Q E hoặc ").Append("lăn chuột: cỡ vùng tay");
             }
-            s.Append("\nP: dừng · V: lớp xem · F5 / F9: lưu / nạp nhanh cả trận · H hoặc F1: đóng bảng này");
-            return s.Append(" · Nút menu: bấm phải để lùi").ToString();
+            s.Append("\nP: dừng · V: lớp xem · F5 / F9: lưu / nạp nhanh cả trận · Nút menu: bấm phải để lùi · <b>H hoặc F1: ")
+                .Append(_player.HelpPage < _player.HelpPages ? "trang sau, cách lái thân thật</b>" : "đóng bảng này</b>");
+            return s.ToString();
         }
 
         // ---------------------------------------------------------------- lựa chọn

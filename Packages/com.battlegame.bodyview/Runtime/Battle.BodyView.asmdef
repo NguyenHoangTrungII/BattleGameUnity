@@ -1,0 +1,24 @@
+{
+  "name": "Battle.BodyView",
+  "rootNamespace": "Battle.BodyView",
+  "references": [
+    "Battle.Core",
+    "Battle.Model",
+    "Battle.Matter",
+    "Battle.Actors",
+    "Battle.Elements",
+    "Battle.Modes",
+    "Battle.View",
+    "Battle.Anatomy",
+    "Battle.Embody"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": true
+}

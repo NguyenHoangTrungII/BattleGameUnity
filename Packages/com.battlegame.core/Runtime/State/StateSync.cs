@@ -40,6 +40,29 @@ namespace Battle.State
             if (Reading) v = _r.Str(); else _w.Str(v ?? "");
         }
 
+        /// <summary>Mảng có độ dài cố định, chép nguyên khối.</summary>
+        public void Array<T>(T[] a, string label = "") where T : struct
+        {
+            if (Reading) _r.Array1(a); else _w.Array1(a, label);
+        }
+
+        /// <summary>
+        /// Đối tượng có thể không có: ghi một cờ, có thì <paramref name="each"/> lo phần còn lại. Trả về đối tượng đang dùng.
+        /// </summary>
+        public T Maybe<T>(T item, Action<T> each, string label = "") where T : class, new()
+        {
+            bool has = item != null;
+            Bool(ref has, label);
+            if (!has) return null;
+            if (Reading) item = new T();
+            Enter(label);
+            each(item);
+            Leave();
+            return item;
+        }
+
+        public void Maybe<T>(ref T item, Action<T> each, string label = "") where T : class, new() => item = Maybe(item, each, label);
+
         /// <summary>Độ dài của một danh sách: trả về số phần tử phải đọc hoặc ghi.</summary>
         public int Count(int n, string label = "")
         {

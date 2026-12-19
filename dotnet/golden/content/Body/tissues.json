@@ -1,0 +1,17 @@
+{
+  "tissues": [
+    { "key": "empty", "name": "Trống" },
+    { "key": "bone", "name": "Xương đặc", "weight": 0.9, "cap": 185, "tension": 130, "hard": 2.8, "heatWeakness": 0.45, "igniteAt": 215, "organic": true, "structural": true, "grip": 0.72, "soak": 0.14 },
+    { "key": "spine", "name": "Cột sống", "weight": 1, "cap": 215, "tension": 155, "hard": 3.1, "heatWeakness": 0.45, "igniteAt": 220, "organic": true, "structural": true, "vital": "spine", "grip": 0.72, "soak": 0.14 },
+    { "key": "cartilage", "name": "Sụn khớp", "weight": 0.5, "cap": 155, "tension": 105, "hard": 1.6, "heatWeakness": 0.6, "igniteAt": 175, "flex": 0.35, "organic": true, "structural": true, "grip": 0.6, "soak": 0.14 },
+    { "key": "tendon", "name": "Gân", "weight": 0.45, "cap": 72, "tension": 180, "hard": 1.5, "heatWeakness": 0.65, "igniteAt": 160, "organic": true, "grip": 0.7, "soak": 0.14 },
+    { "key": "brain", "name": "Não", "weight": 0.5, "cap": 34, "tension": 22, "hard": 0.6, "heatWeakness": 0.75, "igniteAt": 155, "organic": true, "bleeds": true, "vital": "brain", "grip": 0.25, "soak": 0.14 },
+    { "key": "heart", "name": "Tim", "weight": 0.55, "cap": 38, "tension": 28, "hard": 0.7, "heatWeakness": 0.75, "igniteAt": 160, "organic": true, "bleeds": true, "vital": "heart", "grip": 0.4, "soak": 0.14 },
+    { "key": "lung", "name": "Phổi", "weight": 0.12, "cap": 24, "tension": 20, "hard": 0.4, "heatWeakness": 0.75, "igniteAt": 150, "buoyancy": 1.8, "organic": true, "bleeds": true, "vital": "lung", "grip": 0.3, "soak": 0.14 },
+    { "key": "flesh", "name": "Thịt/Cơ", "weight": 0.55, "cap": 58, "tension": 46, "hard": 1.1, "heatWeakness": 0.65, "igniteAt": 165, "organic": true, "bleeds": true, "grip": 0.62, "soak": 0.14 },
+    { "key": "fat", "name": "Mô mỡ", "weight": 0.42, "cap": 26, "tension": 18, "hard": 0.45, "heatWeakness": 0.85, "igniteAt": 120, "cushion": 0.38, "buoyancy": 0.6, "organic": true, "melts": true, "grip": 0.45, "soak": 0.14 },
+    { "key": "skin", "name": "Da", "weight": 0.35, "cap": 42, "tension": 38, "hard": 0.9, "heatWeakness": 0.6, "igniteAt": 155, "organic": true, "bleeds": true, "grip": 0.75, "soak": 0.2 },
+    { "key": "cloth", "name": "Vải/Tóc", "weight": 0.15, "cap": 18, "tension": 14, "hard": 0.4, "heatWeakness": 0.75, "igniteAt": 125, "grip": 0.9, "soak": 0.36 },
+    { "key": "stone", "name": "Giáp Đá", "weight": 1.15, "cap": 260, "tension": 60, "hard": 3, "heatWeakness": 0.5, "igniteAt": 255, "structural": true, "grip": 0.8 }
+  ]
+}

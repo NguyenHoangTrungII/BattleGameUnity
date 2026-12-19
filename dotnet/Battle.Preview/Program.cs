@@ -5,10 +5,12 @@ using System.IO;
 using System.IO.Compression;
 using System.Text;
 using Battle.Actors;
+using Battle.Anatomy;
 using Battle.Bosses;
-using Battle.BossView;
 using Battle.Ecs;
 using Battle.Elements;
+using Battle.Embody;
+using Battle.Game;
 using Battle.Matter;
 using Battle.Model;
 using Battle.Modes;
@@ -21,6 +23,9 @@ using Battle.View;
 ///   dotnet run --project Battle.Preview -- bots 900 tran.png      bốn bot
 ///   dotnet run --project Battle.Preview -- boss 600 tran.png      đánh boss: --boss nhen-re-co-thu  --diff hard  --pilot 1 (lái boss)
 ///         --hp 0.5 (ép máu boss)  --move weave (cứ 90 khung ra đòn này một lần)  --immortal 1 (người chơi không gục)
+/// cơ thể: --body 0 (võ sĩ hộp như trước)  --act walk|run|punch|kick|climb|grab|cast|crouch|lie (người chơi làm gì bằng cơ thể,
+/// mặc định: đổi luân phiên)
+///         --cut arm|leg|head (chém đứt một phần của đối thủ ở khung 60)  --x 200 (chỗ người chơi đứng)
 ///   thêm: --arena elem|arena|lab|bossCave  --me thach  --foe viem|lam|thach|phong|diep|bot3|dummy  --layer 0..4  --seed 7
 ///   nhiều ảnh: --every 12 ghi thêm ảnh tran.1.png, tran.2.png… mỗi 12 khung trong --last 60 khung cuối
 ///   ghép phim: --frames phim.rgba (960×512, 4 byte mỗi điểm) --hud phim.jsonl (mỗi dòng là danh sách hộp và chữ của một khung)
@@ -41,12 +46,16 @@ static class Program
         for (int k = 3; k + 1 < a.Length; k += 2) opt[a[k].TrimStart('-')] = a[k + 1];
         string Opt(string k, string d) => opt.TryGetValue(k, out string v) ? v : d;
         string Content(string package) => Path.GetFullPath(Path.Combine(Here(), "../../Packages", package, "Resources/Battle"));
-        Engine e = FullGame.Create(new DirectoryContentSource(Content("com.battlegame.model"), Content("com.battlegame.boss")));
+        Engine e = FullGame.Create(new DirectoryContentSource(Content("com.battlegame.model"), Content("com.battlegame.boss"),
+            Content("com.battlegame.anatomy"),
+            Content("com.battlegame.embody")));
+        var embody = e.World.Resource<EmbodyWorld>();
+        if (Opt("body", "1") == "0") embody.Mode = AttachMode.Nobody;
         var bosses = e.World.Resource<BossWorld>();
         var match = e.World.Resource<Match>();
         var el = e.World.Resource<ElementsWorld>();
         e.World.Resource<MatterWorld>().Random.State = int.Parse(Opt("seed", "7"));
-        BattleView view = BossOverlay.CreateView(e);
+        BattleView view = FullGame.CreateView(e);
         view.PointerInside = true;
         view.Layer = (ViewLayer)int.Parse(Opt("layer", "0"));
         if (opt.ContainsKey("advances")) view.Hud.Meter = new TableMeter(opt["advances"]);
@@ -69,15 +78,25 @@ static class Program
         if (opt.ContainsKey("immortal")) actors.Vitals.Get(e.World.Resource<StateRefs>().Body(1)).Immortal = true;
         if (opt.ContainsKey("hp")) actors.Vitals.Get(boss).Hp *= double.Parse(opt["hp"], CultureInfo.InvariantCulture);
         MoveDef show = opt.ContainsKey("move") ? bosses.Of(boss).Def.Move(opt["move"]) : null;
-        int every = int.Parse(Opt("every", "0")), last = int.Parse(Opt("last", "60"));
+        int every = int.Parse(Opt("every", "0"));
+        int last = int.Parse(Opt("last", "60"));
+        if (opt.ContainsKey("x") && !match.Player.IsNone)
+        {
+            actors.Bodies.Get(match.Player).X = double.Parse(opt["x"], CultureInfo.InvariantCulture);
+            match.StandOnGround(match.Player);
+        }
         var pilot = new Pilot(el, match, view);
-        loop.BeforeTick += pilot.Drive;
+        var limbs = new BodyPilot(embody, match, view, Opt("act", ""));
+        loop.BeforeTick += () => {
+            if (embody.Mode == AttachMode.Nobody) pilot.Drive(); else limbs.Drive();
+        };
         int frames = int.Parse(a[1]);
         using FileStream raw = opt.ContainsKey("frames") ? File.Create(opt["frames"]) : null;
         using StreamWriter hud = opt.ContainsKey("hud") ? new StreamWriter(opt["hud"]) : null;
         var buffer = new byte[view.Canvas.Pixels.Length * 4];
         for (int f = 0; f < frames; f++)
         {
+            if (opt.ContainsKey("cut") && f == 60) Cut(embody, match, opt["cut"]);
             if (show != null && f % 90 == 60 && bosses.Of(boss).Move?.Def != show) bosses.Trigger(boss, show);
             if (view.Fx.HitStop > 0) view.Fx.Freeze(Engine.TickSeconds); else loop.Step();
             bool extra = every > 0 && f >= frames - last && (frames - 1 - f) % every == 0;
@@ -106,6 +125,143 @@ static class Program
         if (hud == null) File.WriteAllText(Path.ChangeExtension(a[2], ".hud.json"), HudJson(view.Hud));
         Console.WriteLine($"{frames} khung · {view.SimulationMs:F2} ms/khung · {match.Banner}");
         return 0;
+    }
+
+    /// <summary>Chém đứt một phần cơ thể của đối thủ đầu tiên.</summary>
+    static void Cut(EmbodyWorld w, Match match, string what)
+    {
+        for (int n = 0; n < w.Embodied.Count; n++)
+        {
+            if (w.Embodied[n] == match.Player) continue;
+            LivingBody b = w.Embodied.Get(w.Embodied[n]).Body;
+            BodyPart p = what == "head" ? b.Parts.Head : what == "leg" ? b.Parts.Shin.Front : b.Parts.Forearm.Front;
+            double y = p.Wy + (what == "head" ? 2.6 : 0);
+            for (int k = 0; k < 4; k++)
+                w.Anatomy.Slash(b, new Slash { X0 = p.Wx - 8, Y0 = y - .4 + k * .3, X1 = p.Wx + 8, Y1 = y + .4 + k * .3, Force = 520 });
+            return;
+        }
+    }
+
+    /// <summary>Người chơi do kịch bản điều khiển, lái cả cơ thể: đi, chạy, đấm, đá, leo, bốc đất ném, niệm phép.</summary>
+    sealed class BodyPilot
+    {
+        static readonly string[] Acts = { "walk", "punch", "cast", "climb", "grab", "run", "kick", "crouch" };
+        readonly EmbodyWorld _w;
+        readonly Match _m;
+        readonly BattleView _v;
+        readonly string _act;
+        readonly ControlLatch _latch = new ControlLatch();
+        BodyKey _held;
+        double _x = 240, _y = 150;
+        int _f;
+
+        public BodyPilot(EmbodyWorld w, Match m, BattleView v, string act)
+        {
+            _w = w;
+            _m = m;
+            _v = v;
+            _act = act;
+        }
+
+        public void Drive()
+        {
+            Entity p = _m.Player;
+            if (p.IsNone || !_w.Elements.Inputs.Has(p) || !_w.Actors.IsAlive(p)) return;
+            if (!_w.Controls.Has(p)) _w.Controls.Add(p, default);
+            int f = _f++, t = f % 60;
+            BodyKey want = BodyKey.None;
+            double x = _x, y = _y;
+            if (_w.Embodied.Has(p))
+            {
+                LivingBody b = _w.Embodied.Get(p).Body;
+                Joint shoulder = b.Skeleton.Joints.Shoulder.Front;
+                Entity foe = _w.Actors.Brains.Get(p).Opponent;
+                if (foe.IsNone || !_w.Actors.IsAlive(foe)) foe = _w.Actors.PickTarget(p);
+                Body o = foe.IsNone ? default : _w.Actors.Bodies.Get(foe);
+                double gap = foe.IsNone ? 99 : o.Cx - b.X;
+                int dir = gap < 0 ? -1 : 1;
+                string act = _act != "" ? _act : Acts[f / 120 % Acts.Length];
+                BodyKey ahead = dir < 0 ? BodyKey.Left : BodyKey.Right;
+                switch (act)
+                {
+                    case "walk":
+                        want = ahead;
+                        x = b.X + dir * 40;
+                        y = b.Y + 4;
+                        break;
+                    case "run":
+                        want = ahead | BodyKey.Sprint;
+                        x = b.X + dir * 40;
+                        y = b.Y + 4;
+                        break;
+                    case "crouch":
+                        want = BodyKey.Down;
+                        x = b.X + dir * 30;
+                        y = b.Y + 10;
+                        break;
+                    case "lie": want = BodyKey.None; break;
+                    case "punch":
+                        if (Math.Abs(gap) > 10) want |= ahead;
+                        int c = t % 30;
+                        x = c < 5 ? o.Cx : c < 15 ? shoulder.Wx - dir * 6 : o.Cx + dir * 5;
+                        y = o.Y + 6;
+                        if (c > 2 && c < 25) want |= BodyKey.FrontHand;
+                        break;
+                    case "kick":
+                        if (Math.Abs(gap) > 9) want |= ahead;
+                        x = o.Cx;
+                        y = o.Y + 8;
+                        if (t % 30 > 12) want |= BodyKey.FrontKick;
+                        break;
+                    case "climb":
+                        double beat = t % 30 / 30.0;
+                        want = ahead;
+                        x = shoulder.Wx + dir * 4;
+                        y = shoulder.Wy - 6 + beat * 14;
+                        want |= t < 30 ? BodyKey.FrontHand : BodyKey.BackHand;
+                        break;
+                    case "grab":
+                        want = t > 8 && t < 52 ? BodyKey.Grab : BodyKey.None;
+                        x = t < 34 ? b.X + dir * 5 : t < 44 ? shoulder.Wx - dir * 6 : shoulder.Wx + dir * 14;
+                        y = t < 34 ? b.Y + 19 : shoulder.Wy - 2;
+                        break;
+                    default:
+                        x = o.Cx;
+                        y = o.Cy - 4;
+                        if (t > 6 && t < 48) want |= f / 60 % 2 == 0 ? BodyKey.FrontHand : BodyKey.BackHand;
+                        break;
+                }
+                if (b.Down && act != "lie") want |= BodyKey.Up;
+            }
+            for (int k = 1; k <= (int)BodyKey.Sprint; k <<= 1)
+            {
+                var key = (BodyKey)k;
+                if ((want & key) != 0 && (_held & key) == 0) _latch.Press(key, f / 60.0);
+                if ((want & key) == 0 && (_held & key) != 0) _latch.Lift(key);
+            }
+            _held = want;
+            _x += (x - _x) * .5;
+            _y += (y - _y) * .5;
+            _latch.AimX = _x;
+            _latch.AimY = _y;
+            _latch.AimInside = true;
+            BodyControls now = _latch.Sample();
+            _w.Controls.Get(p) = now;
+            _w.Elements.Inputs.Get(p) = new PlayerInput
+            {
+                PointerX = _x,
+                PointerY = _y,
+                Radius = 12,
+                Left = now.Is(BodyKey.Left),
+                Right = now.Is(BodyKey.Right),
+                Up = now.Is(BodyKey.Up),
+                Jump = (now.Pressed & BodyKey.Up) != 0,
+                SwapTo = -1,
+                FastMana = true
+            };
+            _v.PointerX = _x;
+            _v.PointerY = _y;
+        }
     }
 
     /// <summary>Người chơi do kịch bản điều khiển: rê chuột tới đối thủ, giữ rồi vẩy, thỉnh thoảng F, Shift, nhảy.</summary>

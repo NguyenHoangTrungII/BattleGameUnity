@@ -59,8 +59,7 @@ namespace Battle.Bosses
 
     /// <summary>
     /// CƠ CHẾ CỦA MỘT BOSS — mỗi boss một lớp con. Lớp này không giữ trạng thái trận đấu: mọi thứ thay đổi nằm trong <see
-    /// cref="BossState"/>
-    /// (B), gồm trí nhớ riêng của boss và của đòn đang ra. Engine trỏ B vào đúng boss trước mỗi lần gọi.
+    /// cref="BossState"/> (B), gồm trí nhớ riêng của boss và của đòn đang ra. Engine trỏ B vào đúng boss trước mỗi lần gọi.
     /// <para>Lớp con khai đòn trong <see cref="Define"/> (tên phải khớp với JSON), và viết đè các sự kiện nó cần.</para>
     /// </summary>
     public abstract partial class BossScript

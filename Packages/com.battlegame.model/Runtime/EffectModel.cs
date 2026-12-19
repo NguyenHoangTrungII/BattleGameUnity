@@ -45,8 +45,8 @@ namespace Battle.Model
 
     public sealed class CarveSpec
     {
-        public Scaled R, Power;
-        public double Eject, Speed;
+        public Scaled R, Power, Speed;
+        public double Eject;
     }
 
     public sealed class ForceSpec

@@ -1,0 +1,11 @@
+{
+  "name": "com.battlegame.anatomy",
+  "version": "0.1.0",
+  "displayName": "Battle Anatomy",
+  "description": "Cơ thể giải phẫu: xương, cơ, máu, dáng đi, thăng bằng, leo trèo, cầm nắm. Chạy một mình được, không biết gì về võ sĩ.",
+  "unity": "6000.0",
+  "dependencies": {
+    "com.battlegame.core": "0.1.0",
+    "com.battlegame.model": "0.1.0"
+  }
+}

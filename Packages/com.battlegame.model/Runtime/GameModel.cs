@@ -92,6 +92,9 @@ namespace Battle.Model
             throw j.Error("không có '" + s + "' (có: " + string.Join(", ", Enum.GetNames(typeof(T))).ToLowerInvariant() + ")");
         }
 
+        /// <summary>Tên hệ trong JSON → mã hệ.</summary>
+        public static Element ElementAt(Json j) => EnumOf<Element>(j);
+
         static Element ElementAt(Json j, string key, Element fallback)
         {
             Json v = j.Find(key);
@@ -503,7 +506,8 @@ namespace Battle.Model
             return fx;
         }
 
-        EffectBag ReadBag(Json j)
+        /// <summary>Đọc một túi hiệu ứng; module khác cũng viết hiệu ứng của mình theo đúng mẫu trong kits.json.</summary>
+        public EffectBag ReadBag(Json j)
         {
             var b = new EffectBag();
             Json v;
@@ -524,7 +528,7 @@ namespace Battle.Model
                     R = Scaled.Read(v["r"]),
                     Power = Scaled.Read(v["power"]),
                     Eject = v.Num("eject", 0),
-                    Speed = v.Num("speed", 100)
+                    Speed = Scaled.Read(v, "speed", 100)
                 };
                 v.Done();
             }

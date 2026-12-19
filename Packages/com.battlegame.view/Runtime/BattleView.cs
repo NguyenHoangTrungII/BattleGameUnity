@@ -34,11 +34,11 @@ namespace Battle.View
         readonly OverlayPainter _over;
         readonly HudPainter _hud;
         readonly KitOverlay[] _kits;
-        readonly IViewExtension[] _extra;
+        readonly ViewExtension[] _extra;
         readonly Pen _pen;
         int _serial = -1;
 
-        public BattleView(Engine engine, params IViewExtension[] extra)
+        public BattleView(Engine engine, params ViewExtension[] extra)
         {
             _extra = extra;
             _pen = new Pen(Canvas);
@@ -65,12 +65,11 @@ namespace Battle.View
         /// <summary>Nhận sự kiện hiển thị của khung vừa chạy rồi xoá hàng đợi.</summary>
         public void AfterTick()
         {
-            if (_serial != _match.Serial)
-            {
-                _serial = _match.Serial;
-                Fx.Clear();
-            }
+            bool fresh = _serial != _match.Serial;
+            _serial = _match.Serial;
+            if (fresh) Fx.Clear();
             Fx.Step(Engine.TickSeconds);
+            foreach (ViewExtension x in _extra) x.AfterTick(Engine.TickSeconds, fresh);
             _engine.World.ClearEvents();
         }
 
@@ -84,6 +83,7 @@ namespace Battle.View
             if (Layer == ViewLayer.Tiles) _over.Tiles(Canvas);
             _over.Shots(Canvas);
             if (Layer == ViewLayer.Wind) _over.Wind(Canvas);
+            foreach (ViewExtension x in _extra) x.DrawUnder(_pen, frame);
             _actors.Draw(Canvas, _pen, frame);
             _over.Sparks(Canvas);
             if (_match.Setup.Mode == MatchMode.Sandbox && PointerInside && Tool != null)
@@ -91,7 +91,7 @@ namespace Battle.View
             _over.Rings(Canvas);
             _over.Grips(Canvas, frame);
             _over.Hands(Canvas, PointerInside);
-            foreach (IViewExtension x in _extra) x.DrawOver(_pen, frame, PointerInside);
+            foreach (ViewExtension x in _extra) x.DrawOver(_pen, frame, PointerInside);
             _over.Punches(Canvas);
             Canvas.OffsetX = Canvas.OffsetY = 0;
             Hud.Clear();

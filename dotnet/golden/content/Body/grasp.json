@@ -1,0 +1,20 @@
+{
+  "hands": { "oneHandKg": 24, "twoHandKg": 56, "pullScale": 1.6, "attachDistance": 2.3, "reachSeconds": 0.9, "slipStretch": 3.4,
+    "scoopOneHand": 5, "scoopTwoHands": 9, "hotHeat": 165, "maxClumps": 48 },
+  "ground": [
+    { "mat": "BED", "name": "Nền móng", "friction": 0.95, "weight": 1 },
+    { "mat": "STONE", "name": "Đá", "friction": 0.95, "weight": 1 },
+    { "mat": "IRON", "name": "Sắt", "friction": 0.6, "weight": 1 },
+    { "mat": "WOOD", "name": "Gỗ", "friction": 0.78, "weight": 0.5 },
+    { "mat": "VINE", "name": "Dây leo", "friction": 0.7, "weight": 0.5 },
+    { "mat": "DIRT", "name": "Đất nén", "friction": 0.72, "sink": 0.06, "take": "pry", "pryKg": 14, "weight": 0.8, "grip": 0.7, 
+      "clumpName": "Đất tơi", "clumpGrip": 0.55 },
+    { "mat": "GRAVEL", "name": "Sỏi", "friction": 0.52, "sink": 0.25, "take": "scoop", "weight": 0.6, "grip": 0.55 },
+    { "mat": "MUD", "name": "Bùn", "friction": 0.3, "sink": 0.7, "take": "scoop", "weight": 0.9, "grip": 0.35 },
+    { "mat": "WATER", "name": "Nước", "friction": 0.24, "sink": 0.15, "liquid": true, "weight": 0.4 },
+    { "mat": "LAVA", "name": "Dung nham", "friction": 0.3, "sink": 0.6, "liquid": true, "hot": true, "weight": 0 },
+    { "mat": "FIRE", "name": "Lửa", "friction": 0.8, "liquid": true, "hot": true, "weight": 0 },
+    { "mat": "SMOKE", "name": "Khói", "friction": 0.8, "gas": true, "weight": 0 },
+    { "mat": "STEAM", "name": "Hơi nước", "friction": 0.8, "gas": true, "hot": true, "weight": 0 }
+  ]
+}
