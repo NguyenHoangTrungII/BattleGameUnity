@@ -10,6 +10,31 @@
         "com.battlegame.matter": "0.1.0"
       }
     },
+    "com.battlegame.anatomy": {
+      "version": "file:com.battlegame.anatomy",
+      "depth": 0,
+      "source": "embedded",
+      "dependencies": {
+        "com.battlegame.core": "0.1.0",
+        "com.battlegame.model": "0.1.0"
+      }
+    },
+    "com.battlegame.bodyview": {
+      "version": "file:com.battlegame.bodyview",
+      "depth": 0,
+      "source": "embedded",
+      "dependencies": {
+        "com.battlegame.core": "0.1.0",
+        "com.battlegame.model": "0.1.0",
+        "com.battlegame.matter": "0.1.0",
+        "com.battlegame.actors": "0.1.0",
+        "com.battlegame.elements": "0.1.0",
+        "com.battlegame.modes": "0.1.0",
+        "com.battlegame.view": "0.1.0",
+        "com.battlegame.anatomy": "0.1.0",
+        "com.battlegame.embody": "0.1.0"
+      }
+    },
     "com.battlegame.boss": {
       "version": "file:com.battlegame.boss",
       "depth": 0,
@@ -52,6 +77,13 @@
         "com.battlegame.view": "0.1.0",
         "com.battlegame.boss": "0.1.0",
         "com.battlegame.bossview": "0.1.0",
+        "com.battlegame.anatomy": "0.1.0",
+        "com.battlegame.embody": "0.1.0",
+        "com.battlegame.bodyview": "0.1.0",
+        "com.battlegame.weapons": "0.1.0",
+        "com.battlegame.wield": "0.1.0",
+        "com.battlegame.weaponview": "0.1.0",
+        "com.battlegame.game": "0.1.0",
         "com.unity.ugui": "2.0.0"
       }
     },
@@ -70,6 +102,41 @@
         "com.battlegame.model": "0.1.0",
         "com.battlegame.matter": "0.1.0",
         "com.battlegame.actors": "0.1.0"
+      }
+    },
+    "com.battlegame.embody": {
+      "version": "file:com.battlegame.embody",
+      "depth": 0,
+      "source": "embedded",
+      "dependencies": {
+        "com.battlegame.core": "0.1.0",
+        "com.battlegame.model": "0.1.0",
+        "com.battlegame.matter": "0.1.0",
+        "com.battlegame.actors": "0.1.0",
+        "com.battlegame.elements": "0.1.0",
+        "com.battlegame.anatomy": "0.1.0"
+      }
+    },
+    "com.battlegame.game": {
+      "version": "file:com.battlegame.game",
+      "depth": 0,
+      "source": "embedded",
+      "dependencies": {
+        "com.battlegame.core": "0.1.0",
+        "com.battlegame.model": "0.1.0",
+        "com.battlegame.matter": "0.1.0",
+        "com.battlegame.actors": "0.1.0",
+        "com.battlegame.elements": "0.1.0",
+        "com.battlegame.modes": "0.1.0",
+        "com.battlegame.view": "0.1.0",
+        "com.battlegame.boss": "0.1.0",
+        "com.battlegame.bossview": "0.1.0",
+        "com.battlegame.anatomy": "0.1.0",
+        "com.battlegame.embody": "0.1.0",
+        "com.battlegame.bodyview": "0.1.0",
+        "com.battlegame.weapons": "0.1.0",
+        "com.battlegame.wield": "0.1.0",
+        "com.battlegame.weaponview": "0.1.0"
       }
     },
     "com.battlegame.matter": {
@@ -115,6 +182,13 @@
         "com.battlegame.view": "0.1.0",
         "com.battlegame.boss": "0.1.0",
         "com.battlegame.bossview": "0.1.0",
+        "com.battlegame.anatomy": "0.1.0",
+        "com.battlegame.embody": "0.1.0",
+        "com.battlegame.bodyview": "0.1.0",
+        "com.battlegame.weapons": "0.1.0",
+        "com.battlegame.wield": "0.1.0",
+        "com.battlegame.weaponview": "0.1.0",
+        "com.battlegame.game": "0.1.0",
         "com.unity.test-framework": "1.4.5"
       }
     },
@@ -129,6 +203,47 @@
         "com.battlegame.actors": "0.1.0",
         "com.battlegame.elements": "0.1.0",
         "com.battlegame.modes": "0.1.0"
+      }
+    },
+    "com.battlegame.weapons": {
+      "version": "file:com.battlegame.weapons",
+      "depth": 0,
+      "source": "embedded",
+      "dependencies": {
+        "com.battlegame.core": "0.1.0",
+        "com.battlegame.model": "0.1.0"
+      }
+    },
+    "com.battlegame.weaponview": {
+      "version": "file:com.battlegame.weaponview",
+      "depth": 0,
+      "source": "embedded",
+      "dependencies": {
+        "com.battlegame.core": "0.1.0",
+        "com.battlegame.model": "0.1.0",
+        "com.battlegame.matter": "0.1.0",
+        "com.battlegame.actors": "0.1.0",
+        "com.battlegame.elements": "0.1.0",
+        "com.battlegame.modes": "0.1.0",
+        "com.battlegame.view": "0.1.0",
+        "com.battlegame.anatomy": "0.1.0",
+        "com.battlegame.embody": "0.1.0",
+        "com.battlegame.weapons": "0.1.0",
+        "com.battlegame.wield": "0.1.0"
+      }
+    },
+    "com.battlegame.wield": {
+      "version": "file:com.battlegame.wield",
+      "depth": 0,
+      "source": "embedded",
+      "dependencies": {
+        "com.battlegame.core": "0.1.0",
+        "com.battlegame.model": "0.1.0",
+        "com.battlegame.matter": "0.1.0",
+        "com.battlegame.actors": "0.1.0",
+        "com.battlegame.anatomy": "0.1.0",
+        "com.battlegame.embody": "0.1.0",
+        "com.battlegame.weapons": "0.1.0"
       }
     },
     "com.unity.ext.nunit": {

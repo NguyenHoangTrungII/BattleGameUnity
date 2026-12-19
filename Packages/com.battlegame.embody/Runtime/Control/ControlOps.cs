@@ -171,7 +171,8 @@ namespace Battle.Embody
             if (mode != HandMode.Auto || v.Holding || !c.AimInside) return v;
             double x = c.AimX, y = c.AimY;
             // cơ thể còn nhận cả vật sát lòng bàn tay; ở đây chỉ tính vật ngay dưới con trỏ, bấm chỗ khác vẫn là phép
-            if (_b.NearestObject(b, side, x, y) is Candidate near && DMath.Hypot(near.Wx - x, near.Wy - y) <= _r.ObjectPad)
+            if (_b.NearestObject(b, side, x, y) is Candidate near
+                && near.Obj.Kind.Distance(near.Obj, x, y, new Point(near.Wx, near.Wy)) <= _r.ObjectPad)
             {
                 v.Object = near;
                 return v;

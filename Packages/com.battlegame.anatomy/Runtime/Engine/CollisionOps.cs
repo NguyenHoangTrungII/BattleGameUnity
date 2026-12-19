@@ -38,12 +38,21 @@ namespace Battle.Anatomy
             }
         }
 
+        /// <summary>Đang treo người trên tay: leo, trèo qua mép, phóng hay chuyền.</summary>
+        bool Hanging
+        {
+            get
+            {
+                Limbs l = _b.Limbs;
+                return l.Climbing || l.Mantle != null || l.DynoTimer > 0 || l.Hop != null;
+            }
+        }
+
         // ------------------------------------------------------------------------------------------------ đường viền trong thế giới
         void MarkBusyArms()
         {
             Limbs limbs = _b.Limbs;
             bool reaching = _b.Skeleton.ReachBend > 0.3;
-            bool climbing = limbs.Climbing || limbs.Mantle != null || limbs.DynoTimer > 0 || limbs.Hop != null;
             foreach (BodyPart p in _b.Parts.Order)
             {
                 int k = p.Idx;
@@ -52,7 +61,7 @@ namespace Battle.Anatomy
                 Side side = Sides.Of(p.Id).Value;
                 LimbTrack arm = limbs.Arms[side];
                 _touching[k] = !Sides.IsUpperArm(p.Id) && (reaching || _b.Grasp.Busy[side]);
-                _free[k] = _touching[k] || limbs.Active && (climbing || arm.Grip != null || arm.Reach != null);
+                _free[k] = _touching[k] || limbs.Active && (Hanging || arm.Grip != null || arm.Reach != null);
             }
         }
 
@@ -85,6 +94,14 @@ namespace Battle.Anatomy
             else if (step != null) ClimbStep(step.Value, dir, old);
         }
 
+        /// <summary>Hàng thấp nhất của cơ thể, tức gót chân khi đang đứng.</summary>
+        double Lowest()
+        {
+            double y = _b.Y + 16;
+            for (int k = 0; k < _from[BodyDef.PartCount]; k++) y = Max(y, _hull[k].Y);
+            return y;
+        }
+
         void StopAt(double x)
         {
             _b.X = x;
@@ -97,8 +114,7 @@ namespace Battle.Anatomy
         bool HitsWall(double dx, int dir, out Point? step)
         {
             step = null;
-            double lowest = _b.Y + 16;
-            for (int k = 0; k < _from[BodyDef.PartCount]; k++) lowest = Max(lowest, _hull[k].Y);
+            double lowest = Lowest();
             foreach (BodyPart p in _b.Parts.Order)
             {
                 if (_free[p.Idx]) continue;
@@ -183,6 +199,13 @@ namespace Battle.Anatomy
             return false;
         }
 
+        /// <summary>Mặt nền cao hơn hàng này thì là mấu tường, không phải bậc: người đang đứng thẳng không được nhấc lên đó.</summary>
+        double HighestStep()
+        {
+            if (!_w.Def.OnlyLowSteps || _b.Down || _b.Posture != Posture.Stand || Abs(_b.Skeleton.RootAngle) > 0.9 || Hanging) return -1e9;
+            return Lowest() - 4.4;
+        }
+
         /// <summary>Điểm lún sâu nhất vào nền (trả về độ sâu) và khe hở nhỏ nhất tới nền.</summary>
         double FindFloor(out GroundSample floor, out double gap)
         {
@@ -190,6 +213,7 @@ namespace Battle.Anatomy
             floor = new GroundSample { Ny = -1 };
             gap = 1e9;
             bool lying = _b.Down;
+            double highest = HighestStep();
             foreach (BodyPart p in _b.Parts.Order)
             {
                 if (_touching[p.Idx] || lying && Sides.IsArm(p.Id)) continue;    // tay quơ của người đang nằm không nhấc người lên
@@ -198,7 +222,7 @@ namespace Battle.Anatomy
                     if (Solid(at.X, at.Y) && Solid(at.X, at.Y - 4.5)) continue;
                     GroundSample g = _w.Host.Ground(at.X, at.Y - 6);
                     double deep = at.Y - g.SurfaceY;
-                    if (deep > 5.0) continue;
+                    if (deep > 5.0 || g.SurfaceY < highest) continue;
                     bool best = deep > deepest;
                     if (best) deepest = deep;
                     if (-deep < gap)
@@ -218,8 +242,6 @@ namespace Battle.Anatomy
             _loc.GroundNx = nx;
             _loc.GroundNy = ny;
             double into = _b.Vx * nx + _b.Vy * ny;
-            Limbs limbs = _b.Limbs;
-            bool hanging = limbs.Climbing || limbs.Mantle != null || limbs.DynoTimer > 0 || limbs.Hop != null;
             if (deep > 0)
             {
                 if (!_b.Ground && _b.Vy > 42) Land();
@@ -228,7 +250,7 @@ namespace Battle.Anatomy
                 _b.Ground = true;
                 Pose();
             }
-            else if (_b.Ground && gap > 0 && gap <= 2.25 && into <= 18 && _loc.Jump == JumpPhase.None && !hanging)
+            else if (_b.Ground && gap > 0 && gap <= 2.25 && into <= 18 && _loc.Jump == JumpPhase.None && !Hanging)
             {
                 _b.Y = InY(_b.Y + Min(gap, 1.35));
                 if (into > 0) CancelInto(into, nx, ny);

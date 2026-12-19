@@ -111,6 +111,56 @@ namespace Battle.Tests
             Assert.IsTrue(stone > 25 && mud < stone * .8, "trên đá " + stone + ", trên bùn " + mud);
         }
 
+        /// <summary>
+        /// Bản JS: vụn rơi trúng vai là nhấc cả người lên 25 ô, tấm đá rộng sập xuống thì người lọt xuống dưới sàn và kẹt luôn.
+        /// </summary>
+        [Test]
+        public void Rubble_BuriesTheBodyButNeverLiftsIt()
+        {
+            foreach (byte mat in new[] { Mat.Gravel, Mat.Stone, Mat.Wood })
+            {
+                var r = new BodyRig("thach", 150);
+                r.Step(30);
+                double stand = r.Body.Y;
+                TestKit.Fill(r.Matter, 138, Floor - 60, 162, Floor - 40, mat);
+                for (int f = 0; f < 120; f++)
+                {
+                    r.Step();
+                    Assert.IsTrue(Math.Abs(r.Body.Y - stand) < 2,
+                        "chất " + mat + ", khung " + f + ": người lệch " + (stand - r.Body.Y) + " ô");
+                }
+                r.Press(BodyKey.Right);
+                for (int f = 0; f < 720 && r.Body.X < 180; f++)
+                {
+                    if (f % 45 == 0) r.Press(BodyKey.Up);
+                    if (f % 45 == 20) r.Lift(BodyKey.Up);
+                    r.Step();
+                }
+                Assert.IsTrue(r.Body.X >= 180, "chất " + mat + ": nhảy 12 giây vẫn chưa chui ra khỏi đống đổ nát");
+            }
+        }
+
+        /// <summary>Bản JS lấy nhầm trần thấp làm nền: hầm thấp hơn 25 ô là kẹt.</summary>
+        [Test]
+        public void LowTunnel_CanBeWalkedThrough()
+        {
+            for (int high = 18; high <= 26; high += 2)
+            {
+                int top = Floor - high;
+                var r = new BodyRig("phong", 100, m => TestKit.Fill(m, 130, top - 12, 200, top - 1, Mat.Bed));
+                r.Step(20);
+                double stand = r.Body.Y;
+                r.Press(BodyKey.Right);
+                for (int f = 0; f < 210; f++)
+                {
+                    r.Step();
+                    Assert.IsTrue(Math.Abs(r.Body.Y - stand) < 2,
+                        "hầm cao " + high + ", khung " + f + ": người lệch " + (stand - r.Body.Y));
+                }
+                Assert.IsTrue(r.Body.X > 205, "hầm cao " + high + ": mới tới x = " + r.Body.X);
+            }
+        }
+
         [Test]
         public void TakenMatter_IsCountedAndGivenBack()
         {

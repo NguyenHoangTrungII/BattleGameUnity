@@ -104,7 +104,8 @@ namespace Battle.Anatomy
                 {
                     IHoldable o = kind.At(_w, k);
                     if (ReferenceEquals(o, b) || !kind.Alive(o) || o.Carry?.Holder != null && o.Carry.Holder != b) continue;
-                    if (!((kind.FindGrip(o, x, y, 4.2) ?? kind.FindGrip(o, palm.X, palm.Y, 4.2 * 0.8)) is LocalPoint grip)) continue;
+                    LocalPoint? found = kind.FindGrip(o, x, y, kind.GripRadius) ?? kind.FindGrip(o, palm.X, palm.Y, kind.GripRadius * 0.8);
+                    if (!(found is LocalPoint grip)) continue;
                     Point at = kind.ToWorld(o, grip.Lx, grip.Ly);
                     double score = Hypot(at.X - x, at.Y - y) + kind.Priority * 1.2;
                     if (score >= lowest || !CanReach(b, side, at.X, at.Y)) continue;

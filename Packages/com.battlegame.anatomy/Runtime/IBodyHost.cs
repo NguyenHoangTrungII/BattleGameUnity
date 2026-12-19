@@ -47,7 +47,7 @@ namespace Battle.Anatomy
         double FxRandom();
         bool IsSolid(double x, double y);
         CellSample Cell(double x, double y);
-        /// <summary>Mặt rắn đầu tiên khi dò từ trên xuống, bắt đầu cao hơn yHint 18 ô.</summary>
+        /// <summary>Mặt nền ở cột x quanh hàng yHint, cao hơn hàng đó nhiều nhất 18 ô. Không có thì dò tiếp xuống dưới.</summary>
         double SurfaceY(double x, double yHint);
         GroundSample Ground(double x, double yHint);
         bool IsWater(double x, double y);

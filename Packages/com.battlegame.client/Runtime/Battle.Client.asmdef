@@ -1,7 +1,7 @@
 {
   "name": "Battle.Client",
   "rootNamespace": "Battle.Client",
-  "references": ["Battle.Core", "Battle.Model", "Battle.Matter", "Battle.Actors", "Battle.Elements", "Battle.Modes", "Battle.View", "Battle.Boss", "Battle.Anatomy", "Battle.Embody", "Battle.Game", "UnityEngine.UI", "Unity.InputSystem"],
+  "references": ["Battle.Core", "Battle.Model", "Battle.Matter", "Battle.Actors", "Battle.Elements", "Battle.Modes", "Battle.View", "Battle.Boss", "Battle.Anatomy", "Battle.Embody", "Battle.Weapons", "Battle.Wield", "Battle.WeaponView", "Battle.Game", "UnityEngine.UI", "Unity.InputSystem"],
   "includePlatforms": [],
   "excludePlatforms": [],
   "allowUnsafeCode": false,

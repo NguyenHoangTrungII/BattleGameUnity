@@ -358,6 +358,31 @@ namespace Battle.Numerics
             }
         }
 
+        const double Ln2Hi = 6.93147180369123816490e-01, Ln2Lo = 1.90821492927058770002e-10, InvLn2 = 1.44269504088896338700e+00;
+
+        /// <summary>e mũ x. Quá lớn thì ra vô cực, quá nhỏ thì ra 0.</summary>
+        public static double Exp(double x)
+        {
+            if (double.IsNaN(x)) return x;
+            if (x > 709) return double.PositiveInfinity;
+            if (x < -708) return 0;
+            if (x == 1) return Math.E;
+            int size = Hi(x) & 0x7fffffff, k = 0;
+            double hi = 0, lo = 0;
+            if (size > 0x3FD62E42)                                      // |x| > ½ ln 2: rút về quanh 0 bằng cách bớt k·ln 2
+            {
+                k = size < 0x3FF0A2B2 ? (x < 0 ? -1 : 1) : (int)(InvLn2 * x + (x < 0 ? -.5 : .5));
+                hi = x - k * Ln2Hi;
+                lo = k * Ln2Lo;
+                x = hi - lo;
+            }
+            else if (size < 0x3E300000) return 1 + x;
+            double t = x * x;
+            double c = x - t * (P1 + t * (P2 + t * (P3 + t * (P4 + t * P5))));
+            if (k == 0) return 1 - (x * c / (c - 2) - x);
+            return (1 - (lo - x * c / (2 - c) - hi)) * Make(0x3FF00000 + (k << 20), 0);
+        }
+
         const double L1 = 5.99999999999994648725e-01, L2 = 4.28571428578550184252e-01, L3 = 3.33333329818377432918e-01,
             L4 = 2.72728123808534006489e-01, L5 = 2.30660745775561754067e-01, L6 = 2.06975017800338417784e-01;
 

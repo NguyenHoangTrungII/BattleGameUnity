@@ -1,7 +1,8 @@
-// Ghi vết mẫu của TRẬN ĐẤU CÓ THÂN GIẢI PHẪU: engine pixel + BodyEngine + cầu nối + lớp điều khiển (trọng tài hai tay) của bản JS.
+// Ghi vết mẫu của TRẬN ĐẤU CÓ THÂN GIẢI PHẪU: engine pixel + BodyEngine + cầu nối + lớp điều khiển (trọng tài hai tay) của bản JS,
+// và của trận có VŨ KHÍ (thêm WeaponEngine, tay cơ thể nhặt, vung, ném, rút vũ khí).
 // Bản C# dựng lại trận từ đầu rồi so từng khung: Packages/com.battlegame.tests/Tests/EmbodyGoldenTests.cs.
 //
-//   node tools/golden-recorder/record-embody.js            ghi mọi vết embody-* vào dotnet/golden
+//   node tools/golden-recorder/record-embody.js            ghi mọi vết embody-* và wield-* vào dotnet/golden
 //   node tools/golden-recorder/record-embody.js climb      chỉ các vết có tên khớp biểu thức
 //   SEEDS=10 OUT=/tmp/v DETAIL=1 node …/record-embody.js   mỗi kịch bản 10 hạt giống, ghi mã băm riêng từng phần để dò lỗi
 //   OUT=/tmp/v DUMP=embody-duel-1@600 node …               ghi trạng thái dạng chữ ở khung 600 (−1 = lúc vừa dựng)
@@ -12,15 +13,17 @@ const fs = require('fs'),
 const { load } = require('./load.js'),
   { Writer, hashBytes, makeState, ARRAYS, SECTIONS } = require('./state.js'),
   { pow } = require('./pow.js'),
-  bodyState = require('./body-state.js');
+  bodyState = require('./body-state.js'),
+  weaponState = require('./weapon-state.js');
 const OUT = process.env.OUT || path.join(__dirname, '..', '..', 'dotnet', 'golden'),
   SEEDS = +process.env.SEEDS || 1,
   DETAIL = !!process.env.DETAIL,
   DUMP = process.env.DUMP ? process.env.DUMP.split('@') : null;
 fs.mkdirSync(OUT, { recursive: true });
 
-const E = load({ math: { pow }, bosses: true, bodies: true }),
-  { PX, FT, SK, GM, BE, BP, BB, Body } = E,
+const E = load({ math: { pow }, bosses: true, bodies: true, weapons: true }),
+  { PX, FT, SK, GM, BE, BP, BB, Body, WE, WP, Core, CP } = E,
+  ARMS = Object.keys(WE.PRESETS),
   DT = PX.DT,
   St = makeState(E),
   dev = BB.input.device,
@@ -80,11 +83,21 @@ function writeBridge(w) {
   point(w, I.lastCur, 'lastCur');
   w.f64(SK.free.r, 'radius');
 }
-const writeBodies = w => bodyState.write(w, { bodies: BB.bodies(), pieces: BB.rigidBodies, clumps, worldFrame, mat: MAT });
+const writeBodies = w =>
+    bodyState.write(w, { bodies: BB.bodies(), pieces: BB.rigidBodies, clumps, weapons: WE.list, worldFrame, mat: MAT }),
+  // người cầm là thân BodyEngine, người ném là thân hay chính võ sĩ
+  writeWeapons = w =>
+    weaponState.write(w, {
+      WE,
+      C: Core,
+      actor: ref => (ref ? PX.players.indexOf(ref.pixelFighter || ref) + 1 : 0),
+      byId: id => PX.players.findIndex(p => CP.entityOf(p).id === id) + 1,
+    });
 
 class Recorder {
   constructor(name, setup) {
     this.name = name;
+    this.armed = name.startsWith('wield-');
     this.w = new Writer();
     this.frames = 0;
     this.dumpAt = DUMP && DUMP[0] === name ? +DUMP[1] : null;
@@ -121,6 +134,7 @@ class Recorder {
   }
   hashes(frame) {
     const parts = { bodies: writeBodies, embody: writeBridge };
+    if (this.armed) Object.assign(parts, { weapons: writeWeapons, carry: bodyState.writeCarries });
     if (PX.players.some(p => p.isBoss)) parts.boss = St.sections.boss;
     const all = [...St.objects().map(hashBytes), ...St.arrayHashes(), ...Object.values(parts).map(f => this.section(f))];
     if (DETAIL) for (const h of all) this.w.i32(h | 0);
@@ -201,7 +215,9 @@ function player(seed, favor) {
     left = 0,
     held = new Set(),
     ax = 240,
-    ay = 150;
+    ay = 150,
+    grip = null, // nút đang dùng để cầm vũ khí
+    drop = 0;
   return f => {
     const p = SK.free.player,
       b = p.be,
@@ -211,7 +227,12 @@ function player(seed, favor) {
     if (left-- <= 0 || !o) {
       left = 14 + Math.floor(r() * 70);
       o = {
-        mode: favor && r() < 0.6 ? favor : MODES[Math.floor(r() * MODES.length)],
+        mode:
+          favor === 'arm' && r() < (WE.list.some(w => w.holder === b) ? 0.9 : 0.65)
+            ? 'arm'
+            : favor && r() < 0.6
+              ? favor
+              : MODES[Math.floor(r() * MODES.length)],
         dir: r() < 0.5 ? -1 : 1,
         la: r() < 0.7,
         ra: r() < 0.5,
@@ -228,7 +249,7 @@ function player(seed, favor) {
       });
       Object.assign(o, { tx: p.x + (r() - 0.5) * 260, ty: p.y + (r() - 0.6) * 160, hold: 5 + Math.floor(r() * 50), start: left });
       if (foe && r() < 0.6) o.dir = foe.x > p.x ? 1 : -1;
-      if (o.mode === 'climb') left += 70;
+      if (o.mode === 'climb' || o.mode === 'arm') left += 70;
       if (o.mode === 'cast' && r() < 0.5) o.ty = PX.surfaceBelow(clamp(Math.round(o.tx), 5, 474), Math.round(p.y) - 30) + r() * 8;
     }
     const m = o.mode,
@@ -301,6 +322,70 @@ function player(seed, favor) {
       if (o.foot && t === 8) want.add('KeyX');
       if (o.down) want.add('KeyS');
     }
+    if (m === 'arm') {
+      const mine = WE.list.find(w => w.holder === b);
+      if (!o.arm) Object.assign(o, { arm: 1 + Math.floor(r() * 8), two: r() < 0.45, cell: r(), beat: 12 + Math.floor(r() * 18) });
+      if (mine && mine.lodged) {
+        // vũ khí cắm chặt: kéo ngược theo thân nó để rút ra, thỉnh thoảng bỏ đó hoặc kéo sai hướng
+        const q = WE.toWorld(mine, mine.gripFront.lx, mine.gripFront.ly),
+          back = Math.cos(mine.ang) > 0 ? -1 : 1,
+          wrong = o.down && t % 50 > 38 ? -1 : 1;
+        x = q.x - Math.cos(mine.ang) * 24 * wrong;
+        y = q.y - Math.sin(mine.ang) * 24 * wrong;
+        if (grip && !(o.hop && t % 70 < 4)) want.add(grip);
+        if (o.two) want.add(grip === 'Mouse0' ? 'Mouse2' : 'Mouse0');
+        if (o.foot) want.add(back < 0 ? 'KeyA' : 'KeyD');
+      } else if (mine) {
+        const turn = foe && Math.abs(near) < 40 ? side : o.dir,
+          u = (t % o.beat) / o.beat;
+        let a = o.ang,
+          d = o.rad;
+        if (o.arm === 1) [a, d] = [1.2 - u * 3, 10]; // bổ từ trên xuống trước mặt
+        if (o.arm === 2) [a, d] = [(o.foot ? 0.1 : -0.3) + (r() - 0.5) * 0.1, 3 + 13 * Math.abs(Math.sin(u * 6.28))]; // đâm
+        if (o.arm === 3) [a, d] = [0.4 + Math.sin(u * 6.28) * 1.3, 13]; // quét sát đất
+        if (o.arm === 5) [a, d] = [2.9 - 0.4 * Math.sin(u * 6.28), 9]; // giật ngược ra sau
+        if (o.arm === 6) [a, d] = [0.7 + o.cell * 0.9, 2 + 15 * Math.abs(Math.sin(u * 6.28))]; // cắm xuống đất
+        if (o.arm === 7) [a, d] = [1.7 - Math.min(1, u * 1.6) * 3.6, 14]; // bổ hết tầm xuống đất
+        if (o.arm === 8) [a, d] = [-0.9 + u * 0.4, u > 0.5 ? 3 : 18]; // đâm chếch lên
+        x = sh.wx + Math.cos(a) * d * turn;
+        y = sh.wy + Math.sin(a) * d;
+        if (drop > 0) drop--;
+        else if (r() < 0.006) drop = 5;
+        if (!drop && grip) want.add(grip);
+        if (o.two && !(t % 60 > 52)) {
+          if (t % 60 > 44) {
+            const q = WE.toWorld(mine, mine.gripFront.lx, mine.gripFront.ly);
+            x = q.x;
+            y = q.y;
+          }
+          want.add(grip === 'Mouse0' ? 'Mouse2' : 'Mouse0');
+        }
+        if (o.down && t === 9) want.add('KeyX');
+        if (o.hop && Math.abs(near) > 12 && (foe.isBoss || Math.abs(near) < 200)) want.add(side > 0 ? 'KeyD' : 'KeyA');
+        if (o.arm === 5 && o.foot) want.add(turn > 0 ? 'KeyA' : 'KeyD');
+      } else {
+        const far = w => Math.abs(w.wx - b.x) + Math.abs(w.wy - b.y - 9) * 0.5,
+          near3 = WE.list
+            .filter(q => !q.holder && !q.dead && q.live > 1)
+            .sort((p1, p2) => far(p1) - far(p2))
+            .slice(0, 3),
+          w = near3[Math.floor(o.cell * near3.length)];
+        if (w && far(w) < 200) {
+          const live = [];
+          for (let i = 0; i < w.mat.length; i++) if (w.mat[i]) live.push(i);
+          const i = live[Math.floor(o.cell * live.length)],
+            q = o.aim ? WE.toWorld(w, (i % w.w) + 0.5, Math.floor(i / w.w) + 0.5) : WE.toWorld(w, w.gripFront.lx, w.gripFront.ly);
+          x = q.x;
+          y = q.y - 0.3;
+          if (Math.abs(q.x - b.x) > 6) want.add(q.x > b.x ? 'KeyD' : 'KeyA');
+          else if (t % 64 > 4) {
+            grip = o.la ? 'Mouse0' : o.ra ? 'Mouse2' : 'KeyG';
+            want.add(grip);
+          }
+          if (held.has(grip) && b.grasp && (b.grasp.front || b.grasp.back)) want.add(grip);
+        } else want.add(o.dir < 0 ? 'KeyA' : 'KeyD');
+      }
+    }
     if (m === 'brace') want.add('KeyS');
     if (m === 'cast') {
       if (o.aim && foe) {
@@ -317,7 +402,7 @@ function player(seed, favor) {
       if (r() < 0.02) want.add('ShiftLeft');
       if (o.foot) want.add(o.dir < 0 ? 'KeyA' : 'KeyD');
     }
-    if ((o.jump && t % 30 < 4) || (fallen && m !== 'brace' && m !== 'grab')) want.add('KeyW');
+    if ((o.jump && t % 30 < 4 && m !== 'arm') || (fallen && m !== 'brace' && m !== 'grab')) want.add('KeyW');
     if (r() < 0.0015) want.add('Tab');
     const at = (f * 1000) / 60;
     for (const c of held) if (!want.has(c)) key(c, false, at);
@@ -373,6 +458,9 @@ function resetWorld(seed) {
   BB.ledger = {};
   clumps.length = 0;
   BB.rigidBodies = [];
+  WE.clear();
+  WE.frame = 0;
+  Core.Ledger.reset();
 }
 
 /** Việc xảy ra từ ngoài lên võ sĩ thứ n, đầu khung (cùng thứ tự với EmbodyGoldenTests.Apply). */
@@ -392,11 +480,46 @@ const OPS = [
     p.y = me.y + me.h - p.h - 1;
     p.vx = p.vy = 0;
   },
-  // đổ một đống sỏi (v = 0), đất (1) hay bùn (2) quanh chân người này
+  // đổ một đống sỏi (v = 0), đất (1), bùn (2), gỗ (3), đá (4) hay sắt (5) quanh chân người này
   (p, v) =>
-    SK.runVerbs({ spawn: { m: ['GRAVEL', 'DIRT', 'MUD'][v], count: 90, r: 9, place: true } }, p.x + p.w / 2, p.y + p.h - 2, {
-      silent: true,
-    }),
+    SK.runVerbs(
+      { spawn: { m: ['GRAVEL', 'DIRT', 'MUD', 'WOOD', 'STONE', 'IRON'][v], count: 90, r: 9, place: true } },
+      p.x + p.w / 2,
+      p.y + p.h - 2,
+      { silent: true },
+    ),
+  // đặt vũ khí thứ n (theo thứ tự công thức) nằm trên mặt đất ở cột v
+  (p, v, n) => WP.dropAt(ARMS[n], v),
+  // người thứ n ném một vũ khí vào người chơi. v = số thứ tự công thức · 1000 + tốc độ + phần lẻ (ném lệch và xoay bao nhiêu)
+  (p, v) => {
+    const me = PX.players[0],
+      kind = Math.floor(v / 1000),
+      speed = Math.floor(v) % 1000,
+      off = v - Math.floor(v),
+      dir = me.x + me.w / 2 >= p.x + p.w / 2 ? 1 : -1,
+      x = p.x + p.w / 2 + dir * 8,
+      y = p.y + 5,
+      a = Math.atan2(me.y + me.h / 2 - y, me.x + me.w / 2 - x) + (off - 0.5) * 0.5;
+    WE.throw(WP.spawn(ARMS[kind], x, y, { ang: a }), Math.cos(a) * speed, Math.sin(a) * speed, (off - 0.5) * 18, p);
+  },
+  // rèn vũ khí thứ n ngay cạnh người chơi, lệch ngang v ô, cao hơn đầu 8 ô: chỗ lò rèn thả vũ khí ra
+  (p, v, n) => WP.spawn(ARMS[n], PX.players[0].x + PX.players[0].w / 2 + v, PX.players[0].y - 8),
+  // rèn vũ khí thứ n từ ô thật quanh chân người chơi, lệch ngang v ô; thiếu chất thì thôi
+  (p, v, n) => {
+    const me = PX.players[0],
+      preset = WE.PRESETS[ARMS[n]];
+    try {
+      WP.forgeHere(preset.bp, preset.recipe, me.x + me.w / 2 + v, me.y + me.h, 14);
+    } catch (e) {
+      if (!/^Không (đủ vật liệu|lấy đủ)/.test(e.message)) throw e;
+    }
+  },
+  // phóng vũ khí thứ n cắm chéo xuống đất cạnh người chơi, lệch ngang v ô
+  (p, v, n) => {
+    const me = PX.players[0],
+      a = Math.PI / 2 + v * 0.04;
+    WE.throw(WP.spawn(ARMS[n], me.x + me.w / 2 + v, me.y + 2, { ang: a }), Math.cos(a) * 210, Math.sin(a) * 210, 0, me);
+  },
 ];
 
 function trace(name, plan, seed) {
@@ -458,8 +581,24 @@ function trace(name, plan, seed) {
       });
     if (plan.summon && f % plan.summon === 40)
       ops.push([4, 1 + (Math.floor(f / plan.summon) % (fighters.length - 1)), (r() < 0.5 ? -1 : 1) * (8 + r() * 5)]);
-    if (plan.pour && f % plan.pour === 15) ops.push([5, 0, Math.floor(r() * 3)]);
-    for (const [op, n, v] of ops) OPS[op](PX.players[n], v);
+    if (plan.pour && f % plan.pour === 15) ops.push([5, 0, Math.floor(r() * (plan.arms ? 6 : 3))]);
+    if (plan.arms && f === 2)
+      for (let k = 0; k < plan.arms; k++) ops.push([6, Math.floor(r() * ARMS.length), plan.xs[0] + (r() - 0.5) * 120]);
+    if (plan.arms && f % 240 === 130) ops.push([8, Math.floor(r() * ARMS.length), (r() - 0.5) * 24]);
+    if (plan.arms && f % 170 === 60) ops.push([9, Math.floor(r() * ARMS.length), (r() - 0.5) * 24]);
+    if (plan.stick && f % plan.stick === 30)
+      ops.push([
+        10,
+        ARMS.indexOf(['thuong_sat', 'kiem_sat', 'riu_sat', 'thuong_go'][Math.floor(r() * 4)]),
+        (r() < 0.5 ? -1 : 1) * (4 + r() * 8),
+      ]);
+    if (plan.hurl && f % plan.hurl === plan.hurl - 5)
+      ops.push([
+        7,
+        fighters.length > 1 ? 1 + Math.floor(r() * (fighters.length - 1)) : 0,
+        Math.floor(r() * ARMS.length) * 1000 + 70 + Math.floor(r() * 220) + Math.floor(r() * 1024) / 1024,
+      ]);
+    for (const [op, n, v] of ops) OPS[op](PX.players[n], v, n);
     if (drive) drive(f);
     GM.step(DT);
     R.after(me, ops);
@@ -474,6 +613,11 @@ function trace(name, plan, seed) {
       at('nước', b.locomotion.subFrac > 0);
     }
     at('cầm đất', clumps.length);
+    for (const w of WE.list) {
+      at('vũ khí ' + w.state, true);
+      at('hai tay', w.holder && w.heldSides.front && w.heldSides.back);
+      at('kẹt trên tay', w.holder && w.lodged);
+    }
     for (const h of ['lmb', 'rmb']) at(h + ':' + BB.input.arbiter.hands[h].owner, BB.input.arbiter.hands[h].owner);
   }
   const size = R.save();
@@ -491,7 +635,10 @@ function trace(name, plan, seed) {
       ' · ' +
       Object.entries(seen)
         .map(([k, v]) => k + ' ' + v)
-        .join(', '),
+        .join(', ') +
+      (plan.arms
+        ? ' · ' + ['hits', 'lodges', 'clashes', 'terrainCut', 'chips', 'breaks'].map(k => k + ' ' + WE.stats[k]).join(' ')
+        : ''),
   );
   BB.strikes.count = BB.strikes.thrown = 0;
 }
@@ -585,10 +732,66 @@ const PLANS = {
     frames: 1200,
   }),
 };
+// trận có vũ khí: arms = số vũ khí nằm sẵn trên sân, hurl = cứ ngần ấy khung lại có người ném một vũ khí vào người chơi
+const BOSSES = ['nhen-re-co-thu', 'cu-hanh-co-co', 'cu-thu-co-thanh', 'dan-giac-phong', 'lo-co-nham-tuong'];
+const ARMED = {
+  swing: s => ({
+    map: pick(MAPS, s),
+    fighters: [pick(HERO, s), 'bia', 'bia'],
+    boxes: s % 2 ? [2] : [],
+    xs: [200, 220, 170],
+    favor: 'arm',
+    arms: 6,
+    summon: 90,
+    pour: 260,
+    frames: 1500,
+  }),
+  hurl: s => ({
+    map: pick(MAPS, s + 1),
+    fighters: [pick(HERO, s + 1), 'bia', pick(HERO, s)],
+    boxes: s % 3 === 0 ? [1] : [],
+    xs: [200, 260, 150],
+    favor: 'arm',
+    arms: 2,
+    hurl: 45,
+    pour: 300,
+    frames: 1200,
+  }),
+  pull: s => ({
+    map: pick(['elem', 'lab', 'arena'], s),
+    fighters: [pick(HERO, s), 'bia'],
+    xs: [200, 225],
+    favor: 'arm',
+    arms: 1,
+    stick: 100,
+    frames: 1200,
+  }),
+  fight: s => ({
+    map: pick(MAPS, s + 2),
+    fighters: [pick(HERO, s + 2), pick(HERO, s)],
+    xs: [180, 260],
+    favor: 'arm',
+    arms: 5,
+    hurl: 200,
+    immortal: s % 3 !== 0,
+    rate: 0.004,
+    frames: 1500,
+  }),
+  boss: s => ({
+    map: 'bossCave',
+    boss: pick(BOSSES, s),
+    fighters: [pick(HERO, s)],
+    xs: [48],
+    favor: 'arm',
+    arms: 2,
+    frames: 1200,
+  }),
+};
 const only = process.argv[2] ? new RegExp(process.argv[2]) : null;
-Object.entries(PLANS).forEach(([key, plan], k) => {
+const list = [...Object.entries(PLANS).map(p => ['embody-', ...p]), ...Object.entries(ARMED).map(p => ['wield-', ...p])];
+list.forEach(([kind, key, plan], k) => {
   for (let s = 1; s <= SEEDS; s++) {
-    const name = 'embody-' + key + '-' + s;
+    const name = kind + key + '-' + s;
     if (!only || only.test(name)) trace(name, plan(s), 20000 + k * 1000 + s);
   }
 });

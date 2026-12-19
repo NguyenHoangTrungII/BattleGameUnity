@@ -16,7 +16,7 @@ namespace Battle.Client
         public const int MenuHeight = 28;
         public const int Width = BattleView.Width, Height = BattleView.Height + MenuHeight;
 
-        public readonly RectTransform HudLayer, MenuLayer, HelpLayer;
+        public readonly RectTransform HudLayer, MenuLayer, PanelLayer, HelpLayer;
         readonly UnityEngine.Canvas _canvas;
         readonly CanvasScaler _scaler;
         readonly RectTransform _world;
@@ -56,6 +56,8 @@ namespace Battle.Client
             HudLayer.gameObject.AddComponent<UnityEngine.Canvas>();     // canvas riêng: HUD đổi mỗi khung không bắt menu dựng lại
             MenuLayer = Ui.Node(frame, "Menu");
             Ui.Place(MenuLayer, 0, BattleView.Height, Width, MenuHeight);
+            PanelLayer = Ui.Node(frame, "Bảng");
+            Ui.Place(PanelLayer, 0, 0, BattleView.Width, BattleView.Height);
             HelpLayer = Ui.Node(frame, "Hướng dẫn");
             Ui.Place(HelpLayer, 0, 0, BattleView.Width, BattleView.Height);
 

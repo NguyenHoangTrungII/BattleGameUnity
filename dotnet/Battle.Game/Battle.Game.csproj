@@ -4,5 +4,6 @@
   <ItemGroup>
     <ProjectReference Include="../Battle.BossView/Battle.BossView.csproj" />
     <ProjectReference Include="../Battle.BodyView/Battle.BodyView.csproj" />
+    <ProjectReference Include="../Battle.WeaponView/Battle.WeaponView.csproj" />
   </ItemGroup>
 </Project>

@@ -1,6 +1,6 @@
 # Battle — bản Unity
 
-Bản C# của BattleGame: thế giới pixel 480×256 rơi, chảy, cháy, sập được; năm võ sĩ có xương, cơ, máu và bốn chi tự lái được, với năm bộ kỹ năng Đất, Nước, Lửa, Gió, Mộc; bot, tám con boss (đánh hoặc tự lái), và Sandbox. Viết theo ba lớp: **ECS** (trạng thái và cơ chế), **Model** (dữ liệu JSON), **Module** (các engine ráp vào nhau, mỗi engine một package).
+Bản C# của BattleGame: thế giới pixel 480×256 rơi, chảy, cháy, sập được; năm võ sĩ có xương, cơ, máu và bốn chi tự lái được, với năm bộ kỹ năng Đất, Nước, Lửa, Gió, Mộc; vũ khí rèn từ chính đất đá của sân; bot, tám con boss (đánh hoặc tự lái), và Sandbox. Viết theo ba lớp: **ECS** (trạng thái và cơ chế), **Model** (dữ liệu JSON), **Module** (các engine ráp vào nhau, mỗi engine một package).
 
 Bản JavaScript trong thư mục `BattleGame` bên cạnh vẫn giữ nguyên, dùng làm chuẩn để so kết quả từng khung.
 
@@ -30,9 +30,10 @@ Khung Game để 1920×1080 thì hình phóng đúng hai lần, nét nhất.
 | 1–5 | đổi hệ ngay trong trận | 1–0: chọn công cụ |
 | R hoặc Enter | ván mới | dựng lại cảnh |
 | P | dừng / chạy | dừng / chạy · N: chạy từng khung |
+| B | mở, đóng lò rèn (xem [Vũ khí](#vũ-khí)) | như bên |
 | V | đổi lớp xem: tải trọng, nhiệt, gió… | như bên |
 | F5, F9 | lưu, nạp nhanh cả trận | như bên |
-| H hoặc F1 | bảng hướng dẫn theo hệ đang chơi, bấm lần nữa để xem cách lái thân | như bên |
+| H hoặc F1 | bảng hướng dẫn theo hệ đang chơi, bấm tiếp để xem cách lái thân, rồi cách dùng vũ khí | như bên |
 
 Dải menu dưới màn hình đổi chế độ, nhân vật, đối thủ, sân. Bấm trái là tới, bấm phải là lùi.
 
@@ -45,9 +46,29 @@ Mỗi võ sĩ là một cơ thể giải phẫu, nên vết thương cũng thậ
 - Bấm vào vật rời, hoặc giữ G: **nắm**. Vung rồi nhả là ném.
 - Bấm chỗ khác: **phép** của hệ, như trước.
 
-Bảng ở góc trái luôn báo lần bấm tới sẽ là gì. Tab đổi sang luôn tay thật hoặc luôn phép. Chạy nhanh, đá và leo tốn hơi; hụt hơi thì yếu và chậm, đi chậm lại là hồi.
+Bảng ở góc trái luôn báo lần bấm tới sẽ là gì. Tab đổi sang luôn tay thật hoặc luôn phép. Chạy nhanh, đá và leo tốn hơi; hụt hơi thì yếu và chậm, đi chậm lại là hồi. Bị đất đá vùi thì nhảy vài cái là chui lên.
 
 Nút **Thân thật** trên dải menu tắt hết để về võ sĩ hộp như trước, nhanh và nhảy cao hơn; khi đó Q E lại là cỡ vùng tay.
+
+### Vũ khí
+
+Dao, kiếm, thương, rìu, búa, chùy. Mỗi ô nhỏ trên vũ khí là một chất có thật của thế giới, nên chất quyết định nó nặng bao nhiêu, sắc tới đâu, mau mẻ hay dễ gãy.
+
+**Lấy ở đâu.** Phím B hoặc nút **Lò rèn** mở lò rèn, trận tạm dừng trong lúc đó:
+
+- **Rèn**: chọn bản vẽ, chọn chất cho từng phần, vũ khí rơi ra trước mặt. Chất mờ là không hợp; bấm vào thì lò rèn nói vì sao.
+- **Rèn từ đất đá quanh chân**: lấy chính những ô thật trong vòng 14 ô, sân vơi đi đúng chừng ấy. Thiếu chất thì không lấy gì và nói còn thiếu bao nhiêu.
+- **Rèn nhanh**: 12 món làm sẵn.
+- **Đầu ván**: bật để ván nào cũng có sẵn 2, 4 hoặc 6 vũ khí nằm trên sân.
+
+**Cầm và đánh** (cần bật Thân thật):
+
+- Nhặt: đứng cạnh, chỉ vào bất kỳ chỗ nào trên vũ khí rồi **giữ** chuột trái hoặc phải. Tay tự khép vào chuôi. Bấm giữ thêm nút kia lên vũ khí là cầm hai tay. X khoá tay để khỏi giữ chuột.
+- Vung: vũ khí đi theo chuột. Vẩy ngang là chém, đẩy thẳng mũi tới là đâm, búa và chùy thì nện. Quét càng rộng và nhanh càng đau.
+- Ném: nhả chuột đúng lúc đang vung.
+- Mũi nhọn cắm được vào gỗ và đất. Muốn rút thì nắm lấy nó rồi kéo chuột ngược ra sau.
+
+Chém vào thứ cứng thì lưỡi mòn, cán gỗ có thể gãy đôi. Rìu chặt được gỗ và đất. Ô nào mẻ ra cũng rơi trở lại sân. Bot chưa biết dùng vũ khí.
 
 ### Đánh boss và lái boss
 
@@ -71,6 +92,7 @@ Bấm **Lái boss** để đổi vai: bạn cầm boss, nhân vật kia do bot c
 | `Packages/com.battlegame.boss/Resources/Battle/Bosses` | Mỗi boss một file JSON: máu, đòn, luật AI, số cân bằng, chữ |
 | `Packages/com.battlegame.anatomy/Resources/Battle/Body` | Cơ thể: thể hình từng người, xương, khớp, mô, sức cầm |
 | `Packages/com.battlegame.embody/Resources/Battle/Body` | Ai mang thể hình nào, đấm đau cỡ nào, luật chia hai nút chuột |
+| `Packages/com.battlegame.weapons/Resources/Battle/Weapons` | Vũ khí: bản vẽ từng ô, luật của từng vai (lưỡi, cán…), công thức |
 | `Assets` | Để dành cho scene, prefab, hình, âm thanh |
 | `dotnet` | Chạy cùng mã đó bằng .NET, không cần Unity: kiểm thử, đo tốc độ, xuất ảnh, đo cân bằng |
 | `tools/golden-recorder` | Ghi vết mẫu từ bản JavaScript |
@@ -89,11 +111,12 @@ dotnet run -c Release --project Battle.Tests -- MatchTests   chỉ một nhóm
 dotnet run -c Release --project Battle.Tests -- bench        đo tốc độ từng phần
 dotnet run -c Release --project Battle.Preview -- duel 600 tran.png   chạy 600 khung rồi xuất ảnh
 dotnet run -c Release --project Battle.Preview -- duel 300 dam.png --act punch   một động tác của thân: walk run kick climb grab cast crouch lie
+dotnet run -c Release --project Battle.Preview -- duel 110 kiem.png --weapon kiem_sat --act swing   nhặt một vũ khí rồi vung: swing thrust hurl
 dotnet run -c Release --project Battle.Preview -- boss 600 boss.png --boss lo-co-nham-tuong --move kilnDome
 dotnet run -c Release --project Battle.Balance -- 6          bot đấu bot mọi cặp, in tỉ lệ thắng của từng hệ; thêm --body: có thân giải phẫu
 ```
 
-Các lớp `…GoldenTests` phát lại 171 trận ghi từ bản JavaScript (208.530 khung) và so mã băm của toàn bộ trạng thái sau từng khung.
+Các lớp `…GoldenTests` phát lại 181 trận ghi từ bản JavaScript (217.630 khung) và so mã băm của toàn bộ trạng thái sau từng khung.
 
 ## Nếu gặp trục trặc
 
@@ -110,9 +133,9 @@ File ▸ Build Profiles ▸ Windows ▸ Build. Scene Battle đã nằm sẵn tro
 
 ## Tình trạng
 
-- Đã kiểm: 294 bài kiểm thử đạt trên .NET 8 và trên Mono (loại máy ảo Unity Editor dùng). Lớp Unity (`com.battlegame.client`) đã đối chiếu kiểu với mã tham chiếu chính thức của Unity 6000.3, uGUI, Input System 1.19, và chạy trọn một kịch bản 9.100 khung trên một bản giả lập nhỏ của API Unity: đấu, đổi hệ, lái bốn chi, bật tắt thân thật, đánh và lái cả tám boss, menu, dừng, lưu nạp, Sandbox.
-- Dự án đã mở và biên dịch sạch trong Unity 6000.3.29f1. **Bốn package mới của thân giải phẫu (`anatomy`, `embody`, `bodyview`, `game`) thì chưa được mở trong Unity thật.** Có lỗi đỏ trong Console thì gửi nguyên dòng lỗi.
-- Chưa chuyển: vũ khí. Game chưa có âm thanh (bản JS cũng vậy). Kế hoạch ở [MIGRATION.md](docs/MIGRATION.md).
+- Đã kiểm: 348 bài kiểm thử đạt trên .NET 8 và trên Mono (loại máy ảo Unity Editor dùng). Lớp Unity (`com.battlegame.client`) đã đối chiếu kiểu với mã tham chiếu chính thức của Unity 6000.3, uGUI, Input System 1.19, và chạy trọn một kịch bản 9.700 khung trên một bản giả lập nhỏ của API Unity: đấu, đổi hệ, lái bốn chi, lò rèn, nhặt và vung vũ khí, bật tắt thân thật, đánh và lái cả tám boss, menu, dừng, lưu nạp, Sandbox.
+- Cả dự án, kể cả vũ khí và lò rèn, đã mở, biên dịch sạch và vào Play trong Unity 6000.3.29f1 mà Console không báo lỗi. Thấy dòng đỏ trong Console thì gửi nguyên dòng đó.
+- Mọi engine của bản JavaScript đã chuyển xong. Game chưa có âm thanh (bản JS cũng vậy), bot chưa biết dùng vũ khí. Còn lại những gì: [MIGRATION.md](docs/MIGRATION.md).
 
 ## Giấy phép phông chữ
 

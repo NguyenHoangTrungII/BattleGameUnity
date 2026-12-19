@@ -190,9 +190,13 @@ namespace Battle.Embody
         /// <summary>
         /// Giáng một đòn của tay chân hay vật ném lên võ sĩ, boss cũng được. False = không ăn thua (đang miễn nhiễm, đã gục).
         /// </summary>
-        internal bool Land(Entity foe, in Blow blow)
+        internal bool Land(Entity foe, in Blow blow) => (!Embodied.Has(foe) || Embodied.Get(foe).Body.Alive) && LandWounded(foe, blow);
+
+        /// <summary>
+        /// Máu mất, cú hất và choáng của một đòn mà vết thương trên cơ thể đã được tính riêng (lưỡi kiếm đã cắt, búa đã nện).
+        /// </summary>
+        public bool LandWounded(Entity foe, in Blow blow)
         {
-            if (Embodied.Has(foe) && !Embodied.Get(foe).Body.Alive) return false;
             WoundsDone = true;
             bool landed = Actors.Hit(foe, blow);
             WoundsDone = false;

@@ -16,6 +16,8 @@ using Battle.Model;
 using Battle.Modes;
 using Battle.Modules;
 using Battle.View;
+using Battle.Weapons;
+using Battle.Wield;
 
 /// <summary>
 /// Xem trận đấu mà không cần Unity: chạy engine rồi ghi ảnh PNG (hoặc chuỗi khung RGBA + HUD dạng JSON để ghép phim).
@@ -26,7 +28,10 @@ using Battle.View;
 /// cơ thể: --body 0 (võ sĩ hộp như trước)  --act walk|run|punch|kick|climb|grab|cast|crouch|lie (người chơi làm gì bằng cơ thể,
 /// mặc định: đổi luân phiên)
 ///         --cut arm|leg|head (chém đứt một phần của đối thủ ở khung 60)  --x 200 (chỗ người chơi đứng)
+/// vũ khí: --weapon kiem_sat (nằm cạnh người chơi)  --act swing|thrust|hurl (nhặt rồi vung, đâm, ném)  --field 1 (bày đủ mọi món ra sân)
+///         --supply 4 (rải sẵn đầu ván)
 ///   thêm: --arena elem|arena|lab|bossCave  --me thach  --foe viem|lam|thach|phong|diep|bot3|dummy  --layer 0..4  --seed 7
+///   --close 3: chỉ lấy khoảng 80 × 64 ô quanh người chơi, phóng to thêm 3 lần
 ///   nhiều ảnh: --every 12 ghi thêm ảnh tran.1.png, tran.2.png… mỗi 12 khung trong --last 60 khung cuối
 ///   ghép phim: --frames phim.rgba (960×512, 4 byte mỗi điểm) --hud phim.jsonl (mỗi dòng là danh sách hộp và chữ của một khung)
 /// </summary>
@@ -47,8 +52,7 @@ static class Program
         string Opt(string k, string d) => opt.TryGetValue(k, out string v) ? v : d;
         string Content(string package) => Path.GetFullPath(Path.Combine(Here(), "../../Packages", package, "Resources/Battle"));
         Engine e = FullGame.Create(new DirectoryContentSource(Content("com.battlegame.model"), Content("com.battlegame.boss"),
-            Content("com.battlegame.anatomy"),
-            Content("com.battlegame.embody")));
+            Content("com.battlegame.anatomy"), Content("com.battlegame.embody"), Content("com.battlegame.weapons")));
         var embody = e.World.Resource<EmbodyWorld>();
         if (Opt("body", "1") == "0") embody.Mode = AttachMode.Nobody;
         var bosses = e.World.Resource<BossWorld>();
@@ -72,6 +76,8 @@ static class Program
         if (s.Foe == DuelFoe.Bot) s.Bot = foe;
         s.Arena = s.BotArena = Opt("arena", a[0] == "bots" ? "arena" : "elem");
         s.Scene = Opt("arena", "range");
+        var arms = e.World.Resource<WieldWorld>();
+        arms.Supply = int.Parse(Opt("supply", "0"));
         match.Start();
         Entity boss = bosses.Bosses.Count > 0 ? bosses.Bosses[0] : Entity.None;
         var actors = e.World.Resource<ActorWorld>();
@@ -85,8 +91,11 @@ static class Program
             actors.Bodies.Get(match.Player).X = double.Parse(opt["x"], CultureInfo.InvariantCulture);
             match.StandOnGround(match.Player);
         }
+        WeaponCatalog forge = arms.Weapons.Catalog;
+        if (opt.ContainsKey("weapon")) arms.LayAt(forge.Recipe(opt["weapon"]), actors.Bodies.Get(match.Player).Cx + 6, 120);
+        for (int k = 0; opt.ContainsKey("field") && k < forge.Recipes.Length; k++) arms.LayAt(forge.Recipes[k], 60 + k * 32, 120);
         var pilot = new Pilot(el, match, view);
-        var limbs = new BodyPilot(embody, match, view, Opt("act", ""));
+        var limbs = new BodyPilot(embody, arms, match, view, Opt("act", ""));
         loop.BeforeTick += () => {
             if (embody.Mode == AttachMode.Nobody) pilot.Drive(); else limbs.Drive();
         };
@@ -94,6 +103,11 @@ static class Program
         using FileStream raw = opt.ContainsKey("frames") ? File.Create(opt["frames"]) : null;
         using StreamWriter hud = opt.ContainsKey("hud") ? new StreamWriter(opt["hud"]) : null;
         var buffer = new byte[view.Canvas.Pixels.Length * 4];
+        Canvas Shot()
+        {
+            int k = int.Parse(Opt("close", "0"));
+            return k < 1 || match.Player.IsNone ? view.Canvas : Close(view.Canvas, actors.Bodies.Get(match.Player), k);
+        }
         for (int f = 0; f < frames; f++)
         {
             if (opt.ContainsKey("cut") && f == 60) Cut(embody, match, opt["cut"]);
@@ -104,7 +118,7 @@ static class Program
             {
                 view.Draw();
                 string path = Path.ChangeExtension(a[2], "." + (last - (frames - 1 - f)) / every + ".png");
-                Png(path, view.Canvas);
+                Png(path, Shot());
                 File.WriteAllText(Path.ChangeExtension(path, ".hud.json"), HudJson(view.Hud));
             }
             if (raw == null && f < frames - 1)
@@ -120,7 +134,7 @@ static class Program
                 hud?.WriteLine(HudJson(view.Hud));
             }
         }
-        Png(a[2], view.Canvas);
+        Png(a[2], Shot());
         hud?.Flush();
         if (hud == null) File.WriteAllText(Path.ChangeExtension(a[2], ".hud.json"), HudJson(view.Hud));
         Console.WriteLine($"{frames} khung · {view.SimulationMs:F2} ms/khung · {match.Banner}");
@@ -147,6 +161,7 @@ static class Program
     {
         static readonly string[] Acts = { "walk", "punch", "cast", "climb", "grab", "run", "kick", "crouch" };
         readonly EmbodyWorld _w;
+        readonly WieldWorld _arms;
         readonly Match _m;
         readonly BattleView _v;
         readonly string _act;
@@ -155,12 +170,43 @@ static class Program
         double _x = 240, _y = 150;
         int _f;
 
-        public BodyPilot(EmbodyWorld w, Match m, BattleView v, string act)
+        public BodyPilot(EmbodyWorld w, WieldWorld arms, Match m, BattleView v, string act)
         {
             _w = w;
+            _arms = arms;
             _m = m;
             _v = v;
             _act = act;
+        }
+
+        /// <summary>Chưa có gì trong tay thì tới nhặt món gần nhất; có rồi thì vung, đâm hay ném về phía đối thủ.</summary>
+        BodyKey Arm(string act, Entity me, LivingBody b, int dir, double gap, int f, out double x, out double y)
+        {
+            BodyKey Toward(double far) => far < 0 ? BodyKey.Left : BodyKey.Right;
+            x = b.X + dir * 10;
+            y = b.Y;
+            if (_arms.InHand(me, Side.Front) == null && _arms.InHand(me, Side.Back) == null)
+            {
+                Weapon near = null;
+                foreach (Weapon w in _arms.Weapons.All)
+                    if (w.Holder.IsNone && (near == null || Math.Abs(w.X - b.X) < Math.Abs(near.X - b.X))) near = w;
+                if (near == null) return BodyKey.None;
+                near.ToWorld(near.Front.Lx, near.Front.Ly, out x, out y);
+                y -= .3;
+                return Math.Abs(x - b.X) > 7 ? Toward(x - b.X) : f % 80 < 4 ? BodyKey.None : BodyKey.FrontHand;
+            }
+            BodyKey want = Math.Abs(gap) > 17 ? Toward(gap) : BodyKey.None;
+            double k = f % 24 / 24.0;
+            if (act == "thrust")
+            {
+                x = b.X + dir * (3 + 15 * Math.Abs(Math.Sin(k * Math.PI * 2)));
+                y = b.Y - 3;
+                return want | BodyKey.FrontHand;
+            }
+            double a = -1.9 + Math.Min(1, k * 1.8) * 2.9;               // từ sau đầu bổ xuống trước mặt
+            x = b.X + Math.Cos(a) * 14 * dir;
+            y = b.Y - 4 + Math.Sin(a) * 14;
+            return act == "hurl" && f % 24 == 9 ? want : want | BodyKey.FrontHand;
         }
 
         public void Drive()
@@ -224,6 +270,11 @@ static class Program
                         want = t > 8 && t < 52 ? BodyKey.Grab : BodyKey.None;
                         x = t < 34 ? b.X + dir * 5 : t < 44 ? shoulder.Wx - dir * 6 : shoulder.Wx + dir * 14;
                         y = t < 34 ? b.Y + 19 : shoulder.Wy - 2;
+                        break;
+                    case "swing":
+                    case "thrust":
+                    case "hurl":
+                        want = Arm(act, p, b, dir, gap, f, out x, out y);
                         break;
                     default:
                         x = o.Cx;
@@ -379,6 +430,18 @@ static class Program
             s.Append($"[{N(t.X)},{N(t.Y)},\"{text}\",{N(t.Size)},{t.Rgb},{(int)t.Font},{t.Align},{N(t.Alpha)},{(t.Middle ? 1 : 0)}]");
         }
         return s.Append("]}").ToString();
+    }
+
+    /// <summary>Khoảng quanh một người, phóng to từng điểm ảnh.</summary>
+    static Canvas Close(Canvas from, in Body at, int k)
+    {
+        const int W = 160, H = 128;
+        var to = new Canvas(W * k, H * k, 1);
+        int x0 = Math.Clamp((int)(at.Cx * BattleView.Zoom) - W / 2, 0, from.W - W);
+        int y0 = Math.Clamp((int)(at.Cy * BattleView.Zoom) - H / 2, 0, from.H - H);
+        for (int y = 0; y < to.H; y++)
+            for (int x = 0; x < to.W; x++) to.Pixels[y * to.W + x] = from.Pixels[(y0 + y / k) * from.W + x0 + x / k];
+        return to;
     }
 
     static void Png(string file, Canvas c)

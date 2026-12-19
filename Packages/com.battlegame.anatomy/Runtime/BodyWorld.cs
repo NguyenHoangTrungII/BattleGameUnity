@@ -218,13 +218,23 @@ namespace Battle.Anatomy
             int kind = -1, at = 0;
             if (!s.Reading && o != null && o.Kind.Alive(o))
             {
-                kind = o.Kind.Priority;
-                at = o is RigidPiece r ? Pieces.FindAll(x => !x.Dead).IndexOf(r) : o is Clump c ? Clumps.FindAll(x => !x.Dead).IndexOf(c)
-                    : Bodies.IndexOf((LivingBody)o);
+                kind = o.Kind.Code;
+                at = o.Kind.IndexOf(this, o);
             }
             s.I32(ref kind, label + ".kind");
             s.I32(ref at, label + ".at");
-            if (s.Reading) o = kind < 0 ? null : Holdables.Find(x => x.Priority == kind).At(this, at);
+            if (s.Reading) o = kind < 0 ? null : Holdables.Find(x => x.Code == kind).At(this, at);
+        }
+
+        /// <summary>
+        /// Phần "đang ở trong tay ai" của một vật do module khác giữ (vũ khí…). Gọi sau khi <see cref="Sync"/> đã dựng xong mọi cơ thể.
+        /// </summary>
+        public void SyncCarry(StateSync s, IHoldable o)
+        {
+            o.Carry = s.Maybe(o.Carry, x => x.Sync(s, this), "carry");
+            LivingBody holder = o.HeldBy;
+            Ref(s, ref holder, "heldBy");
+            o.HeldBy = holder;
         }
 
         // ------------------------------------------------------------------------------------------------ tác động từ ngoài
@@ -289,6 +299,10 @@ namespace Battle.Anatomy
         /// <summary>Tay còn dùng được: vai chưa đứt, cổ tay chưa liệt, bàn tay còn mô và cả cánh tay còn đỡ được ít nhất 20 %.</summary>
         public bool ArmUsable(LivingBody b, Side side) => Hands.Usable(b, side);
         public Point Palm(LivingBody b, Side side) => Hands.Palm(b, side);
+        /// <summary>Cánh tay còn đỡ được bao nhiêu so với lúc lành, 0..1.</summary>
+        public double ArmSupport(LivingBody b, Side side) => Skeleton.ArmSupport(b, side);
+        /// <summary>Đang nắm một vật kẹt cứng mà người đi ra quá tầm tay thì tuột. Gọi mỗi khung; true = vừa tuột.</summary>
+        public bool SlipOff(LivingBody b, IHoldable o, double dt) => Drag.SlipOff(b, o, dt);
         /// <summary>Tay với tới điểm này không; đứng thì được khuỵu và nghiêng người.</summary>
         public bool CanReach(LivingBody b, Side side, double x, double y, double pad) => Hands.CanReach(b, side, x, y, pad);
         /// <summary>Từ vai tới lòng bàn tay khi duỗi thẳng.</summary>

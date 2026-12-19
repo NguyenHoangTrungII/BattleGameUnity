@@ -2,7 +2,7 @@
   "name": "com.battlegame.tests",
   "version": "0.1.0",
   "displayName": "Battle Tests",
-  "description": "Bộ kiểm thử dùng chung cho Unity Test Runner và dotnet, gồm các vết so từng khung với bản JavaScript: đấu năm hệ, đánh tám boss, cơ thể giải phẫu.",
+  "description": "Bộ kiểm thử dùng chung cho Unity Test Runner và dotnet, gồm các vết so từng khung với bản JavaScript: đấu năm hệ, đánh tám boss, cơ thể giải phẫu, vũ khí.",
   "unity": "6000.0",
   "dependencies": {
     "com.battlegame.core": "0.1.0",
@@ -17,6 +17,9 @@
     "com.battlegame.anatomy": "0.1.0",
     "com.battlegame.embody": "0.1.0",
     "com.battlegame.bodyview": "0.1.0",
+    "com.battlegame.weapons": "0.1.0",
+    "com.battlegame.wield": "0.1.0",
+    "com.battlegame.weaponview": "0.1.0",
     "com.battlegame.game": "0.1.0",
     "com.unity.test-framework": "1.4.5"
   }

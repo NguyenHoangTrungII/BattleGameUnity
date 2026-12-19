@@ -22,12 +22,7 @@ namespace Battle.Anatomy
             double max = _w.Hands.PullForce(cap, carry.GripQ);
             double hoist = cap * BodyWorld.Gravity * (0.25 + 0.75 * carry.GripQ);
             double stretch = Stretch(b, o, two ? 2 : 1, out double ex, out double ey);
-            carry.StretchT = stretch > _w.Def.Grasp.SlipStretch ? carry.StretchT + dt : 0;
-            if (carry.StretchT > 0.15)
-            {
-                _w.Grasp.ReleaseObject(b, o, false);                    // vật ở quá xa tầm tay quá lâu: tuột
-                return;
-            }
+            if (Slips(b, o, stretch, dt)) return;
             Placement at = o.Kind.Where(o);
             double spring = max / 3.0;
             double damping = 2.0 * Sqrt(spring * Max(0.5, ph.MassKg)) * 0.9;
@@ -51,6 +46,18 @@ namespace Battle.Anatomy
             carry.Vx = now.Vx;
             carry.Vy = now.Vy;
         }
+
+        /// <summary>Vật ở quá xa tầm tay quá lâu: tuột tay.</summary>
+        bool Slips(LivingBody b, IHoldable o, double stretch, double dt)
+        {
+            o.Carry.StretchT = stretch > _w.Def.Grasp.SlipStretch ? o.Carry.StretchT + dt : 0;
+            if (!(o.Carry.StretchT > 0.15)) return false;
+            _w.Grasp.ReleaseObject(b, o, false);
+            return true;
+        }
+
+        /// <summary>Vật kẹt cứng một chỗ, không kéo theo được: người đi ra quá xa thì tuột tay. True = đã tuột.</summary>
+        public bool SlipOff(LivingBody b, IHoldable o, double dt) => Slips(b, o, Stretch(b, o, 1, out _, out _), dt);
 
         /// <summary>Chỗ nắm còn cách chỗ tay muốn bao xa (trung bình các tay), và tay nào bị kéo quá tầm nhất là bao nhiêu.</summary>
         double Stretch(LivingBody b, IHoldable o, int hands, out double ex, out double ey)

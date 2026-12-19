@@ -1,0 +1,11 @@
+{
+  "name": "com.battlegame.weapons",
+  "version": "0.1.0",
+  "displayName": "Battle Weapons",
+  "description": "Vũ khí vi điểm ảnh làm từ chất của thế giới: rèn, bay, cắm, vung, mòn, gãy. Chạy một mình được, không biết gì về võ sĩ hay bàn tay.",
+  "unity": "6000.0",
+  "dependencies": {
+    "com.battlegame.core": "0.1.0",
+    "com.battlegame.model": "0.1.0"
+  }
+}

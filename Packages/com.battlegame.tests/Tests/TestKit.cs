@@ -13,6 +13,7 @@ using Battle.Matter;
 using Battle.Model;
 using Battle.Modes;
 using Battle.Modules;
+using Battle.Weapons;
 
 namespace Battle.Tests
 {
@@ -32,7 +33,8 @@ namespace Battle.Tests
             Path.Combine(Root, "Packages", "com.battlegame.model", "Resources", "Battle"),
             Path.Combine(Root, "Packages", "com.battlegame.boss", "Resources", "Battle"),
             Path.Combine(Root, "Packages", "com.battlegame.anatomy", "Resources", "Battle"),
-            Path.Combine(Root, "Packages", "com.battlegame.embody", "Resources", "Battle")
+            Path.Combine(Root, "Packages", "com.battlegame.embody", "Resources", "Battle"),
+            Path.Combine(Root, "Packages", "com.battlegame.weapons", "Resources", "Battle")
         };
 
         static readonly string[] FrozenContent = { Path.Combine(Root, "dotnet", "golden", "content") };
@@ -60,6 +62,12 @@ namespace Battle.Tests
         /// <summary>Số liệu gắn thân, nạp bằng đúng bản dữ liệu game mà engine sẽ dùng.</summary>
         public static EmbodyDef LoadEmbody(GameModel model, Func<string, string, string> edit = null) => EmbodyDef.Load(Live(edit), model);
         public static EmbodyDef LoadFrozenEmbody(GameModel model) => EmbodyDef.Load(new DirectoryContentSource(FrozenContent), model);
+
+        public static WeaponCatalog LoadWeapons(Func<string, string, string> edit = null) =>
+            WeaponCatalog.Load(Live(edit), LoadModel(edit));
+
+        public static WeaponCatalog LoadFrozenWeapons(GameModel model) =>
+            WeaponCatalog.Load(new DirectoryContentSource(FrozenContent), model);
 
         /// <summary>
         /// Nội dung đóng băng đúng lúc ghi các vết mẫu. Nhờ vậy cân bằng lại số trong game không làm đỏ GoldenTests: chúng chỉ canh mã.

@@ -12,7 +12,10 @@ using Battle.Matter;
 using Battle.Model;
 using Battle.Modes;
 using Battle.Modules;
+using Battle.Numerics;
 using Battle.State;
+using Battle.Weapons;
+using Battle.Wield;
 using NUnit.Framework;
 
 namespace Battle.Tests
@@ -49,6 +52,8 @@ namespace Battle.Tests
         public readonly Fighter[] Fighters;
         public readonly uint[] StartHash;
         public readonly Frame[] Frames;
+        /// <summary>Trận có vũ khí: trạng thái thêm hai phần.</summary>
+        public bool Armed => Name.StartsWith("wield-");
 
         public EmbodyTrace(Stream gz)
         {
@@ -77,7 +82,7 @@ namespace Battle.Tests
                 Fighters[k] = f;
             }
             Frames = new Frame[r.I32()];
-            int hashes = !detail ? 1 : Boss == "" ? 22 : 23;
+            int hashes = !detail ? 1 : 22 + (Armed ? 2 : 0) + (Boss == "" ? 0 : 1);
             StartHash = Hashes(r, hashes);
             for (int k = 0; k < Frames.Length; k++) Frames[k] = ReadFrame(r, hashes);
         }
@@ -115,22 +120,26 @@ namespace Battle.Tests
     }
 
     /// <summary>
-    /// So trận có thân giải phẫu với bản JS: cơ thể đi, ngã, leo, đấm, đá, bốc đất ném nhau giữa lưới pixel đang đổ vỡ, hai nút
-    /// chuột chia cho tay thật và phép. Trận dựng lại từ đầu; sau từng khung mọi ô lưới, võ sĩ, vi điểm ảnh của thân và trí nhớ
-    /// của trọng tài phải giống hệt.
+    /// So trận có thân giải phẫu với bản JS: cơ thể đi, ngã, leo, đấm, đá, bốc đất ném nhau giữa lưới pixel đang đổ vỡ, hai nút chuột chia
+    /// cho tay thật và phép; và những trận có vũ khí nằm trên sân để nhặt, vung, ném, rút. Trận dựng lại từ đầu; sau từng khung mọi ô
+    /// lưới, võ sĩ, vi điểm ảnh của thân và của vũ khí, và trí nhớ của trọng tài phải giống hệt.
     /// </summary>
     public class EmbodyGoldenTests
     {
         static readonly string[] Keys = { "viem", "lam", "thach", "phong", "diep", "bia" };
         static BossCatalog _bosses;
         static EmbodyDef _def;
+        static WeaponCatalog _weapons;
 
         public static IEnumerable<string> Names()
         {
             if (!Directory.Exists(TestKit.GoldenFolder)) yield break;
-            string[] files = Directory.GetFiles(TestKit.GoldenFolder, "embody-*.trace.gz");
-            Array.Sort(files, StringComparer.Ordinal);
-            foreach (string f in files) yield return Path.GetFileName(f).Replace(".trace.gz", "");
+            foreach (string kind in new[] { "embody-*.trace.gz", "wield-*.trace.gz" })
+            {
+                string[] files = Directory.GetFiles(TestKit.GoldenFolder, kind);
+                Array.Sort(files, StringComparer.Ordinal);
+                foreach (string f in files) yield return Path.GetFileName(f).Replace(".trace.gz", "");
+            }
         }
 
         public static EmbodyTrace Read(string name)
@@ -143,7 +152,10 @@ namespace Battle.Tests
         {
             _bosses = _bosses ?? TestKit.LoadFrozenBosses();
             _def = _def ?? TestKit.LoadFrozenEmbody(_bosses.Model);
-            Engine e = BattleEngine.Create(_bosses.Model, new BossModule(_bosses), new BossFightModule(), new EmbodyModule(_def));
+            _weapons = _weapons ?? TestKit.LoadFrozenWeapons(_bosses.Model);
+            var modules = new List<IEngineModule> { new BossModule(_bosses), new BossFightModule(), new EmbodyModule(_def) };
+            if (t.Armed) modules.Add(new WieldModule(_weapons));
+            Engine e = BattleEngine.Create(_bosses.Model, modules.ToArray());
             e.World.Resource<MatterWorld>().Random.State = t.Seed;
             e.World.Resource<MatterWorld>().Fx.Enabled = false;
             var match = e.World.Resource<Match>();
@@ -178,6 +190,9 @@ namespace Battle.Tests
             var replay = new GoldenReplay(e);
             replay.Extra.Add(("bodies", w => embody.Anatomy.Sync(new StateSync(w))));
             replay.Extra.Add(("embody", w => Write(w, e, embody)));
+            if (t.Armed)
+                foreach (IStateSection s in e.Sections)
+                    if (s.Name == "weapons" || s.Name == "wield") replay.Extra.Add((s.Name == "wield" ? "carry" : s.Name, s.Write));
             if (t.Boss != "")
             {
                 var bosses = e.World.Resource<BossWorld>();
@@ -195,13 +210,51 @@ namespace Battle.Tests
             else match.StandOnGround(actors.Spawn(def, f.X, f.Face, f.Team, f.Slot, immortal: f.Immortal));
         }
 
-        static readonly byte[] Pours = { Mat.Gravel, Mat.Dirt, Mat.Mud };
+        static readonly byte[] Pours = { Mat.Gravel, Mat.Dirt, Mat.Mud, Mat.Wood, Mat.Stone, Mat.Iron };
         static readonly Element[] Blows = { Element.Neutral, Element.Earth, Element.Water, Element.Fire, Element.Wind };
 
-        /// <summary>Cùng thứ tự với OPS trong tools/golden-recorder/record-embody.js.</summary>
-        static void Apply(ActorWorld a, in EmbodyTrace.Op o)
+        /// <summary>Một người ném một vũ khí vào người chơi.</summary>
+        static void Hurl(ActorWorld a, WieldWorld arms, Entity by, double value)
         {
+            Body me = a.Bodies.Get(a.Characters[0]);
+            Body from = a.Bodies.Get(by);
+            int whole = DMath.Floor(value);
+            int dir = me.Cx >= from.Cx ? 1 : -1;
+            double off = value - whole;
+            double speed = whole % 1000;
+            double x = from.X + from.W / 2 + dir * 8;
+            double y = from.Y + 5;
+            double ang = DMath.Atan2(me.Y + me.H / 2 - y, me.X + me.W / 2 - x) + (off - .5) * .5;
+            Weapon w = arms.Weapons.Forge(arms.Weapons.Catalog.Recipes[whole / 1000], x, y, ang);
+            arms.Weapons.Throw(w, DMath.Cos(ang) * speed, DMath.Sin(ang) * speed, (off - .5) * 18, by);
+        }
+
+        /// <summary>Cùng thứ tự với OPS trong tools/golden-recorder/record-embody.js.</summary>
+        static void Apply(Engine engine, ActorWorld a, in EmbodyTrace.Op o)
+        {
+            if (o.Kind == 6 || o.Kind > 7)                              // các việc này không của riêng ai: Fighter là số thứ tự công thức
+            {
+                var arms = engine.World.Resource<WieldWorld>();
+                WeaponRecipe recipe = arms.Weapons.Catalog.Recipes[o.Fighter];
+                Body by = a.Bodies.Get(a.Characters[0]);
+                double x = by.X + by.W / 2 + o.Value;
+                if (o.Kind == 6) arms.LayAt(recipe, o.Value);
+                else if (o.Kind == 8) arms.Weapons.Forge(recipe, x, by.Y - 8);
+                else if (o.Kind == 10)
+                {
+                    double down = Math.PI / 2 + o.Value * .04;
+                    Weapon w = arms.Weapons.Forge(recipe, x, by.Y + 2, down);
+                    arms.Weapons.Throw(w, DMath.Cos(down) * 210, DMath.Sin(down) * 210, 0, a.Characters[0]);
+                }
+                else arms.Weapons.ForgeFromWorld(recipe.Plan, recipe.Slots, x, by.Y + by.H, 14, out _);
+                return;
+            }
             Entity e = a.Characters[o.Fighter];
+            if (o.Kind == 7)
+            {
+                Hurl(a, engine.World.Resource<WieldWorld>(), e, o.Value);
+                return;
+            }
             if (o.Kind == 0) a.Hit(e, new Blow(9, Blows[(int)Math.Abs(o.Value) % 10], o.Value < 0 ? -160 : 160, -70, .25));
             else if (o.Kind == 1) a.Bodies.Get(e).X += o.Value;
             else if (o.Kind == 2) a.Apply(e, Status.Entangled, o.Value);
@@ -225,7 +278,7 @@ namespace Battle.Tests
         {
             var actors = e.World.Resource<ActorWorld>();
             var elements = e.World.Resource<ElementsWorld>();
-            foreach (EmbodyTrace.Op o in f.Ops) Apply(actors, o);
+            foreach (EmbodyTrace.Op o in f.Ops) Apply(e, actors, o);
             if (f.Moves < 0) return;
             Entity me = actors.Characters[0];
             ref PlayerInput i = ref elements.Inputs.Get(me);

@@ -31,6 +31,7 @@ for (const e in ENUMS)
 let bodies = [],
   pieces = [],
   clumps = [],
+  weapons = [],
   matOf = k => k;
 const bodyRef = b => (b ? bodies.indexOf(b) : -1);
 const holdRef = (w, o, l) => {
@@ -39,6 +40,9 @@ const holdRef = (w, o, l) => {
   if (o && o._matter) {
     at = clumps.indexOf(o);
     if (at >= 0) kind = 0;
+  } else if (o && o.strikePts) {
+    if (!o.dead && o.live >= 2) kind = 4;
+    at = weapons.indexOf(o);
   } else if (o && o.parts) {
     if (o.alive) {
       kind = 3;
@@ -616,11 +620,12 @@ S.LivingBody = (w, o) => {
   w.i32(bodyRef(o.heldBy), 'heldBy');
 };
 
-/** Ghi mọi cơ thể và vật rời. src: { bodies, pieces, clumps, worldFrame, mat: khoá chất → mã } */
+/** Ghi mọi cơ thể và vật rời. src: { bodies, pieces, clumps, weapons, worldFrame, mat: khoá chất → mã } */
 function write(w, src) {
   bodies = src.bodies;
   pieces = src.pieces.filter(r => !r.dead);
   clumps = src.clumps.filter(c => !c.dead);
+  weapons = src.weapons || [];
   matOf = src.mat;
   w.i32(src.worldFrame, 'worldFrame');
   w.i32(bodies.length, 'bodies#');
@@ -635,6 +640,13 @@ function write(w, src) {
   for (const r of pieces) w.in('piece', () => S.RigidPiece(w, r));
   for (const c of clumps) w.in('clump', () => S.Clump(w, c));
 }
+/** Phần "đang ở trong tay ai" của từng vũ khí. Gọi ngay sau write. */
+function writeCarries(w) {
+  for (const o of weapons) {
+    maybe(w, o._carry, 'carry', x => S.Carry(w, x));
+    w.i32(bodyRef(o.heldBy), 'heldBy');
+  }
+}
 /** Bản JS chỉ tạo phần cầm nắm khi có người lái tay; tạo sẵn ngay lúc sinh để hai bản ghi giống nhau (không đổi hành vi). */
 function prepare(b) {
   b.grasp = {
@@ -648,4 +660,4 @@ function prepare(b) {
   };
   return b;
 }
-module.exports = { write, prepare };
+module.exports = { write, writeCarries, prepare };

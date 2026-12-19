@@ -20,6 +20,8 @@ namespace Battle.Tests
     {
         static GameModel _model;
         static GameModel Frozen => _model = _model ?? TestKit.LoadFrozenModel();
+        /// <summary>Những vết có định dạng riêng, đọc ở BossGoldenTests, BodyGoldenTests, EmbodyGoldenTests và WeaponGoldenTests.</summary>
+        static readonly string[] OwnReaders = { "boss-", "body-", "embody-", "wield-", "weapon-" };
 
         public static IEnumerable<string> Names()
         {
@@ -29,7 +31,7 @@ namespace Battle.Tests
             foreach (string f in files)
             {
                 string name = Path.GetFileName(f).Replace(".trace.gz", "");
-                if (!name.StartsWith("boss-") && !name.StartsWith("body-") && !name.StartsWith("embody-")) yield return name;
+                if (Array.TrueForAll(OwnReaders, p => !name.StartsWith(p))) yield return name;
             }
         }
 

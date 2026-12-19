@@ -29,6 +29,7 @@ namespace Battle.Client
         readonly BattleView _view;
         readonly Stage _stage;
         readonly IDevices _devices;
+        readonly ForgePanel _forge;
         readonly HandCommands _commands;
         readonly ElementsWorld _elements;
         readonly BossWorld _bosses;
@@ -46,12 +47,13 @@ namespace Battle.Client
         public int HelpPage { get; private set; }
         public int ToolIndex;
 
-        public PlayerController(BattleGame game, BattleView view, Stage stage, IDevices devices)
+        public PlayerController(BattleGame game, BattleView view, Stage stage, IDevices devices, ForgePanel forge)
         {
             _game = game;
             _view = view;
             _stage = stage;
             _devices = devices;
+            _forge = forge;
             _commands = game.Engine.World.Resource<HandCommands>();
             _elements = game.Engine.World.Resource<ElementsWorld>();
             _bosses = game.Engine.World.Resource<BossWorld>();
@@ -73,9 +75,10 @@ namespace Battle.Client
         }
 
         /// <summary>
-        /// Trang 1: chiêu của hệ, boss hay sandbox. Trang 2: cách lái thân thật, khi người chơi đang lái một võ sĩ có thân.
+        /// Trang 1: chiêu của hệ, boss hay sandbox. Người chơi đang lái một võ sĩ có thân thì thêm trang 2: cách lái thân thật, và trang 3:
+        /// vũ khí.
         /// </summary>
-        public int HelpPages => RealBodies && (Setup.Mode == MatchMode.Duel || Setup.Mode == MatchMode.Boss && !Setup.PilotBoss) ? 2 : 1;
+        public int HelpPages => RealBodies && (Setup.Mode == MatchMode.Duel || Setup.Mode == MatchMode.Boss && !Setup.PilotBoss) ? 3 : 1;
         MatchSetup Setup => _game.Match.Setup;
 
         /// <summary>Lật trang hướng dẫn; qua trang cuối thì đóng lại.</summary>
@@ -84,12 +87,13 @@ namespace Battle.Client
         // ---------------------------------------------------------------- mỗi khung hình
         public void ReadDevices()
         {
-            _view.PointerInside = _stage.ToWorld(_devices.Pointer, out double x, out double y);
+            _view.PointerInside = _stage.ToWorld(_devices.Pointer, out double x, out double y) && !_forge.Covers(x, y);
             _view.PointerX = x;
             _view.PointerY = y;
 
             if (_devices.Pressed(GameKey.Help)) TurnHelp(1);
             if (HelpPage > HelpPages) HelpPage = HelpPages;             // vừa đổi chế độ hay tắt thân thật
+            if (_devices.Pressed(GameKey.Forge)) _forge.Toggle();
             if (_devices.Pressed(GameKey.Layer)) _view.NextLayer();
             if (_devices.Pressed(GameKey.QuickSave)) _quickSave = _game.Engine.Save();
             if (_devices.Pressed(GameKey.QuickLoad) && _quickSave != null)

@@ -16,6 +16,8 @@ namespace Battle.Anatomy
         public override double SlideFriction => 0.8;
         public override int Count(BodyWorld w) => w.Pieces.Count;
         public override IHoldable At(BodyWorld w, int index) => w.Pieces[index];
+        public override int IndexOf(BodyWorld w, IHoldable o) => w.Pieces.FindAll(x => !x.Dead).IndexOf((RigidPiece)o);
+        public override double Dens(IHoldable o) => ((RigidPiece)o).Dens;
         public override bool Alive(IHoldable o) => !((RigidPiece)o).Dead && ((RigidPiece)o).LiveCount >= 2;
 
         public override HoldPhys Phys(BodyWorld w, IHoldable o)

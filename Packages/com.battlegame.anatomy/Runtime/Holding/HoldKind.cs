@@ -13,13 +13,21 @@ namespace Battle.Anatomy
     {
         /// <summary>Hai vật gần tay như nhau thì loại có số nhỏ được chọn trước.</summary>
         public abstract int Priority { get; }
+        /// <summary>Số hiệu của loại này trong bản chụp, không loại nào trùng loại nào.</summary>
+        public virtual int Code => Priority;
         /// <summary>Chỉ nắm được bằng phím nắm, để bấm đấm không thành túm.</summary>
         public virtual bool NeedsGrabKey => false;
         public virtual bool CanLift => true;
         public virtual double SlideFriction => 0.7;
+        /// <summary>Con trỏ cách vật tối đa chừng này ô thì bấm vẫn nắm trúng.</summary>
+        public virtual double GripRadius => 4.2;
+        /// <summary>Cầm hai tay thì đưa vật ra bao nhiêu phần quãng đường từ vai tới con trỏ.</summary>
+        public virtual double Extend => 0.72;
 
         public abstract int Count(BodyWorld w);
         public abstract IHoldable At(BodyWorld w, int index);
+        /// <summary>Số thứ tự để ghi vào bản chụp: khi nạp lại, <see cref="At"/> với số này phải ra đúng vật đó.</summary>
+        public abstract int IndexOf(BodyWorld w, IHoldable o);
         public abstract bool Alive(IHoldable o);
         public abstract HoldPhys Phys(BodyWorld w, IHoldable o);
         public abstract Placement Where(IHoldable o);
@@ -37,7 +45,28 @@ namespace Battle.Anatomy
         public abstract double HalfWidth(IHoldable o);
         /// <summary>Tay thứ hai nắm vào đâu khi tay kia đã cầm. null = ngay chỗ đang chạm.</summary>
         public virtual LocalPoint? SecondGrip(BodyWorld w, IHoldable o, Side side) => null;
+        /// <summary>Một ô thế giới bằng bao nhiêu đơn vị trong toạ độ riêng của vật.</summary>
+        public virtual double Dens(IHoldable o) => 1;
+        /// <summary>Hai bàn tay cách nhau bao nhiêu khi cùng cầm.</summary>
+        public virtual double HandSpan(BodyWorld w, IHoldable o) => Phys(w, o).Span;
+        /// <summary>Con trỏ cách vật bao xa. Vật dài thì nên tính tới phần gần nhất của nó chứ không phải tới chỗ nắm.</summary>
+        public virtual double Distance(IHoldable o, double x, double y, Point grip) => Hypot(grip.X - x, grip.Y - y);
         public abstract string NameOf(BodyWorld w, IHoldable o);
+
+        // ---- những lúc module của vật cần biết; mặc định không làm gì
+        /// <summary>Vật đang kẹt cứng trong thế giới (cắm vào tường): tay ở nguyên chỗ nắm và giật nó ra bằng <see cref="Tug"/>.</summary>
+        public virtual bool Stuck(IHoldable o) => false;
+        public virtual void Tug(BodyWorld w, LivingBody b, IHoldable o, int moveDir, double dt) { }
+        /// <summary>Một bàn tay vừa đặt lên vật · vừa rời ra.</summary>
+        public virtual void HandOn(LivingBody b, IHoldable o, Side side) { }
+        public virtual void HandOff(LivingBody b, IHoldable o, Side side) { }
+        /// <summary>Vật chưa ai cầm vừa được cầm lên · không còn tay nào giữ nữa (thrown = ném hẳn, không phải đánh rơi).</summary>
+        public virtual void PickedUp(LivingBody b, IHoldable o) { }
+        public virtual void Released(LivingBody b, IHoldable o, bool thrown) { }
+        /// <summary>Vật vừa theo tay sang chỗ mới, điểm <paramref name="grip"/> nằm ở <paramref name="at"/>.</summary>
+        public virtual void Pinned(BodyWorld w, LivingBody b, IHoldable o, LocalPoint grip, Point at) { }
+        /// <summary>Tự lo việc đánh trúng người khi đang cầm. False = đập như mọi vật khác.</summary>
+        public virtual bool Swing(BodyWorld w, LivingBody b, IHoldable o, double dt) => false;
 
         public Point Centre(BodyWorld w, IHoldable o)
         {
@@ -58,6 +87,7 @@ namespace Battle.Anatomy
 
         public override int Count(BodyWorld w) => w.Bodies.Count;
         public override IHoldable At(BodyWorld w, int index) => w.Bodies[index];
+        public override int IndexOf(BodyWorld w, IHoldable o) => w.Bodies.IndexOf((LivingBody)o);
         public override bool Alive(IHoldable o) => ((LivingBody)o).Alive;
 
         public override HoldPhys Phys(BodyWorld w, IHoldable o)
@@ -110,6 +140,7 @@ namespace Battle.Anatomy
         public override int Priority => 0;
         public override int Count(BodyWorld w) => w.Clumps.Count;
         public override IHoldable At(BodyWorld w, int index) => w.Clumps[index];
+        public override int IndexOf(BodyWorld w, IHoldable o) => w.Clumps.FindAll(x => !x.Dead).IndexOf((Clump)o);
         public override bool Alive(IHoldable o) => !((Clump)o).Dead;
 
         public override HoldPhys Phys(BodyWorld w, IHoldable o)

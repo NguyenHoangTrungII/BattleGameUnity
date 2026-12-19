@@ -1,6 +1,6 @@
 # Từ bản JavaScript sang bản Unity
 
-Nguồn: `BattleGame/engines/pixel` v12.1, `engines/boss`, `engines/body` và `bridges/body-pixel`. Đích: các package `com.battlegame.*`. Bản JS không bị sửa file nào.
+Nguồn: `BattleGame/engines/pixel` v12.1, `engines/boss`, `engines/body`, `engines/weapons`, và các cầu nối trong `bridges`. Đích: các package `com.battlegame.*`. Bản JS không bị sửa file nào.
 
 ## File nào thành file nào
 
@@ -66,6 +66,22 @@ Thân giải phẫu tách làm hai: `anatomy` là engine cơ thể, `embody` là
 | `hands.arbiter.js`, `input.pixel.js`, `keymap.js`, `strike.pixel.js` | `HandArbiter`, `ControlOps`, `ControlLatch` · `embody.json` · `StrikeOps` · phím nằm ở `client/Devices.cs` |
 | `bridges/body-pixel/tests.J.js` | `EmbodyTests`, `ControlTests` |
 
+Vũ khí cũng tách làm hai: `weapons` là engine vũ khí, `wield` đặt nó vào sân pixel và vào tay cơ thể.
+
+| JavaScript | C# |
+|---|---|
+| `wp.blueprints.js` | `weapons.json`, `WeaponCatalog` |
+| `wp.core.js` | `WeaponWorld`, `Weapon`, `ShapeOps` (cân nặng, trọng tâm, độ sắc, rìa) |
+| `wp.forge.js` | `ForgeOps`, `ShapeOps` (tách mảnh) |
+| `wp.combat.js` | `StrikeOps` (trúng, đỡ), `HoldOps` (chạm tường, cắm, chặt), `WearOps` (mòn, gãy, vỡ) |
+| `wp.physics.js` | `FlightOps` |
+| `wp.render.js` | `weaponview`: `WeaponPainter`, `WeaponOverlay` |
+| `bridges/weapons-body` | `wield`: `WeaponKind` |
+| `bridges/weapons-pixel`, `bridges/core-pixel` | `wield`: `PixelWeaponHost`, `WieldWorld` |
+| `core/materials.js` · `world.js` · `entities.js`, `hits.js` · `ledger.js` | `materials.json` và mục `materials` của `weapons.json` · `IWeaponHost` · `IWeaponHost.Targets`, `Deliver` · `WeaponWorld.Dust` |
+| `apps/weaponlab` | `wield`: `ForgeBench` · `client`: `ForgePanel` |
+| `weapons.unit.js`, `bridges/weapons-pixel/tests.W.js` | `WeaponTests`, `WieldTests` |
+
 ## Làm sao biết là khớp
 
 Bản JS ghi lại 98 trận, tổng 86.630 khung: các bài thử của bản JS, trận bot, và người chơi bấm loạn ở cả năm hệ. Bản C# nhận đúng đầu vào đó, và sau **mỗi khung** toàn bộ trạng thái phải trùng từng bit: từng ô lưới, nhiệt, hạt, khối, máu, tay, dây leo, đạn, bộ sinh ngẫu nhiên.
@@ -79,6 +95,13 @@ Thân giải phẫu so ở hai mức, cũng sau mỗi khung và từng bit:
 
 Tất cả 280 cảnh đều khớp; `dotnet/golden` kèm 20 cảnh. Những nhánh mà bấm loạn không chạm tới thì đọc đối chiếu bằng mắt.
 
+Vũ khí cũng hai mức như thế:
+
+- **Chạy một mình**: rơi, ném, cầm vung, chặt và cắm, mòn và gãy. 5 kịch bản × 60 hạt giống, 150.000 khung. So từng ô vi, từng vụn.
+- **Trong trận thật**: người chơi nhặt, vung, đâm, ném, cầm hai tay, rút vũ khí cắm, rèn từ đất đá, bị ném vào người, đánh boss. 5 kịch bản × 6 hạt giống, 39.600 khung. So thêm mọi thứ của trận có thân.
+
+Tất cả 330 cảnh đều khớp; `dotnet/golden` kèm 10 cảnh.
+
 Mọi vết kèm theo đều khớp trên .NET 8 và trên Mono.
 
 Các vết dùng bản JSON đóng băng ở `dotnet/golden/content`, nên chỉnh số trong game không làm chúng đỏ; chúng chỉ canh *mã*. Thêm một trường bắt buộc vào Model thì bổ sung cả ở bản đóng băng.
@@ -90,7 +113,8 @@ node tools/golden-recorder/record.js "^(?!boss)"   98 trận đầu, vào dotnet
 node tools/golden-recorder/record.js human-lam     chỉ các vết có tên khớp
 node tools/golden-recorder/record.js boss-nhen-re  một con boss, thêm DETAIL=1 để biết lệch ở phần nào
 node tools/golden-recorder/record-body.js          cơ thể chạy một mình (nửa phút)
-node tools/golden-recorder/record-embody.js        trận có thân giải phẫu (3 phút); SEEDS=3 để ghi nhiều hạt giống
+node tools/golden-recorder/record-embody.js        trận có thân giải phẫu và trận có vũ khí (4 phút); SEEDS=3 để ghi nhiều hạt giống
+node tools/golden-recorder/record-weapons.js       vũ khí chạy một mình (vài giây)
 ```
 
 Vết nào lệch: `dotnet run -c Release --project Battle.Tests -- dump tên_vết thư_mục` ghi trạng thái C# ở khung lệch ra chữ. Chạy `record.js` với `DUMP=tên_vết@khung` để có bản JS cùng khung, rồi so hai file.
@@ -120,6 +144,8 @@ Bản dữ liệu đóng băng của các vết tắt hết những khác biệt
 - *Loạng choạng mà vẫn giữ phím đi tới thì đứng lảo đảo mãi.* Phím A D lúc đó bị hiểu là nghiêng người, mà còn nghiêng thì không bao giờ vững lại. Nay chỉ nghiêng khi nó giúp gượng lại.
 - *Ngã rồi không dậy được.* Giữ W cùng với A hoặc D thì cơ thể cứ lăn mãi; chỉ giữ W thì phải tự bấm thêm một tay xuống nền. Nay giữ W là dậy, khoảng 2,5 giây.
 - *Lướt là ngã.* Cú lướt của kit bị coi như bị ai xô, nên cả năm hệ đều ngã sấp và trượt dài. Nay đó là tự lao đi: đi xa gần bằng võ sĩ hộp và vẫn đứng.
+- *Vụn rơi trúng người là nhấc cả người lên.* Ô đất đá nào chạm vai, đầu hay đùi cũng bị coi là nền để đứng: vừa bổ rìu vào tường vừa đi tới thì trôi lên tận đỉnh tường, sỏi đổ xuống đầu thì bật lên 25–35 ô, tấm đá rộng sập xuống thì người lọt xuống dưới sàn và kẹt luôn ở đó. Nay vụn rời không đỡ được người (`CellGrid.IsDebris`), người đứng thẳng chỉ bước lên bậc thấp (`onlyLowSteps` trong `skeleton.json`). Bị vùi thì nhảy vài cái là chui ra.
+- *Trần thấp hơn 25 ô là kẹt*, vì chỗ dò mặt đất lấy nhầm trần làm nền. Nay hầm cao 18 ô vẫn đi qua được.
 - *Giáp đá và kháng hệ chỉ che máu, không che thân.* Nay vết thương tính theo phần sát thương lọt qua được.
 - *Giáp đá húc, nện, phá tường* không chạy khi có thân. Nay có.
 - *Chi đứt và xác treo lơ lửng.* Nay rơi xuống, nằm lại và được vẽ. Hết máu thì cả người gục thành xác.
@@ -127,7 +153,23 @@ Bản dữ liệu đóng băng của các vết tắt hết những khác biệt
 - *Bot có thân đứng chôn chân trước tường thấp*, vì cơ thể nhảy thấp hơn. Nay mắc lại gần một giây thì nhảy và lướt qua.
 - Đổi nhân vật giữa trận thì đổi cả thể hình; bia tập nát thì mọc thân mới sau 2,5 giây; thân bị khối chở đi thì hai bàn chân đi cùng.
 
-Cơ thể đi chậm và nhảy thấp hơn võ sĩ hộp: 37–39 so với 104–120 ô mỗi giây (chạy nhanh 53–56), nhảy cao 16–21 so với 46–56 ô. Đó là số của bản JS và được giữ nguyên, nên trận có thân dài hơn: bốn bot đánh xong một ván trong khoảng 21 giây, với hộp là 14 giây.
+**Vũ khí**
+
+Mã dọn dẹp và phép nhân bản của bản JS sót vài chỗ; công cụ ghi vết vá các lỗi này trong bộ nhớ (`load-weapons.js`, `load-body.js`):
+
+- *Người cầm chết hay đổi nhân vật thì vũ khí treo giữa trời mãi.* Nay rơi xuống.
+- *Rèn từ đất đá mà gặp ô có người đứng lên thì mất luôn những ô đã lấy.* Nay trả lại hết rồi mới báo không rèn được.
+- *Mảnh gãy chỉ còn một ô vi thì biến mất cùng chất của nó.* Nay chất đó về sổ bụi.
+- *Vũ khí gãy ngay trên tay thì mảnh văng ra vẫn bị coi là đang cầm.* Nay là một vật rời.
+
+Những khác biệt dưới đây là cố ý, và tắt khi so với bản JS:
+
+- *Buông vũ khí thì nó rơi trúng chính mình*: thả một cây búa trước mặt mất 22 máu. Nay vũ khí mình vừa buông không làm mình đau, vẫn trúng người khác.
+- *Nắm vũ khí đang cắm rồi bỏ đi thì tay kéo dài mãi*, có lúc cách cả 47 ô. Nay quá tầm tay là tuột.
+
+Bản JS chỉ có vũ khí trong trang WeaponLab. Bản C# có lò rèn ở mọi chế độ, và một nút để đầu ván có sẵn vũ khí trên sân. Bot của cả hai bản đều không dùng vũ khí.
+
+**Tốc độ di chuyển khi có thân.** Cơ thể đi chậm và nhảy thấp hơn võ sĩ hộp: 37–39 so với 104–120 ô mỗi giây (chạy nhanh 53–56), nhảy cao 16–21 so với 46–56 ô. Đó là số của bản JS và được giữ nguyên, nên trận có thân dài hơn: bốn bot đánh xong một ván trong khoảng 21 giây, với hộp là 14 giây.
 
 **Sửa lỗi Hỏa Cầu có làm lệch cân bằng không?** Đã đo bằng 360 trận bot đấu bot (mọi cặp, ba sân, đổi bên). Tỉ lệ thắng trước và sau khi sửa:
 
@@ -138,7 +180,7 @@ Cơ thể đi chậm và nhảy thấp hơn võ sĩ hộp: 37–39 so với 104�
 
 Không hệ nào lệch quá 5 điểm, nên giữ nguyên mọi con số. Bảng này đo với võ sĩ hộp. Khoảng cách giữa các hệ có sẵn từ bản JS. Bot cầm Thạch và Diệp chưa khéo nên hai hệ này thấp hơn lúc người chơi; đừng chỉnh số chỉ theo bảng này. Đo lại bất cứ lúc nào bằng `Battle.Balance`.
 
-Với thân giải phẫu thì chênh hơn (240 trận): Viêm 93,8% · Phong 64,6% · Lam 45,8% · Diệp 28,1% · Thạch 17,7%. Cơ thể chậm chân nên bot khó chạy khỏi lửa; vết bỏng chỉ góp một phần nhỏ, vì tắt hẳn bỏng thì Viêm vẫn thắng 90%. Chưa chỉnh con số nào. Đo bằng `Battle.Balance -- 4 --body`.
+Với thân giải phẫu thì chênh hơn (240 trận): Viêm 90,6% · Phong 63,5% · Lam 39,6% · Diệp 37,5% · Thạch 18,8%. Cơ thể chậm chân nên bot khó chạy khỏi lửa; vết bỏng chỉ góp một phần nhỏ: ở lần đo trước, tắt hẳn bỏng chỉ kéo Viêm từ 93,8% xuống 90%. Chưa chỉnh con số nào. Đo bằng `Battle.Balance -- 4 --body`.
 
 **Khác về cách tổ chức, không đổi kết quả**
 
@@ -147,20 +189,20 @@ Với thân giải phẫu thì chênh hơn (240 trận): Viêm 93,8% · Phong 64
 - Vài số có trong cấu hình boss JS mà mã không đọc tới (`whipDmg` của Bách Túc, `ventDmg` của Lò Cổ) thì không chuyển. Số `dropAt` của Cự Thú mang hai nghĩa nên tách thành `dropAt` và `crashAt`.
 - Hit-stop và quay chậm nằm ở `GameLoop`, ngoài mô phỏng.
 - Trường `mass` trong `defineShot` của bản JS không được đọc ở đâu nên không chuyển.
-- Các móc dành cho vũ khí trong `be.grasp.js` (vật cắm sâu, va chạm riêng của vật đang cầm) chưa có ai dùng nên để dành lúc chuyển vũ khí.
+- Người chơi gục thì bàn tay phép vẫn theo con trỏ như mọi bàn tay khác; bản JS để riêng nó đứng lại. Không ai nhìn thấy.
 
 ## Chưa chuyển
 
 | Phần | Cỡ bản JS | Ghép vào đâu |
 |---|---|---|
-| **Vũ khí** (`engines/weapons/engine`, `bridges/weapons-*`) và sổ vật chất của `core/` | 1.540 dòng | Module mới `weapons`, cần `embody`: thêm một `HoldKind` để cầm, một `IBodyExtension` để vung và chém |
+| Vẽ trọng tâm, điểm cầm, điểm đánh của vũ khí; bảng mấy đòn gần nhất (trang WeaponLab) | | Để soi lỗi thôi. Cần thì thêm vào `WeaponOverlay`: `Weapon.Com`, `Front`, `Back`, `StrikePoints` đều đọc được |
 | Trang lab của boss (bảng số liệu sống, các nút Đạo diễn) | | Chưa có giao diện. Hàm thì đã có: `BossWorld.Trigger`, `CutLeg`, `CutToDrop`, `RegrowAll`, và `Battle.Preview -- boss … --move tên_đòn` |
 | Boss Nhện nhúng đời cũ (`bosses/boss.nhen.js`) | 845 dòng | Không chuyển: Boss Engine đã có bản mới |
 | Trang test và trung tâm test (`hub`, `apps`, `lab`, `engines/body/lab`) | | Không chuyển: thay bằng Test Runner và `dotnet` |
 | Động từ `transform`, `buff`; hình `ring`, `column`, `box` của `sk.verbs.js` | | Chưa ai dùng. Cần thì thêm vào `EffectBag` và `Effects` |
 | Ô nhớ cảnh Sandbox lưu xuống máy | | Mới có F5, F9 trong phiên chơi |
 
-Vũ khí ghép qua `FullGame.Create(…, module)`, không phải sửa module có sẵn; Boss Engine và thân giải phẫu đã được ghép đúng theo cách đó.
+Không còn engine nào của bản JS chưa chuyển. Việc nên làm tiếp là việc mới, bản JS cũng chưa có: bot biết nhặt và dùng vũ khí, cân bằng lại năm hệ khi có thân, âm thanh.
 
 ## Bẫy khi chuyển thêm mã JS
 
@@ -190,7 +232,7 @@ Bốn bot, sân Đấu trường gốc, hạt giống 3, 3.600 khung, đo trên 
 | C# trên Mono 6.8 (loại máy ảo Unity Editor dùng), võ sĩ hộp | 1,3–1,5 ms | 1,3–1,6 ms |
 | C# trên Mono 6.8, bốn thân giải phẫu | 2,8 ms | 2,2 ms |
 
-Đánh boss với hai thân giải phẫu, tuỳ con: mô phỏng 0,9–1,4 ms và vẽ 0,9–2,3 ms trên .NET; trên Mono là 1,5–2,4 ms và 1,8–5,1 ms, nặng nhất là lúc vẽ Cự Hành Cổ Cơ. Đo lại bằng `Battle.Tests -- bench`.
+Đánh boss với hai thân giải phẫu, tuỳ con: mô phỏng 0,9–1,4 ms và vẽ 0,9–2,3 ms trên .NET; trên Mono là 1,5–2,4 ms và 1,8–5,1 ms, nặng nhất là lúc vẽ Cự Hành Cổ Cơ. Mười hai vũ khí bị ném đi ném lại không ngừng chỉ thêm 0,03 ms mô phỏng mỗi khung trên .NET và 0,06 ms trên Mono. Đo lại bằng `Battle.Tests -- bench`.
 
 Một khung 60 Hz có 16,7 ms. Hai phần nặng nhất là `StructureSystem` và `CellSystem`, mỗi phần khoảng 0,4 ms trên .NET; bốn cơ thể cộng lại cũng chừng đó. Khi cần nhanh hơn nữa thì chuyển riêng `CellSystem` sang Burst: nó chỉ đọc ghi mảng phẳng, không đụng tới thực thể.
 

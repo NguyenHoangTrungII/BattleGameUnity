@@ -1,19 +1,22 @@
 // Nạp engine pixel của bản JS trong Node, không cần trình duyệt và không sửa file nào của bản JS.
-// Mã được vá TRONG BỘ NHỚ ở sáu chỗ, vì bản C# cố ý làm khác:
+// Mã được vá TRONG BỘ NHỚ ở bảy chỗ, vì bản C# cố ý làm khác:
 //   1. Tia lửa và bụi trang trí dùng dòng ngẫu nhiên riêng (fxr), để vẽ nhiều hay ít không đổi kết quả trận đấu.
 //   2. Sửa lỗi dây trói (khối lượng vô hạn làm toạ độ dây thành NaN). Xem docs/MIGRATION.md.
 //   3. Người chơi vùng vẫy trong kén: tính theo phím đang bấm, không trễ một khung.
 //   4. Boss gục thì rết xương đổ cả chuỗi đốt, cự hành rụng hết chân. Bản JS có viết đoạn này nhưng không bao giờ chạy tới.
 //   5. Cóc phun sỏi bằng bão khí áp: hạt thuộc hệ Đất (bản JS ghi tên hệ là 'stone', không có trong bảng hệ).
 //   6. Cóc ngậm đủ giờ thì nhổ văng con mồi. Bản JS để con mồi tự thoát đúng khung đó nên cú nhổ không bao giờ chạy.
+//   7. Người chơi đã gục thì bàn tay vẫn theo con trỏ như mọi bàn tay khác. Bản JS để riêng bàn tay đó đứng lại; không ai nhìn thấy.
 // load({ bosses: true }) nạp thêm Boss Engine và cầu nối của nó, cũng tách dòng ngẫu nhiên trang trí như điểm 1.
 // load({ bodies: true }) nạp thêm BodyEngine (vá ở load-body.js) và cầu nối gắn nó vào võ sĩ, vá thêm ba chỗ ở loadBodies.
+// load({ bodies: true, weapons: true }) nạp thêm WeaponEngine (vá ở load-weapons.js) và hai cầu nối: tay cầm vũ khí, thế giới pixel.
 'use strict';
 const fs = require('fs'),
   path = require('path'),
   vm = require('vm');
 // Mặc định: thư mục BattleGame nằm cạnh BattleGameUnity. Để chỗ khác thì đặt biến môi trường BATTLE_JS.
-const { loadBody } = require('./load-body.js');
+const { loadBody } = require('./load-body.js'),
+  { loadWeapons } = require('./load-weapons.js');
 const REPO = process.env.BATTLE_JS || path.join(__dirname, '..', '..', '..', 'BattleGame');
 const ROOT = path.join(REPO, 'engines', 'pixel');
 if (!fs.existsSync(path.join(ROOT, 'engine.json')))
@@ -149,6 +152,12 @@ function load(opts = {}) {
       );
       patched.push(f + '  phím vùng vẫy');
     }
+    if (opts.patch !== false && f === 'skills/sk.hand.js') {
+      const at = 'if (f !== p) aimHand(f);';
+      if (!src.includes(at)) throw new Error('không thấy chỗ ngắm tay trong sk.hand.js');
+      src = src.replace(at, 'if (f !== p || !isAlive(p)) aimHand(f);');
+      patched.push(f + '  tay của người đã gục');
+    }
     if (f === 'physics/px.core.js')
       src = src.replace(
         'const seedRng =',
@@ -159,6 +168,10 @@ function load(opts = {}) {
   }
   if (opts.bosses) loadBosses(c, opts, patched);
   if (opts.bodies) loadBodies(c, patched);
+  if (opts.weapons) {
+    loadWeapons(c, patched);
+    for (const f of ['weapons-body/weapons.body.js', 'weapons-pixel/weapons.pixel.js']) run(c, 'bridges/' + f);
+  }
   return {
     g: c,
     PX: c.PixelPhysics,
@@ -169,6 +182,10 @@ function load(opts = {}) {
     BP: c.PixelBossBridge,
     BB: c.PixelBodyBridge,
     Body: c.BodyEngine,
+    WE: c.WeaponEngine,
+    WP: c.WeaponsPixelBridge,
+    Core: c.WorldCore,
+    CP: c.CorePixelBridge,
     patched,
   };
 }

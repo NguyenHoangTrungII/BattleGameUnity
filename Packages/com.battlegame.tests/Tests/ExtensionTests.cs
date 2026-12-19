@@ -2,11 +2,14 @@ using System;
 using System.Collections.Generic;
 using Battle.Actors;
 using Battle.Ecs;
+using Battle.Game;
 using Battle.Matter;
 using Battle.Model;
 using Battle.Modes;
 using Battle.Modules;
 using Battle.State;
+using Battle.Weapons;
+using Battle.Wield;
 using NUnit.Framework;
 
 namespace Battle.Tests
@@ -42,6 +45,31 @@ namespace Battle.Tests
                 if (m.Cells.Mat[i] == oilId) m.Cells.SetHeat(i, 200);
             TestKit.Run(e, 60);
             Assert.IsTrue(TestKit.Count(m, oilId) < 190, "dầu nóng mà không cháy");
+        }
+
+        [Test]
+        public void NewWeapon_NeedsOnlyJson()
+        {
+            // GẬY: hai đầu nện được, nắm đâu trên thân cũng được
+            const string staff = "{ \"key\": \"gay\", \"name\": \"Gậy\", \"flight\": \"spin\", \"sharp\": 0.2, \"mass\": 1.1, "
+                + "\"art\": [\"FFHHHHHHHHHHHHHHHHFF\"], \"legend\": { \"F\": \"FACE:staff\", \"H\": \"HANDLE:staff\" }, "
+                + "\"slots\": { \"staff\": [\"Thân gậy\", \"WOOD\"] }, \"main\": \"staff\", "
+                + "\"grip\": { \"front\": [12, 0], \"back\": [6, 0] }, \"twoHands\": true, \"gripAnywhere\": true }";
+            GameContent content = TestKit.LoadGame((name, text) => name != "Weapons/weapons" ? text : text
+                .Replace("\"blueprints\": [", "\"blueprints\": [\n    " + staff + ",")
+                .Replace("\"recipes\": [", "\"recipes\": [\n    { \"key\": \"gay_go\", \"blueprint\": \"gay\" },"));
+            Engine e = TestKit.NewFullGame(7, content);
+            var match = e.World.Resource<Match>();
+            match.Setup.Mode = MatchMode.Sandbox;
+            match.Start();
+            var arms = e.World.Resource<WieldWorld>();
+            var bench = new ForgeBench(arms);
+            bench.Choose(Array.Find(bench.Plans, p => p.Key == "gay"));
+            Assert.IsTrue(Math.Abs(bench.Preview.MassKg - 1.1) < .03 && bench.Preview.Name == "Gậy Gỗ", bench.Preview.Name);
+            Assert.IsTrue(bench.Set(0, Mat.Iron) && bench.Preview.MassKg > 8, "gậy sắt nặng " + bench.Preview.MassKg);
+            Assert.AreEqual(content.Weapons.Recipes[0].Name, bench.Make(content.Weapons.Recipes[0], Entity.None, 240, 100).Name);
+            TestKit.Run(e, 200);
+            Assert.AreEqual(WeaponState.Rest, arms.Weapons.All[0].State);
         }
 
         static double AverageRow(MatterWorld m, byte material)

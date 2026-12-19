@@ -77,9 +77,9 @@ namespace Battle.Anatomy
 
         void AimBoth(Point from, double dx, double ux, double uy, double d)
         {
-            double span = Clamp(_ph.Span, 1.3, 3.4);
+            double span = Clamp(_o.Kind.HandSpan(_w, _o), 1.3, 3.4);
             double reach = _w.Hands.Length(_b, Side.Front) - 0.5 * span;
-            double far = Clamp(d * 0.72, 1.4, Max(1.8, reach));
+            double far = Clamp(d * _o.Kind.Extend, 1.4, Max(1.8, reach));
             double x = from.X + ux * far;
             double y = Min(from.Y + uy * far, GroundAt(x) - 1.8);
             double behind = -(dx * _b.Face);
@@ -130,6 +130,7 @@ namespace Battle.Anatomy
                 return;
             }
             double torque = Turn(before.Ang, dt);
+            o.Kind.Pinned(_w, b, o, _grip, _pin);
             Placement now = o.Kind.Where(o);
             double rate = 1 / Max(dt, 1e-4);
             _carry.Vx = Clamp((now.X - _carry.PrevWx) * rate, -240, 240);
@@ -172,7 +173,7 @@ namespace Battle.Anatomy
             _aim = WrapAngle(AimWhileWinding(raw, shoulder) + hand.WristOffset);
             double wrist = _b.Skeleton.Joints.Wrist[_side].MotorStrength;
             double support = _w.Skeleton.ArmSupport(_b, _side);
-            double arm = Hypot(_ph.ComLx - _grip.Lx, _ph.ComLy - _grip.Ly) / (_o is MicroGrid g ? g.Dens : 1);
+            double arm = Hypot(_ph.ComLx - _grip.Lx, _ph.ComLy - _grip.Ly) / _o.Kind.Dens(_o);
             _inertia = Max(0.06, _ph.Inertia + _ph.MassKg * arm * arm * 0.0045);
             _stiffness = 340 * Clamp(0.35 + 0.65 * wrist, 0.25, 1.05);
             _maxTorque = 290 * Clamp(0.35 + 0.65 * wrist * support, 0.20, 1.15) * _b.Locomotion.MusclePower;
@@ -271,6 +272,7 @@ namespace Battle.Anatomy
         /// <summary>Vung vật đang cầm trúng người hay mảnh rời khác: nặng và nhanh thì đau.</summary>
         public void Strike(LivingBody b, IHoldable o, double dt)
         {
+            if (o.Kind.Swing(_w, b, o, dt)) return;
             Carry c = o.Carry;
             if (c.HitCooldown > 0)
             {
@@ -309,8 +311,8 @@ namespace Battle.Anatomy
             public bool Active;
         }
 
-        /// <summary>Buông tay cuối cùng khi đang nhấc. Tay gần như đứng yên thì vật chỉ rơi xuống.</summary>
-        public void Throw(LivingBody b, Side side, IHoldable o, bool two)
+        /// <summary>Buông tay cuối cùng khi đang nhấc. Tay gần như đứng yên thì vật chỉ rơi xuống, và trả về false.</summary>
+        public bool Throw(LivingBody b, Side side, IHoldable o, bool two)
         {
             Begin(b, o);
             _two = two;
@@ -321,6 +323,7 @@ namespace Battle.Anatomy
             _carry.Vy = t.Vy;
             _carry.Vang = t.Vang;
             if (t.Active) React(t);
+            return t.Active;
         }
 
         Toss Compute()

@@ -158,7 +158,7 @@ namespace Battle.Anatomy
                 return;
             }
             arm.ReachDown = null;
-            if (s.Mode == SlotMode.Lift)
+            if (s.Mode == SlotMode.Lift && !s.Obj.Kind.Stuck(s.Obj))
             {
                 if (lifted != s.Obj) _w.Lift.Aim(b, s.Obj);
                 lifted = s.Obj;
@@ -213,6 +213,11 @@ namespace Battle.Anatomy
                 HandSlot s = b.Grasp[side];
                 if (!Holding(s) || s.Obj == done) continue;
                 done = s.Obj;
+                if (s.Obj.Kind.Stuck(s.Obj))
+                {
+                    s.Obj.Kind.Tug(_w, b, s.Obj, facts.Input.MoveDir, dt);
+                    continue;
+                }
                 if (!StillLifting(b, s.Obj))
                 {
                     if (b.Grasp[side] != null) _w.Drag.Step(b, s.Obj, dt);
@@ -272,10 +277,12 @@ namespace Battle.Anatomy
             HoldMode before = carry.Mode;
             carry.Holder = o.HeldBy = b;
             carry.Hands[side] = new HandHold { Lx = lx, Ly = ly };
+            o.Kind.HandOn(b, o, side);
             Judgement j = _w.Hands.Judge(b, o, side, carry.Hands.Front != null && carry.Hands.Back != null, lx, ly);
             if (!j.Ok)
             {
                 carry.Hands[side] = null;
+                o.Kind.HandOff(b, o, side);
                 if (carry.Hands[side.Other()] == null) Free(o);
                 return;
             }
@@ -286,6 +293,7 @@ namespace Battle.Anatomy
             HandSlot other = g[side.Other()];
             if (Holding(other) && other.Obj == o) other.Mode = mode;
             if (wasFree || j.Mode == HoldMode.Lift && before != HoldMode.Lift) StartFresh(carry, j.Mode == HoldMode.Lift);
+            if (wasFree) o.Kind.PickedUp(b, o);
             b.Limbs.Arms[side].Grip = null;
             b.Limbs.Arms[side].Reach = null;
             LeaveFloor(b);
@@ -348,6 +356,7 @@ namespace Battle.Anatomy
             Carry carry = CarryOf(o);
             bool two = carry.Hands.Front != null && carry.Hands.Back != null;
             carry.Hands[side] = null;
+            o.Kind.HandOff(b, o, side);
             if (two) KeepWithOne(b, side.Other(), o);
             else LetFly(b, side, o, throwIt);
         }
@@ -367,16 +376,18 @@ namespace Battle.Anatomy
         {
             Carry carry = o.Carry;
             HoldMode mode = carry.Mode;
+            bool thrown = false;
             Free(o);
             if (o is LivingBody foe)
             {
                 if (throwIt) _w.Drag.Fling(b, side, foe);
             }
-            else if (mode == HoldMode.Lift)
+            else if (mode == HoldMode.Lift && !o.Kind.Stuck(o))
             {
-                if (throwIt) _w.Lift.Throw(b, side, o, carry.TwoHandGrace > 0);
+                if (throwIt) thrown = _w.Lift.Throw(b, side, o, carry.TwoHandGrace > 0);
                 else o.Kind.SetMotion(o, b.Vx * 0.4, b.Vy * 0.4, 0);
             }
+            o.Kind.Released(b, o, thrown);
             ForgetMotion(carry);
         }
 

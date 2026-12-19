@@ -15,6 +15,8 @@ using Battle.Modes;
 using Battle.Modules;
 using Battle.Tests;
 using Battle.View;
+using Battle.Weapons;
+using Battle.Wield;
 using NUnit.Framework;
 
 /// <summary>
@@ -76,21 +78,24 @@ static class Program
     }
 
     /// <summary>
-    /// Bốn bot đánh nhau 60 giây (hộp thân, rồi thân giải phẫu), rồi từng boss 20 giây: thời gian trung bình mỗi khung của mô
-    /// phỏng và của phần vẽ.
+    /// Bốn bot đánh nhau 60 giây (hộp thân, rồi thân giải phẫu, rồi thêm 12 vũ khí bị ném đi ném lại), rồi từng boss 20 giây: thời gian
+    /// trung bình mỗi khung của mô phỏng và của phần vẽ.
     /// </summary>
     static int Bench()
     {
         GameContent content = TestKit.LoadGame();
-        foreach (AttachMode bodies in new[] { AttachMode.Nobody, AttachMode.Everyone })
+        foreach ((string name, AttachMode bodies, bool armed) in new[] { ("Bốn bot, hộp thân", AttachMode.Nobody, false),
+            ("Bốn bot, thân giải phẫu", AttachMode.Everyone, false), ("Bốn bot, thân giải phẫu, 12 vũ khí", AttachMode.Everyone, true) })
         {
             Engine e = TestKit.NewFullGame(3, content);
             e.World.Resource<EmbodyWorld>().Mode = bodies;
             var match = e.World.Resource<Match>();
             match.Setup.Mode = MatchMode.BotArena;
             match.Start();
-            SortedDictionary<int, double> phases = Measure(e, FullGame.CreateView(e), 600, 3600, out double draw, out double worst);
-            Console.WriteLine(bodies == AttachMode.Nobody ? "Bốn bot, hộp thân" : "Bốn bot, thân giải phẫu");
+            var juggler = armed ? new Juggler(e.World.Resource<WieldWorld>()) : null;
+            SortedDictionary<int, double> phases = Measure(e, FullGame.CreateView(e), 600, 3600, out double draw, out double worst,
+                () => juggler?.Throw());
+            Console.WriteLine(name);
             foreach (KeyValuePair<int, double> s in phases) Console.WriteLine($"  {PhaseName(s.Key),-12} {s.Value:F3} ms");
             Console.WriteLine($"  mô phỏng {phases.Values.Sum():F2} ms/khung (chậm nhất {worst:F1} ms) · vẽ {draw:F2} ms/khung");
         }
@@ -109,8 +114,32 @@ static class Program
         return 0;
     }
 
+    /// <summary>Giữ cho 12 vũ khí lúc nào cũng bay: món nào vừa nằm yên hay cắm lại thì ném lên tiếp.</summary>
+    sealed class Juggler
+    {
+        readonly WieldWorld _arms;
+        readonly Random _random = new Random(5);
+        public Juggler(WieldWorld arms) { _arms = arms; }
+
+        public void Throw()
+        {
+            WeaponWorld all = _arms.Weapons;
+            while (all.All.Count < 12) _arms.LayAt(all.Catalog.Recipes[all.All.Count], 40 + all.All.Count * 34, 120);
+            for (int k = 0; k < all.All.Count; k++)
+            {
+                Weapon w = all.All[k];
+                if (w.State == WeaponState.Free || !w.Holder.IsNone) continue;
+                w.Lodged = null;
+                w.Y -= 12;
+                all.Throw(w, _random.Next(-180, 180), -120 - _random.Next(120), _random.Next(-12, 12));
+            }
+        }
+    }
+
     /// <summary>Thời gian trung bình mỗi khung của từng pha (ms), của phần vẽ, và khung mô phỏng chậm nhất.</summary>
-    static SortedDictionary<int, double> Measure(Engine e, BattleView view, int warmup, int frames, out double draw, out double worst)
+    /// <param name="before">Việc làm trước mỗi khung, không tính giờ.</param>
+    static SortedDictionary<int, double> Measure(Engine e, BattleView view, int warmup, int frames, out double draw, out double worst,
+        Action before = null)
     {
         var spent = new SortedDictionary<int, double>();
         var w = new Stopwatch();
@@ -130,6 +159,7 @@ static class Program
         {
             counting = f >= warmup;
             TestKit.Press(e, f);
+            before?.Invoke();
             w.Restart();
             last = 0;
             e.Tick();
@@ -161,7 +191,8 @@ static class Program
     static int Dump(string name, string folder)
     {
         if (name.StartsWith("body-")) return DumpBody(name, folder);
-        if (name.StartsWith("embody-")) return DumpEmbodied(name, folder);
+        if (name.StartsWith("weapon-")) return DumpWeapon(name, folder);
+        if (name.StartsWith("embody-") || name.StartsWith("wield-")) return DumpEmbodied(name, folder);
         GoldenTrace trace = GoldenTests.Read(name);
         GoldenReplay replay = GoldenTests.For(trace);
         var start = new List<string>();
@@ -195,10 +226,20 @@ static class Program
         return 1;
     }
 
+    static int DumpWeapon(string name, string folder)
+    {
+        var log = new List<string>();
+        return Save(name, folder, WeaponGoldenTests.Read(name).Run(WeaponGoldenTests.Catalog, log), log);
+    }
+
     static int DumpBody(string name, string folder)
     {
         var log = new List<string>();
-        int at = BodyGoldenTests.Read(name).Run(BodyGoldenTests.Def, log);
+        return Save(name, folder, BodyGoldenTests.Read(name).Run(BodyGoldenTests.Def, log), log);
+    }
+
+    static int Save(string name, string folder, int at, List<string> log)
+    {
         Console.WriteLine(at < 0 ? name + " khớp, không có gì để ghi" : $"{name} lệch ở khung {at} — đã ghi vào {folder}");
         if (at < 0) return 0;
         Directory.CreateDirectory(folder);

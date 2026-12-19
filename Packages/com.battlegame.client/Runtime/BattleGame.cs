@@ -38,6 +38,7 @@ namespace Battle.Client
         HudView _hud;
         MenuBar _menu;
         PlayerController _player;
+        ForgePanel _forge;
 
         void Awake()
         {
@@ -66,8 +67,9 @@ namespace Battle.Client
             _stage = new Stage(transform, _view, devices);
             _hud = new HudView(_stage.HudLayer, fonts);
             _view.Hud.Meter = _hud;
-            _player = new PlayerController(this, _view, _stage, devices);
-            _menu = new MenuBar(this, _view, _stage, fonts, _player);
+            _forge = new ForgePanel(this, _view, _stage.PanelLayer, fonts);
+            _player = new PlayerController(this, _view, _stage, devices, _forge);
+            _menu = new MenuBar(this, _view, _stage, fonts, _player, _forge);
             Loop.BeforeTick += _player.WriteInput;
         }
 
@@ -80,6 +82,7 @@ namespace Battle.Client
             _stage.Show(_view.Canvas);
             _hud.Show(_view.Hud);
             _menu.Refresh();
+            _forge.Refresh();
         }
 
         /// <summary>Dựng lại ván với thiết lập hiện tại. Đang tạm dừng thì chạy đúng một khung để thấy ngay sân mới.</summary>
@@ -94,6 +97,10 @@ namespace Battle.Client
             if (!focused) _player?.ReleaseAll();
         }
 
-        void OnDestroy() => _stage?.Dispose();
+        void OnDestroy()
+        {
+            _forge?.Dispose();
+            _stage?.Dispose();
+        }
     }
 }

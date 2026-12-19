@@ -13,7 +13,10 @@
     "Battle.BossView",
     "Battle.Anatomy",
     "Battle.Embody",
-    "Battle.BodyView"
+    "Battle.BodyView",
+    "Battle.Weapons",
+    "Battle.Wield",
+    "Battle.WeaponView"
   ],
   "includePlatforms": [],
   "excludePlatforms": [],

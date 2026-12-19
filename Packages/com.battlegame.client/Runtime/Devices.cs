@@ -12,7 +12,7 @@ namespace Battle.Client
     {
         Left, Right, Jump, Down, Melee, Mobility, Smaller, Bigger, Restart, Layer, Pause, Step,
         BackKick, FrontKick, BackFoot, FrontFoot, Grab, Lock, Stance,
-        BrushSmaller, BrushBigger, Help, QuickSave, QuickLoad,
+        BrushSmaller, BrushBigger, Help, Forge, QuickSave, QuickLoad,
         Digit1, Digit2, Digit3, Digit4, Digit5, Digit6, Digit7, Digit8, Digit9, Digit0
     }
 
@@ -88,6 +88,7 @@ namespace Battle.Client
                 case GameKey.BrushSmaller: return new[] { Key.LeftBracket };
                 case GameKey.BrushBigger: return new[] { Key.RightBracket };
                 case GameKey.Help: return new[] { Key.F1, Key.H };
+                case GameKey.Forge: return new[] { Key.B };
                 case GameKey.QuickSave: return new[] { Key.F5 };
                 case GameKey.QuickLoad: return new[] { Key.F9 };
                 default: return new[] { Key.Digit1 + (b - GameKey.Digit1) };    // Digit1…Digit9, Digit0 nằm liền nhau
@@ -166,6 +167,7 @@ namespace Battle.Client
                 case GameKey.BrushSmaller: return new[] { KeyCode.LeftBracket };
                 case GameKey.BrushBigger: return new[] { KeyCode.RightBracket };
                 case GameKey.Help: return new[] { KeyCode.F1, KeyCode.H };
+                case GameKey.Forge: return new[] { KeyCode.B };
                 case GameKey.QuickSave: return new[] { KeyCode.F5 };
                 case GameKey.QuickLoad: return new[] { KeyCode.F9 };
                 case GameKey.Digit0: return new[] { KeyCode.Alpha0 };

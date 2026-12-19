@@ -47,8 +47,8 @@ static class Program
         bool body = a.Contains("--body");
         string other = Opt("content", null);
         var folders = new List<string>();
-        if (other != null) folders.Add(Path.GetFullPath(other));                    // file nào không có ở đây thì lấy của game
-        foreach (string package in new[] { "model", "boss", "anatomy", "embody" })
+        if (other != null) folders.Add(Path.GetFullPath(other));        // file nào không có ở đây thì lấy của game
+        foreach (string package in new[] { "model", "boss", "anatomy", "embody", "weapons" })
             folders.Add(Path.GetFullPath(Path.Combine(Here(), "../../Packages/com.battlegame." + package + "/Resources/Battle")));
         GameContent Load() => GameContent.Load(new DirectoryContentSource(folders.ToArray()));
         Engine Create(GameContent c)                                    // mỗi trận một engine mới, nên chạy lại là ra đúng kết quả cũ
@@ -64,16 +64,19 @@ static class Program
             for (int y = 0; y < who.Length; y++)
                 if (x != y)
                     for (int s = 0; s < seeds; s++)
-                        for (int m = 0; m < arenas.Length; m++) fights.Add(new Fight { A = x, B = y, Seed = 1000 + s * 37 + x * 5 + y, Arena = m });
+                        for (int m = 0; m < arenas.Length; m++)
+                            fights.Add(new Fight { A = x, B = y, Seed = 1000 + s * 37 + x * 5 + y, Arena = m });
         var done = new Fight[fights.Count];
         Parallel.For(0, fights.Count, Load, (k, _, c) => {
             done[k] = Run(Create(c), fights[k], who, arenas);
             return c;
-        }, _ => { });
+        }, _ => {
+        });
 
         string kind = body ? "thân giải phẫu" : "võ sĩ hộp";
         Console.WriteLine($"{done.Length} trận · {kind} · sân {string.Join(", ", arenas)} · tối đa {MaxSeconds} s mỗi trận");
-        Console.WriteLine("\n" + "tỉ lệ thắng".PadRight(12) + string.Concat(who.Select(c => c.Name.PadLeft(8))) + "     chung   giây/trận   sát thương/trận");
+        Console.WriteLine("\n" + "tỉ lệ thắng".PadRight(12) + string.Concat(who.Select(c => c.Name.PadLeft(8)))
+            + "     chung   giây/trận   sát thương/trận");
         for (int x = 0; x < who.Length; x++)
         {
             string row = who[x].Name.PadRight(12);
@@ -97,7 +100,7 @@ static class Program
         ActorWorld actors = elements.Actors;
         MatterWorld matter = elements.Matter;
         var match = e.World.Resource<Match>();
-        match.Setup.Mode = MatchMode.Sandbox;    // không để luật ván tự kết thúc hay tự dựng lại
+        match.Setup.Mode = MatchMode.Sandbox;                           // không để luật ván tự kết thúc hay tự dựng lại
         match.Setup.Scene = arenas[f.Arena];
         match.Start();
         matter.Random.State = f.Seed;

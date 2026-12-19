@@ -50,6 +50,11 @@ class Writer {
     this.n += 4;
     this.note(l, v);
   }
+  str(s) {
+    const a = Buffer.from(s, 'utf8');
+    this.i32(a.length, 'str "' + s + '"');
+    for (const b of a) this.u8(b, 'str');
+  }
   bytes() {
     return new Uint8Array(this.buf.slice(0, this.n));
   }

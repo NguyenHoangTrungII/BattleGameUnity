@@ -39,6 +39,26 @@ namespace Battle.Tests
         }
 
         [Test]
+        public void Debris_IsWhatNothingHoldsUp()
+        {
+            CellGrid g = TestKit.NewWorldOnly().World.Resource<MatterWorld>().Cells;
+            g.Fill(100, 100, 101, 102, Mat.Stone);
+            Assert.IsTrue(g.IsDebris(100, 101), "sáu ô đá giữa trời phải là vụn");
+            g.Fill(150, 100, 165, 100, Mat.Stone);
+            Assert.IsFalse(g.IsDebris(157, 100), "dầm mỏng dài 16 ô vẫn là dầm");
+            g.Fill(200, 60, 203, 75, Mat.Gravel);
+            Assert.IsTrue(g.IsDebris(201, 61), "cột sỏi đang rơi phải là vụn");
+            g.Fill(250, BodyRig.Floor - 6, 260, BodyRig.Floor - 1, Mat.Gravel);
+            Assert.IsFalse(g.IsDebris(255, BodyRig.Floor - 5), "đống sỏi trên nền không phải vụn");
+            Assert.IsFalse(g.IsDebris(255, BodyRig.Floor), "nền đất không phải vụn");
+            g.Fill(300, 190, 303, BodyRig.Floor - 1, Mat.Stone);        // tường, và một người đứng sát cạnh với sỏi đọng trên đầu
+            for (int x = 304; x < 312; x++) g.Pocc[200 * GridSpec.GW + x] = 1;
+            g.Fill(304, 195, 311, 199, Mat.Gravel);
+            Assert.IsTrue(g.IsDebris(304, 199), "sỏi đọng trên đầu người phải là vụn, dù nó chạm tường");
+            Assert.IsFalse(g.IsDebris(303, 199), "tường không phải vụn");
+        }
+
+        [Test]
         public void OverloadedColumn_Collapses()
         {
             Engine e = TestKit.NewWorldOnly("tank");                    // bể nước trên MỘT cột gỗ

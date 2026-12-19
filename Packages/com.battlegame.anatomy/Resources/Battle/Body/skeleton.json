@@ -32,5 +32,6 @@
     { "id": "frontForearm", "name": "Cẳng tay trước", "size": [5.2, 4.4], "pivot": [2.6, 0.9], "parent": "frontUpperArm", "seam": 1, "mass": 2.9 },
     { "id": "frontHand", "name": "Bàn tay trước", "size": [3.6, 3.2], "pivot": [1.8, 0.8], "parent": "frontForearm", "seam": 0.9, "mass": 1.4 }
   ],
-  "breathless": 0.6
+  "breathless": 0.6,
+  "onlyLowSteps": true
 }

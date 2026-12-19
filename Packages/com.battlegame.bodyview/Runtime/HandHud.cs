@@ -21,8 +21,7 @@ namespace Battle.BodyView
 
         /// <summary>Dòng nhắc phím ở đáy màn hình.</summary>
         public const string Keys =
-            "Chuột trái/phải: tay trước/sau · F Shift: kit · G: nắm, ném · X: khoá tay · Q E: đá · Z C: nhấc chân · S: thụp"
-            + " · DD: chạy nhanh · Tab: thế · H: hướng dẫn";
+            "Chuột: hai tay · F Shift: kit · G: nắm, ném · X: khoá tay · Q E: đá · S: thụp · DD: chạy · Tab: thế · H: hướng dẫn";
 
         readonly EmbodyWorld _w;
         readonly List<(string text, int rgb)> _line = new List<(string text, int rgb)>();
@@ -86,8 +85,12 @@ namespace Battle.BodyView
         static bool Hanging(Limbs l) => l.Climbing || l.DynoTimer > 0 || l.Mantle != null || l.Arms.Front.Grip != null
             || l.Arms.Back.Grip != null;
 
+        static bool Carrying(Grasp g, Side side) => g[side] != null && g[side].Mode != SlotMode.Reach;
+
         static string Hint(LivingBody b)
         {
+            if (Carrying(b.Grasp, Side.Front) || Carrying(b.Grasp, Side.Back))
+                return "ĐANG CẦM: vẩy chuột để vung · nhả chuột lúc đang vung là ném · X: khoá tay, khỏi phải giữ chuột";
             if (b.Limbs.ProneGripping) return "ĐANG BÒ: kéo chuột ra sau để trườn tới · W để đứng dậy";
             if (b.Down)
                 return "ĐANG NẰM: giữ W để đứng dậy · bấm tay xuống nền, kéo ra sau để bò · A/D lăn · bấm xa là phép";

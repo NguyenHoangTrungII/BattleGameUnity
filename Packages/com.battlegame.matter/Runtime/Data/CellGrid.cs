@@ -76,6 +76,61 @@ namespace Battle.Matter
             return y;
         }
 
+        /// <summary>
+        /// Cụm không quá <see cref="DebrisCells"/> ô mà không dính vào đâu là vụn. Bên dưới có <see cref="RootedDepth"/> ô liền nhau thì
+        /// khỏi dò nữa: đó là tường hay nền.
+        /// </summary>
+        const int DebrisCells = 10, RootedDepth = 6, DeepestPile = 24;
+        readonly int[] _cluster = new int[DebrisCells];
+
+        /// <summary>
+        /// Ô rắn này chỉ là vụn rời: cột hạt đang rơi hay đọng trên đầu ai đó (bên dưới còn trống), hoặc một cụm nhỏ không dính vào đâu.
+        /// Vụn rời không đỡ được người và không cản được lưỡi.
+        /// </summary>
+        public bool IsDebris(int x, int y)
+        {
+            int i = y * GW + x, under = i, deep = 0;
+            while (deep < DeepestPile && under < N && Dyn[under] == 0 && IsLoose(under))
+            {
+                under += GW;
+                deep++;
+            }
+            if (deep == DeepestPile || under >= N || Dyn[under] != 0) return false;
+            if (!_t.Blocks[Mat[under]]) return true;
+            while (deep < RootedDepth && under < N && Dyn[under] == 0 && _t.Blocks[Mat[under]])
+            {
+                under += GW;
+                deep++;
+            }
+            return deep < RootedDepth && under < N && Dyn[under] == 0 && IsCluster(i);
+        }
+
+        bool IsCluster(int i)
+        {
+            int n = 1;
+            _cluster[0] = i;
+            for (int k = 0; k < n; k++)
+            {
+                int at = _cluster[k], x = at % GW;
+                if (x == 0 || x == GW - 1 || at >= N - GW) return false;
+                if (!Join(at - 1, ref n) || !Join(at + 1, ref n) || !Join(at + GW, ref n) || at >= GW && !Join(at - GW, ref n))
+                    return false;
+            }
+            return true;
+        }
+
+        /// <summary>Thêm ô bên cạnh vào cụm. Sai = cụm quá lớn, hoặc tựa vào một khối: không phải vụn.</summary>
+        bool Join(int j, ref int n)
+        {
+            if (Dyn[j] != 0) return false;
+            if (!_t.Blocks[Mat[j]]) return true;
+            for (int k = 0; k < n; k++)
+                if (_cluster[k] == j) return true;
+            if (n == DebrisCells) return false;
+            _cluster[n++] = j;
+            return true;
+        }
+
         // ---------------------------------------------------------------- đánh thức
         public void Wake(int x, int y)
         {

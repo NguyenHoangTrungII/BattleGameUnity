@@ -99,6 +99,10 @@ namespace Battle.Anatomy
         public readonly GraspRules Grasp;
         /// <summary>Hết sạch hơi thì còn bao nhiêu phần sức. Dưới khoảng 0,31 là chân không đỡ nổi người.</summary>
         public readonly double Breathless;
+        /// <summary>
+        /// Người đứng thẳng chỉ bước lên được bậc thấp. Tắt (bản JS): vai, đầu, đùi quệt vào mấu tường cũng nhấc cả người lên đó.
+        /// </summary>
+        public readonly bool OnlyLowSteps;
         /// <summary>Còn bao nhiêu phần sức với ngần này hơi (0..100), không bao giờ dưới <paramref name="atLeast"/>.</summary>
         internal double Stamina(double oxygen, double atLeast) => DMath.Clamp(oxygen / 100, DMath.Max(atLeast, Breathless), 1);
 
@@ -136,6 +140,7 @@ namespace Battle.Anatomy
                 Parts[(int)d.Id] = d;
             }
             Breathless = Within(skeleton, "breathless", 0, 1);
+            OnlyLowSteps = skeleton.Bool("onlyLowSteps");
             skeleton.Done();
             if (Array.IndexOf(Joints, null) >= 0) throw skeleton["joints"].Error("thiếu khớp " + (JointId)Array.IndexOf(Joints, null));
             if (Array.IndexOf(Parts, null) >= 0) throw skeleton["parts"].Error("thiếu đoạn thân " + (PartId)Array.IndexOf(Parts, null));

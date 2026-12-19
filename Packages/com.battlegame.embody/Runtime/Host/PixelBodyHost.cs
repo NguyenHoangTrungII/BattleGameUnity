@@ -74,7 +74,7 @@ namespace Battle.Embody
             if (x < 0 || x >= GW || y >= GH) return true;
             if (y < 0) return false;
             int i = y * GW + x;
-            return _m.Table.Blocks[_g.Mat[i]] || _g.Dyn[i] != 0;
+            return _g.Dyn[i] != 0 || _m.Table.Blocks[_g.Mat[i]] && (_m.Rules.JsParity || !_g.IsDebris(x, y));
         }
 
         public bool IsSolid(double x, double y) => Solid(DMath.Floor(x), DMath.Floor(y));
@@ -87,10 +87,20 @@ namespace Battle.Embody
             return new CellSample { Solid = Solid(ix, iy), Mat = m, Mu = _ground[m].Friction, Sink = _ground[m].Sink };
         }
 
+        /// <summary>
+        /// Mặt nền gần <paramref name="yHint"/> nhất: đang ở trong đất thì trồi lên (tối đa 18 ô), đang ở trên không thì dò
+        /// xuống. Bản JS dò từ 18 ô phía trên xuống nên lấy nhầm trần thấp làm nền: đứng dưới trần thấp hơn 25 ô là kẹt, có khi
+        /// lọt xuống dưới sàn.
+        /// </summary>
         int Surface(int x, double yHint)
         {
             x = DMath.Clamp(x, 0, GW - 1);
-            int y = Math.Max(0, DMath.Floor(yHint - 18));
+            int top = Math.Max(0, DMath.Floor(yHint - 18)), y = top;
+            if (!_m.Rules.JsParity)
+            {
+                y = DMath.Clamp(DMath.Floor(yHint), 0, GH - 1);
+                while (y > top && Solid(x, y) && Solid(x, y - 1)) y--;
+            }
             while (y < GH - 1 && !Solid(x, y)) y++;
             return y;
         }

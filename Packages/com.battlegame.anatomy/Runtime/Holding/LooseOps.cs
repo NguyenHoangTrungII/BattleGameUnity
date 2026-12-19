@@ -74,8 +74,8 @@ namespace Battle.Anatomy
         // ------------------------------------------------------------------------------------------------ mỗi khung
         public void Step(double dt)
         {
-            foreach (RigidPiece r in _w.Pieces) DropIfAbandoned(r);
-            foreach (Clump c in _w.Clumps) DropIfAbandoned(c);
+            foreach (HoldKind kind in _w.Holdables)
+                for (int k = 0; k < kind.Count(_w) && kind.CanLift; k++) DropIfAbandoned(kind.At(_w, k));
             for (int k = 0; k < _w.Pieces.Count; k++) HitWith(_w.Pieces[k], dt);    // đập trúng người có thể sinh thêm mảnh
             foreach (Clump c in _w.Clumps)
                 if (!c.Dead && c.HeldBy == null) Fly(c, dt);

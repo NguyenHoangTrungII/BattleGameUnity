@@ -17,14 +17,14 @@ Mỗi module là một package và một assembly riêng, chỉ được tham ch
    ▼
  game              ráp đủ bộ, nạp mọi nội dung
    ▼
- bossview  bodyview          hình của từng engine
-   │   └──────┬──────┘
-   ▼          ▼
- boss      embody ─► anatomy     hai engine ghép thêm
-   │          │          │
-   ▼          │          │
- modes ◄ view │          │       luật và hình nền
-   ▼          ▼          │
+ bossview   bodyview   weaponview        hình của từng engine, vẽ qua view
+   ▼            ▼          ▼
+ boss        embody ◄── wield            ba engine ghép vào trận
+   │          │   ▼       ▼
+   │          │ anatomy  weapons         hai engine chạy một mình được,
+   ▼          │   │        │             chỉ cần model và core
+ modes ◄ view │   │        │             luật và hình nền
+   ▼          ▼   │        │
  elements ─► actors ─► matter ─► model ─► core
 ```
 
@@ -40,7 +40,9 @@ Mỗi module là một package và một assembly riêng, chỉ được tham ch
 | boss | Boss nhiều chi bằng pixel thật: chân bám, treo, rơi, pha máu, đòn theo bước, người lái, chế độ Đánh boss; tám con boss | `BossWorld`, `BossScript` |
 | anatomy | Cơ thể giải phẫu: xương, cơ, da, máu, dáng đi, thăng bằng, leo trèo, cầm nắm, chi đứt. Không biết gì về võ sĩ hay lưới pixel | `BodyWorld`, `IBodyHost` |
 | embody | Gắn cơ thể vào võ sĩ: hộp thân bám theo cơ thể, đòn của game thành vết thương, cú đấm của cơ thể thành đòn của game, hai nút chuột chia cho tay thật và phép | `EmbodyWorld`, `ControlLatch` |
-| bossview, bodyview | Hình và thẻ của boss; hình cơ thể, vết thương, bảng hai bàn tay | `BossOverlay`, `BodyOverlay` |
+| weapons | Vũ khí vi điểm ảnh: rèn, bay, cắm, vung, mòn, gãy. Không biết gì về võ sĩ, bàn tay hay lưới pixel | `WeaponWorld`, `IWeaponHost` |
+| wield | Đặt vũ khí vào trận: nằm trên sân pixel, trong tay cơ thể, trúng người, boss và địa hình; bàn rèn | `WieldWorld`, `ForgeBench` |
+| bossview, bodyview, weaponview | Hình và thẻ của boss; hình cơ thể, vết thương, bảng hai bàn tay; hình vũ khí và tên món đang chỉ vào | `BossOverlay`, `BodyOverlay`, `WeaponOverlay` |
 | game | Ráp mọi module và mọi phần hình thành game đầy đủ | `GameContent.Load`, `FullGame.Create`, `FullGame.CreateView` |
 | client | Chuột, phím, đưa ảnh và HUD lên màn hình Unity | `BattleGame` |
 
@@ -50,7 +52,7 @@ Nhịp cố định 60 khung mỗi giây. Mỗi system đăng ký vào một pha
 
 | Pha | Chạy gì |
 |---|---|
-| Command | vào ván mới nếu có yêu cầu, gắn hay tháo thân giải phẫu, nét cọ Sandbox, lệnh bấm nút, rồi đồng hồ sang khung mới |
+| Command | vào ván mới nếu có yêu cầu, gắn hay tháo thân giải phẫu, rải vũ khí đầu ván, nét cọ Sandbox, lệnh bấm nút, rồi đồng hồ sang khung mới |
 | Actor | từng võ sĩ đi hết dây chuyền: còn sống → engine lái → mục tiêu → hồi mana → trạng thái → ý định của bot → chia hai bàn tay → bước đi → va chạm → mặt đất. Có thân giải phẫu thì ba công đoạn cuối nhường cho cơ thể tự bước. Sau cùng chi đứt và xác rơi xuống |
 | Ability | từng bàn tay đi hết dây chuyền: người hoặc bot → ngắm → phím → hồi chiêu → bộ kỹ năng; rồi giằng co khối |
 | Projectile | Hỏa Cầu, Phong Nhận, Hạt Mầm |
@@ -60,14 +62,14 @@ Nhịp cố định 60 khung mỗi giây. Mỗi system đăng ký vào một pha
 | Cell | rơi, chảy, cháy, truyền nhiệt, phản ứng, chuyển thể |
 | Structure | neo, tải trọng, mỏi, sập |
 | Rules | thắng thua |
-| Commit | chốt khung, cho mảng yên tĩnh ngủ |
+| Commit | chốt khung, cho mảng yên tĩnh ngủ; rồi mọi vũ khí rời tay bay, rơi, cắm, trúng người |
 
 Võ sĩ và bàn tay chạy theo `EntityPipeline`: xong trọn vẹn người 1 rồi mới tới người 2. Mỗi công đoạn vẫn là một lớp nhỏ, và module khác chen công đoạn của mình vào giữa được (ví dụ `BotWalkStage` của elements nằm trong dây chuyền của actors).
 
 ## Module nói chuyện với nhau bằng gì
 
 - **Gọi xuống**: gọi thẳng cửa vào của module dưới.
-- **Hỏi ngược lên**: module dưới đặt ra một cổng (interface) có sẵn bản mặc định, module trên cài bản thật. Cổng hiện có: `IBodyPort`, `IChunkPort`, `IGrainPort`, `IHeldCells` (matter), `IHandPort`, `IActorDriver`, `IStatusTick` (actors), `IMatchMode` (modes), `IBodyHost`, `IBodyExtension` (anatomy). Phần hình thì kế thừa lớp `ViewExtension` (view).
+- **Hỏi ngược lên**: module dưới đặt ra một cổng (interface) có sẵn bản mặc định, module trên cài bản thật. Cổng hiện có: `IBodyPort`, `IChunkPort`, `IGrainPort`, `IHeldCells` (matter), `IHandPort`, `IActorDriver`, `IStatusTick` (actors), `IMatchMode` (modes), `IBodyHost`, `IBodyExtension`, `HoldKind` (anatomy), `IWeaponHost` (weapons). Phần hình thì kế thừa lớp `ViewExtension` (view).
 - **Báo ra ngoài để hiển thị**: ghi vào hàng đợi sự kiện (`SparkFx`, `DamageFx`, `RingFx`…). Mô phỏng không bao giờ đọc lại các sự kiện này, nên vẽ nhiều hay ít không đổi kết quả trận đấu. `ViewTests.Drawing_NeverChangesTheFight` canh điều đó.
 
 ## Boss được ráp thế nào
@@ -131,7 +133,25 @@ Chiều ngược lại: đòn của game thành vết thương theo phần sát 
 
 **Bật tắt.** `EmbodyWorld.Mode`: `Everyone` (mặc định), `Nobody` (mọi người là hộp thân 9 × 18 như trước), `Manual` (tự gọi `Attach`, `Detach`). Nhân vật nào có component `BodyControls` thì người chơi lái từng chi; client chỉ gom phím qua `ControlLatch`.
 
-**Vũ khí sau này** cắm vào `IBodyExtension`: `Aim` để đổi đích của tay trước khi tính tư thế, `Struck` để gây đòn sau khi tay đã tới nơi.
+**Thêm một loại vật cầm được** (như module `wield` làm với vũ khí): viết một lớp con của `HoldKind` rồi đưa vào `BodyWorld.Holdables`. Bắt buộc thì chỉ có: có những vật nào, ở đâu, nặng bao nhiêu, nắm vào đâu. Những hàm còn lại có sẵn cách làm chung: vung thì đánh thế nào, kẹt thì rút ra sao, buông thì bay kiểu gì.
+
+## Vũ khí được ráp thế nào
+
+Cũng hai module như cơ thể. `weapons` chỉ biết ô vi, chất và chuyển động; nó hỏi thế giới qua `IWeaponHost` (chỗ này rắn không, lấy một ô, trả một ô, ai đứng đâu, giáng đòn này) nên chạy một mình trên một thế giới mẫu được: `WeaponTests` làm vậy. `wield` cài cổng đó trên lưới pixel và đưa vũ khí vào tay cơ thể qua `WeaponKind : HoldKind`. Hai engine `weapons` và `anatomy` không biết nhau.
+
+Một vũ khí là một lưới ô vi, mỗi cạnh bằng nửa ô sân (bốn ô vi là một ô sân). Mỗi ô có chất, vai (lưỡi, mũi, cán…) và độ lành. Khối lượng, trọng tâm, độ sắc đều **tính từ những ô còn lại** (`ShapeOps.Derive`), không ghi ở đâu cả: mẻ lưỡi thì cùn đi, gãy đầu thì nhẹ đi.
+
+| Việc | Lớp | Luật chính |
+|---|---|---|
+| Rèn | `ForgeOps` | từ không khí, hay lấy ô thật quanh một chỗ; thiếu thì không lấy gì |
+| Cầm, chạm tường | `HoldOps` | mũi cắm vào chất mềm hơn; vung đủ mạnh thì chặt ra ô; còn lại bị chặn, không xuyên tường |
+| Trúng người, đỡ nhau | `StrikeOps` | đâm, chém hay nện tuỳ điểm chạm và hướng đi; lực = khối lượng × tốc độ × sắc × cú vung có ra dáng không |
+| Mòn, mẻ, gãy | `WearOps` | so độ cứng hai bên; mô-men uốn quá sức kéo của mặt cắt thì gãy ở đó |
+| Rời tay | `FlightOps` | thương tự xoay mũi theo hướng bay, rìu và búa quay tròn; nằm yên thì ngủ |
+
+**Vật chất không mất đi đâu.** Ô mẻ ra gom thành vụn trên vũ khí, đủ một ô sân thì bay ra thành hạt thật; phần lẻ của món đã vỡ hết nằm trong `WeaponWorld.Dust`. `WieldTests` đếm lại từng khung.
+
+`ForgeBench` giữ lựa chọn của lò rèn và nói vì sao một chất không hợp. Nó không dính giao diện: `ForgePanel` của client chỉ bày nó ra thành nút và chữ.
 
 ## Luật phải giữ để trận đấu tất định
 
@@ -141,7 +161,7 @@ Cùng hạt giống và cùng thao tác thì phải ra cùng một trận, trên
 2. `sin`, `cos`, `pow`, `atan2`, `hypot`, làm tròn: dùng `DMath`, không dùng `Math` hay `Mathf`.
 3. Duyệt thực thể theo `ComponentPool` (giữ đúng thứ tự thêm vào). Không duyệt `Dictionary` hay `HashSet` trong mô phỏng.
 4. Không đọc giờ máy, `Time.deltaTime` hay bàn phím trong system. Đầu vào đi qua `PlayerInput` và `HandCommands`.
-5. Trạng thái nào ảnh hưởng tới khung sau thì phải có mặt trong một `IStateSection`. Các bài `SaveThenLoad…` và `SaveAndLoad…` (trong `MatchTests`, `BossTests`, `AnatomyTests`, `EmbodyTests`) bắt được phần bị quên.
+5. Trạng thái nào ảnh hưởng tới khung sau thì phải có mặt trong một `IStateSection`. Các bài `SaveThenLoad…` và `SaveAndLoad…` (trong `MatchTests`, `BossTests`, `AnatomyTests`, `EmbodyTests`, `WeaponTests`, `WieldTests`) bắt được phần bị quên.
 
 ## Mở rộng
 
@@ -162,9 +182,23 @@ Thêm một dòng vào `tools` của `modes.json` là có cọ dầu trong Sandb
 
 **Thêm sân.** Thêm một mục vào `arenas.json`: danh sách nét dựng, có thể dựng tiếp lên sân khác bằng `from`.
 
-**Cân bằng.** Mọi con số của bộ kỹ năng nằm trong `kits.json`, vật lý trong `rules.json`.
+**Cân bằng.** Mọi con số của bộ kỹ năng nằm trong `kits.json`, vật lý trong `rules.json`, vũ khí trong `weapons.json`.
 
 **Thêm một hệ** (ví dụ Sét): viết lớp `LightningKit : ElementKit` trong module elements, thêm mục vào `kits.json`, đăng ký một dòng trong `ElementsModule`. Lớp cha liệt kê đủ: bốn nút, vật đang cầm, và cách bot dùng.
+
+**Thêm một vũ khí.** Thêm một mục vào `blueprints` của `weapons/Resources/Battle/Weapons/weapons.json`. Bản vẽ là chữ, mỗi ký tự một ô vi, mũi quay sang phải:
+
+```json
+{
+  "key": "gay", "name": "Gậy", "flight": "spin", "sharp": 0.2, "mass": 1.1,
+  "art": ["FFHHHHHHHHHHHHHHHHFF"],
+  "legend": { "F": "FACE:staff", "H": "HANDLE:staff" },
+  "slots": { "staff": ["Thân gậy", "WOOD"] }, "main": "staff",
+  "grip": { "front": [12, 0], "back": [6, 0] }, "twoHands": true, "gripAnywhere": true
+}
+```
+
+`mass` là cân nặng của món đồ khi làm bằng chất gốc; đổi chất thì nặng nhẹ tự đổi theo. Lò rèn tự hiện bản vẽ mới. Thêm một dòng vào `recipes` thì có luôn nút rèn nhanh, và nó được rải ra sân đầu ván. Một chất mới của `materials.json` muốn rèn được thì khai khối lượng riêng và độ bám tay ở mục `materials` của cùng file.
 
 **Thêm một boss.**
 

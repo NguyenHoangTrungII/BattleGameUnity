@@ -1,0 +1,180 @@
+{
+  "_about": "Vũ khí vi điểm ảnh: mỗi ký tự trong bản vẽ là một ô vi (½ ô thế giới), làm bằng một chất CÓ THẬT của thế giới. Thêm vũ khí mới = thêm một mục vào blueprints.",
+  "rules": {
+    "dens": 2,
+    "cellCm": 8.75,
+    "restFrames": 15,
+    "bounce": 0.2,
+    "friction": 0.6,
+    "_lodge": "Mũi cắm được vào chất mềm hơn lodgeMaxHard, và phải cứng hơn chất đó lodgeRatio lần.",
+    "lodgeMaxHard": 1.5,
+    "lodgeRatio": 1.4,
+    "lodgeTipSpeed": 55,
+    "lodgeHookSpeed": 60,
+    "hitCooldown": 0.16,
+    "throwIgnore": 0.24,
+    "_wear": "Mòn = lực / forcePerChip. Gãy khi mô-men uốn vượt sức kéo của mặt cắt nhân fracture. Vung phải đạt cutMomentum mới phá được ô địa hình.",
+    "forcePerChip": 1300,
+    "fracture": 250,
+    "cutMomentum": 95
+  },
+  "flights": {
+    "javelin": { "name": "lao thẳng", "turn": 10, "damp": 2.4 },
+    "dart": { "name": "phi", "turn": 6, "damp": 1.8 },
+    "blade": { "name": "lượn", "turn": 2.2, "damp": 1.4 },
+    "spin": { "name": "xoay", "turn": 0, "damp": 0.15 }
+  },
+  "_materials": "Khối lượng riêng thật (g/cm³) và độ bám của lòng bàn tay (0..1). Độ cứng, sức kéo, độ giòn lấy từ materials.json.",
+  "materials": {
+    "STONE": { "density": 2.6, "grip": 0.7 },
+    "DIRT": { "density": 1.5, "grip": 0.6 },
+    "WOOD": { "density": 0.7, "grip": 0.85 },
+    "IRON": { "density": 7.85, "grip": 0.55 },
+    "VINE": { "density": 0.9, "grip": 0.95 }
+  },
+  "_roles": "Vai của một ô. depth: dày bao nhiêu ra khỏi mặt phẳng (để tính khối lượng). hard, tens, solid: chất phải cứng, dai và đặc tới đâu mới làm được vai này.",
+  "roles": {
+    "HANDLE": { "name": "cán cầm", "depth": 2.5, "hard": 1, "tens": 40, "solid": true },
+    "SHAFT": { "name": "thân cán", "depth": 2.5, "hard": 1, "tens": 40, "solid": true },
+    "POMMEL": { "name": "núm chuôi", "depth": 2.5, "hard": 1.4, "solid": true },
+    "GUARD": { "name": "chắn tay", "depth": 1.2, "hard": 1.4, "solid": true },
+    "SOCKET": { "name": "họng tra cán", "depth": 2.5, "hard": 1.4, "tens": 40, "solid": true },
+    "BLADE": { "name": "thân lưỡi", "depth": 0.5, "hard": 1.4, "tens": 40, "solid": true },
+    "EDGE": { "name": "lưỡi sắc", "depth": 0.25, "hard": 1.4, "solid": true, "cuts": true },
+    "TIP": { "name": "mũi", "depth": 0.4, "hard": 1.4, "solid": true, "cuts": true },
+    "HOOK": { "name": "móc", "depth": 0.8, "hard": 1.4, "tens": 40, "solid": true, "cuts": true },
+    "HEAD": { "name": "đầu nặng", "depth": 3, "hard": 1.4, "solid": true, "pounds": true },
+    "FACE": { "name": "mặt nện", "depth": 3, "hard": 1.4, "solid": true, "pounds": true }
+  },
+  "_blueprints": "Bản vẽ nằm ngang, mũi hay đầu ở bên PHẢI. legend: ký tự → VAI:khe. slots: mỗi khe là một nhóm ô dùng chung một chất do người rèn chọn; chất ghi ở đây là mặc định. grip: ô tay trước, tay sau [cột, hàng]. sharp: hệ số sắc của dáng lưỡi. mass: kg khi rèn bằng chất mặc định.",
+  "blueprints": [
+    {
+      "key": "dao",
+      "name": "Dao",
+      "flight": "dart",
+      "sharp": 1.28,
+      "mass": 0.45,
+      "main": "blade",
+      "art": [
+        "    GEEEEEE   ",
+        "PHHHGBBBBBBBTT",
+        "    GEEEEEE   "
+      ],
+      "legend": { "P": "POMMEL:fit", "H": "HANDLE:grip", "G": "GUARD:fit", "B": "BLADE:blade", "E": "EDGE:blade", "T": "TIP:blade" },
+      "slots": { "blade": ["Lưỡi", "IRON"], "grip": ["Chuôi", "WOOD"], "fit": ["Chắn tay & núm", "IRON"] },
+      "grip": { "front": [3, 1], "back": [1, 1] },
+      "twoHands": false
+    },
+    {
+      "key": "kiem",
+      "name": "Kiếm",
+      "flight": "blade",
+      "sharp": 1.16,
+      "mass": 1.35,
+      "main": "blade",
+      "art": [
+        "       G                     ",
+        "       GEEEEEEEEEEEEEEEEEE   ",
+        "PPHHHHHGBBBBBBBBBBBBBBBBBBTTT",
+        "       GEEEEEEEEEEEEEEEEEE   ",
+        "       G                     "
+      ],
+      "legend": { "P": "POMMEL:fit", "H": "HANDLE:grip", "G": "GUARD:fit", "B": "BLADE:blade", "E": "EDGE:blade", "T": "TIP:blade" },
+      "slots": { "blade": ["Lưỡi", "IRON"], "grip": ["Chuôi", "WOOD"], "fit": ["Chắn tay & núm", "IRON"] },
+      "grip": { "front": [6, 2], "back": [2, 2] },
+      "twoHands": true
+    },
+    {
+      "key": "thuong",
+      "name": "Thương",
+      "flight": "javelin",
+      "sharp": 1.22,
+      "mass": 2.2,
+      "main": "head",
+      "gripAnywhere": true,
+      "art": [
+        "                               EEEE    ",
+        "SSSSSSSSSSHHHHHHHHHHHSSSSSSSSCCBBBBTTTT",
+        "                               EEEE    "
+      ],
+      "legend": { "S": "SHAFT:shaft", "H": "HANDLE:shaft", "C": "SOCKET:head", "B": "BLADE:head", "E": "EDGE:head", "T": "TIP:head" },
+      "slots": { "head": ["Đầu", "IRON"], "shaft": ["Cán", "WOOD"] },
+      "grip": { "front": [20, 1], "back": [14, 1] },
+      "twoHands": true
+    },
+    {
+      "key": "riu",
+      "name": "Rìu",
+      "flight": "spin",
+      "sharp": 1.08,
+      "mass": 1.8,
+      "main": "head",
+      "art": [
+        "                 KK   ",
+        "                KK    ",
+        "               CCCC   ",
+        "HHHHHHHHHHHHHHHCCCC   ",
+        "               BBBBB  ",
+        "              BBBBBBB ",
+        "             EEEEEEEEE"
+      ],
+      "legend": { "H": "HANDLE:haft", "C": "SOCKET:head", "B": "BLADE:head", "E": "EDGE:head", "K": "HOOK:head" },
+      "slots": { "head": ["Đầu", "IRON"], "haft": ["Cán", "WOOD"] },
+      "grip": { "front": [12, 3], "back": [4, 3] },
+      "twoHands": true
+    },
+    {
+      "key": "bua",
+      "name": "Búa",
+      "flight": "spin",
+      "sharp": 0.22,
+      "mass": 3,
+      "main": "head",
+      "art": [
+        "                FFFF  ",
+        "               DDDDDD ",
+        "               DDDDDD ",
+        "HHHHHHHHHHHHHHHCDDDDD ",
+        "               DDDDDD ",
+        "               DDDDDD ",
+        "                FFFF  "
+      ],
+      "legend": { "H": "HANDLE:haft", "C": "SOCKET:head", "D": "HEAD:head", "F": "FACE:head" },
+      "slots": { "head": ["Đầu", "IRON"], "haft": ["Cán", "WOOD"] },
+      "grip": { "front": [12, 3], "back": [3, 3] },
+      "twoHands": true
+    },
+    {
+      "key": "chuy",
+      "name": "Chùy",
+      "flight": "spin",
+      "sharp": 0.15,
+      "mass": 1.4,
+      "main": "head",
+      "art": [
+        "            DDDDDDDD ",
+        "HHHHHHHHHHHDDDDDDDDDD",
+        "            DDDDDDDD "
+      ],
+      "legend": { "H": "HANDLE:grip", "D": "HEAD:head" },
+      "slots": { "head": ["Đầu", "WOOD"], "grip": ["Chuôi", "WOOD"] },
+      "grip": { "front": [9, 1], "back": [2, 1] },
+      "twoHands": true
+    }
+  ],
+  "_recipes": "Công thức đặt tên sẵn: bản vẽ và những khe dùng chất khác mặc định.",
+  "recipes": [
+    { "key": "dao_sat", "blueprint": "dao" },
+    { "key": "dao_da", "blueprint": "dao", "slots": { "blade": "STONE", "fit": "WOOD" } },
+    { "key": "kiem_sat", "blueprint": "kiem" },
+    { "key": "kiem_go", "blueprint": "kiem", "slots": { "blade": "WOOD", "fit": "WOOD" } },
+    { "key": "thuong_sat", "blueprint": "thuong" },
+    { "key": "thuong_go", "blueprint": "thuong", "slots": { "head": "WOOD" } },
+    { "key": "riu_sat", "blueprint": "riu" },
+    { "key": "riu_da", "blueprint": "riu", "slots": { "head": "STONE" } },
+    { "key": "bua_sat", "blueprint": "bua" },
+    { "key": "bua_da", "blueprint": "bua", "slots": { "head": "STONE" } },
+    { "key": "chuy_go", "blueprint": "chuy" },
+    { "key": "chuy_da", "blueprint": "chuy", "slots": { "head": "STONE" } }
+  ]
+}

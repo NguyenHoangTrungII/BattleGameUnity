@@ -1,7 +1,7 @@
 // Nạp BodyEngine của bản JS trong Node. Mã được vá TRONG BỘ NHỚ ở ba chỗ (không sửa file nào của bản JS):
 //   1. x ** 2 thành x * x: mỗi trình chạy JS tính luỹ thừa có thể lệch ở bit cuối, bản C# nhân thẳng.
 //   2. Tia lửa rút số từ dòng ngẫu nhiên trang trí (fxr), vẽ nhiều hay ít không đổi trận đấu. Cùng quy ước với load.js.
-//   3. Võ sĩ chết khi đang cầm một nắm đất: nắm đất rơi ra. Bản JS quên loại vật này nên nắm kẹt lại giữa trời mãi mãi.
+//   3. Võ sĩ chết khi đang cầm một nắm đất hay một vũ khí: vật rơi ra. Bản JS quên hai loại vật này nên chúng kẹt lại giữa trời mãi.
 'use strict';
 const fs = require('fs'),
   path = require('path'),
@@ -38,8 +38,8 @@ function patchBody(src, name, patched) {
   if (name === 'be.grasp.js') {
     const at = "for (const kind of ['rigid', 'weight', 'custom'])";
     if (!text.includes(at)) throw new Error('không thấy chỗ dọn vật vô chủ trong be.grasp.js');
-    text = text.replace(at, "for (const kind of ['rigid', 'weight', 'custom', 'matter'])");
-    patched.push('be.grasp.js  người cầm chết thì nắm đất rơi ra');
+    text = text.replace(at, "for (const kind of ['rigid', 'weight', 'custom', 'matter', 'weapon'].filter(k => providers[k]))");
+    patched.push('be.grasp.js  người cầm chết thì nắm đất, vũ khí rơi ra');
   }
   return text;
 }
